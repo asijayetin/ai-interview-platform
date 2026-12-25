@@ -2911,7 +2911,10 @@ const fetchWandbox = async (url, options = {}) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 60000);
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    const headers = new Headers(options.headers || {});
+    if (!headers.has("user-agent")) headers.set("user-agent", "AIInterviewArena/1.0 (+https://ai-interview-platform-ten-alpha.vercel.app)");
+    if (!headers.has("accept")) headers.set("accept", "application/json");
+    return await fetch(url, { ...options, headers, signal: controller.signal });
   } finally {
     clearTimeout(timeout);
   }
@@ -2923,7 +2926,8 @@ const getWandboxCompilers = async () => {
   wandboxCompilerCache.pending = fetchWandbox(`${WANDBOX_API}/list.json`)
     .then(async (response) => {
       if (!response.ok) {
-        const error = new Error(`Hosted compiler catalog returned HTTP ${response.status}.`);
+        const responseDetail = (await response.text()).replace(/\s+/g, " ").trim().slice(0, 400);
+        const error = new Error(`Hosted compiler catalog returned HTTP ${response.status}.${responseDetail ? ` Provider response: ${responseDetail}` : ""}`);
         error.statusCode = response.status;
         throw error;
       }
@@ -3027,7 +3031,10 @@ app.get("/api/code/runtimes", authMiddleware, async (req, res) => {
     res.json({ configured: true, languages });
   } catch (error) {
     console.error("Hosted compiler catalog error:", error.message);
-    res.status(502).json({ configured: false, message: "The hosted compiler is temporarily unavailable. Please try again shortly." });
+    const message = error.statusCode === 403
+      ? "Wandbox denied the compiler catalog request (HTTP 403). The compiler provider must allow this server before tests can run."
+      : "The hosted compiler is temporarily unavailable. Please try again shortly.";
+    res.status(502).json({ configured: false, message });
   }
 });
 
@@ -3133,10 +3140,13 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
   } catch (error) {
     console.error("Hosted code tests error:", error.message);
     const compilerCatalogUnavailable = /compiler catalog|fetch failed|aborted|timeout/i.test(error.message || "");
-    res.status(error.name === "TypeError" || error.name === "AbortError" ? 503 : 502).json({
-      message: compilerCatalogUnavailable
+    const message = error.statusCode === 403
+      ? "Wandbox denied the compiler catalog request (HTTP 403). The compiler provider must allow this server before tests can run."
+      : compilerCatalogUnavailable
         ? "The app server could not reach the hosted compiler catalog. Check backend network access or try again shortly."
-        : "The hosted compiler could not complete this test run. Please try again shortly.",
+        : "The hosted compiler could not complete this test run. Please try again shortly.";
+    res.status(error.name === "TypeError" || error.name === "AbortError" ? 503 : 502).json({
+      message,
     });
   }
 });
