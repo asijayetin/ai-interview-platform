@@ -129,7 +129,7 @@ function CodingPractice() {
         {!runtimeInfo.loading && !runtimeInfo.configured && <div className="practice-setup-note"><strong>Online compiler unavailable</strong><span>{runtimeInfo.message || "The hosted compiler service did not respond. Try again in a moment."}</span></div>}
         {runtimeInfo.configured && available.length < Object.keys(LANGUAGE_INFO).length && <div className="practice-setup-note"><strong>Some languages are temporarily unavailable</strong><span>Choose one of the available languages above or try again later.</span></div>}
       </div>
-      <p className="practice-shortcut-hint">Code is saved in this browser as you work. Use <kbd>Tab</kbd> to indent and <kbd>Ctrl + Enter</kbd> to run. Code runs on Wandbox’s hosted compiler; runs are submitted with saving disabled.</p>
+      <p className="practice-shortcut-hint">Code is saved in this browser as you work. Use <kbd>Tab</kbd> to indent and <kbd>Ctrl + Enter</kbd> to run. Code runs on OnlineCompiler in an isolated sandbox.</p>
     </section>
   );
 }

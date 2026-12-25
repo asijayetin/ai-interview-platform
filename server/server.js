@@ -2893,7 +2893,7 @@ app.get(
 );
 
 // ========================================
-// AUTHENTICATED CODING PLAYGROUND (Wandbox-hosted compiler)
+// AUTHENTICATED CODING PLAYGROUND (OnlineCompiler Piston-compatible API)
 // ========================================
 
 const CODE_RUNNER_LANGUAGES = {
@@ -2904,7 +2904,8 @@ const CODE_RUNNER_LANGUAGES = {
   csharp: { name: "C#", languageAliases: ["c#", "csharp"], compilerPrefixes: ["dotnet", "mono", "csharp"] },
 };
 const codeRunnerRecentRuns = new Map();
-const WANDBOX_API = "https://wandbox.org/api";
+const HOSTED_COMPILER_API = "https://api.onlinecompiler.io/api/v2/piston";
+const HOSTED_COMPILER_API_KEY = process.env.ONLINECOMPILER_API_KEY || "";
 let wandboxCompilerCache = { expiresAt: 0, compilers: null, pending: null };
 
 const fetchWandbox = async (url, options = {}) => {
@@ -2912,6 +2913,7 @@ const fetchWandbox = async (url, options = {}) => {
   const timeout = setTimeout(() => controller.abort(), 60000);
   try {
     const headers = new Headers(options.headers || {});
+    if (HOSTED_COMPILER_API_KEY && !headers.has("authorization")) headers.set("authorization", HOSTED_COMPILER_API_KEY);
     if (!headers.has("user-agent")) headers.set("user-agent", "AIInterviewArena/1.0 (+https://ai-interview-platform-ten-alpha.vercel.app)");
     if (!headers.has("accept")) headers.set("accept", "application/json");
     return await fetch(url, { ...options, headers, signal: controller.signal });
@@ -2923,7 +2925,7 @@ const fetchWandbox = async (url, options = {}) => {
 const getWandboxCompilers = async () => {
   if (wandboxCompilerCache.compilers && wandboxCompilerCache.expiresAt > Date.now()) return wandboxCompilerCache.compilers;
   if (wandboxCompilerCache.pending) return wandboxCompilerCache.pending;
-  wandboxCompilerCache.pending = fetchWandbox(`${WANDBOX_API}/list.json`)
+  wandboxCompilerCache.pending = fetchWandbox(`${HOSTED_COMPILER_API}/runtimes`)
     .then(async (response) => {
       if (!response.ok) {
         const responseDetail = (await response.text()).replace(/\s+/g, " ").trim().slice(0, 400);
@@ -2948,12 +2950,12 @@ const chooseWandboxCompiler = (compilers, languageId) => {
   if (!config) return null;
   const candidates = compilers.filter((item) => {
     const languageName = String(item.language || "").toLowerCase();
-    const compilerName = String(item.name || "").toLowerCase();
+    const compilerName = String(item.name || item.language || "").toLowerCase();
     return config.languageAliases.includes(languageName) || config.compilerPrefixes.some((prefix) => compilerName.startsWith(prefix));
   });
   if (!candidates.length) return null;
   const score = (item) => {
-    const name = String(item.name || "").toLowerCase();
+    const name = String(item.name || item.language || "").toLowerCase();
     let value = name.includes("head") ? -100 : 0;
     if (languageId === "cpp" && name.startsWith("gcc-")) value += 20;
     if (languageId === "java" && name.startsWith("openjdk-")) value += 20;
@@ -2990,18 +2992,25 @@ const getWandboxCompilersWithRetry = async () => {
   throw lastError;
 };
 const compileWandboxCode = async (compiler, language, code, stdin) => {
-  // Wandbox compiles Java source from prog.java, so a public Main class fails
-  // Java's public-type/file-name rule. Keep Main launchable but package-private.
+  // Keep the generated Main entrypoint compatible with the Java runner.
   const sourceCode = language === "java"
     ? code.replace(/^([ \t]*)public[ \t]+(?=class[ \t]+Main\b)/gm, "$1")
     : code;
   // Scanner.nextLine() throws on a truly empty stream; provide one empty line
   // so empty-string and empty-collection cases reach the solution function.
   const compilerInput = language === "java" && stdin.length === 0 ? "\n" : stdin;
-  const response = await fetchWandbox(`${WANDBOX_API}/compile.json`, {
+  const fileNames = { javascript: "main.js", python: "main.py", java: "Main.java", cpp: "main.cpp", csharp: "Main.cs" };
+  const response = await fetchWandbox(`${HOSTED_COMPILER_API}/execute`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ compiler: compiler.name, code: sourceCode, stdin: compilerInput, save: false }),
+    body: JSON.stringify({
+      language: compiler.language || compiler.name,
+      version: "*",
+      files: [{ name: fileNames[language], content: sourceCode }],
+      stdin: compilerInput,
+      run_timeout: 20000,
+      run_cpu_time: 10000,
+    }),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -3009,20 +3018,24 @@ const compileWandboxCode = async (compiler, language, code, stdin) => {
     error.statusCode = response.status;
     throw error;
   }
-  const exitCode = result.status == null || result.status === "" ? null : Number(result.status);
+  const run = result.run || {};
+  const exitCode = run.code == null || run.code === "" ? null : Number(run.code);
   return {
-    stdout: result.program_output || result.program_stdout || "",
-    stderr: result.program_error || result.program_stderr || "",
-    compileOutput: [result.compiler_error, result.compiler_output].filter(Boolean).join("\n"),
-    status: result.status ?? null,
-    message: result.program_message || result.compiler_message || null,
+    stdout: run.stdout || "",
+    stderr: run.stderr || "",
+    compileOutput: exitCode !== 0 ? (run.stderr || run.output || "") : "",
+    status: run.status ?? null,
+    message: run.message || null,
     exitCode: Number.isFinite(exitCode) ? exitCode : null,
-    runtime: `${compiler.display_name || compiler.name} · ${compiler.version}`,
+    runtime: `${compiler.display_name || compiler.name || compiler.language} · ${compiler.version}`,
   };
 };
 
 app.get("/api/code/runtimes", authMiddleware, async (req, res) => {
   try {
+    if (!HOSTED_COMPILER_API_KEY) {
+      return res.status(503).json({ configured: false, message: "Add ONLINECOMPILER_API_KEY to the Render server environment to enable code execution." });
+    }
     const compilers = await getWandboxCompilersWithRetry();
     const languages = Object.entries(CODE_RUNNER_LANGUAGES).map(([id, config]) => {
       const compiler = chooseWandboxCompiler(compilers, id);
@@ -3031,8 +3044,8 @@ app.get("/api/code/runtimes", authMiddleware, async (req, res) => {
     res.json({ configured: true, languages });
   } catch (error) {
     console.error("Hosted compiler catalog error:", error.message);
-    const message = error.statusCode === 403
-      ? "Wandbox denied the compiler catalog request (HTTP 403). The compiler provider must allow this server before tests can run."
+    const message = error.statusCode === 401 || error.statusCode === 403
+      ? "The compiler provider rejected its API key. Check ONLINECOMPILER_API_KEY in the Render server environment."
       : "The hosted compiler is temporarily unavailable. Please try again shortly.";
     res.status(502).json({ configured: false, message });
   }
@@ -3050,6 +3063,9 @@ app.post("/api/code/run", authMiddleware, async (req, res) => {
     codeRunnerRecentRuns.set(userId, recentRuns);
 
     const { language, code, stdin = "" } = req.body || {};
+    if (!HOSTED_COMPILER_API_KEY) {
+      return res.status(503).json({ message: "Add ONLINECOMPILER_API_KEY to the Render server environment to enable code execution." });
+    }
     const languageConfig = CODE_RUNNER_LANGUAGES[language];
     if (!languageConfig) return res.status(400).json({ message: "Choose a supported language." });
     if (typeof code !== "string" || !code.trim() || code.length > 50000) {
@@ -3082,6 +3098,9 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
     codeRunnerRecentRuns.set(userId, recentRuns);
 
     const { language, code, testCases } = req.body || {};
+    if (!HOSTED_COMPILER_API_KEY) {
+      return res.status(503).json({ message: "Add ONLINECOMPILER_API_KEY to the Render server environment to enable code execution." });
+    }
     if (!CODE_RUNNER_LANGUAGES[language]) return res.status(400).json({ message: "Choose a supported language." });
     if (typeof code !== "string" || !code.trim() || code.length > 50000) {
       return res.status(400).json({ message: "Enter code under 50,000 characters." });
@@ -3136,12 +3155,12 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
       });
     }
     const passedCount = results.filter((item) => item.accepted).length;
-    res.json({ accepted: passedCount === results.length, passedCount, runtime: `${compiler.display_name || compiler.name} · ${compiler.version}`, results });
+    res.json({ accepted: passedCount === results.length, passedCount, runtime: `${compiler.display_name || compiler.name || compiler.language} · ${compiler.version}`, results });
   } catch (error) {
     console.error("Hosted code tests error:", error.message);
     const compilerCatalogUnavailable = /compiler catalog|fetch failed|aborted|timeout/i.test(error.message || "");
-    const message = error.statusCode === 403
-      ? "Wandbox denied the compiler catalog request (HTTP 403). The compiler provider must allow this server before tests can run."
+    const message = error.statusCode === 401 || error.statusCode === 403
+      ? "The compiler provider rejected its API key. Check ONLINECOMPILER_API_KEY in the Render server environment."
       : compilerCatalogUnavailable
         ? "The app server could not reach the hosted compiler catalog. Check backend network access or try again shortly."
         : "The hosted compiler could not complete this test run. Please try again shortly.";
