@@ -498,6 +498,44 @@ const parseAIJsonObject = (text) => {
   return JSON.parse(text.slice(firstBrace, lastBrace + 1));
 };
 
+const parseAIJsonArray = (text) => {
+  const cleaned = String(text || "")
+    .replace(/^\uFEFF/, "")
+    .replace(/```\s*(?:json)?\s*/gi, "")
+    .trim();
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (Array.isArray(parsed)) return parsed;
+    if (Array.isArray(parsed?.questions)) return parsed.questions;
+  } catch { /* Foundry sometimes adds a short preface or wraps the array. */ }
+
+  const start = cleaned.indexOf("[");
+  if (start < 0) throw new Error("The AI returned no JSON question array.");
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = start; index < cleaned.length; index += 1) {
+    const character = cleaned[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') inString = true;
+    else if (character === "[") depth += 1;
+    else if (character === "]") {
+      depth -= 1;
+      if (depth === 0) {
+        const parsed = JSON.parse(cleaned.slice(start, index + 1));
+        if (Array.isArray(parsed)) return parsed;
+        break;
+      }
+    }
+  }
+  throw new Error("The AI returned an invalid JSON question array.");
+};
+
 // ========================================
 // HOME
 // ========================================
@@ -1982,30 +2020,12 @@ app.post(
       const generatedText =
         await getAzureFoundryChatCompletion(prompt, { maxTokens: isCodingInterview ? 6000 : 850 });
 
-      let cleanedText =
-        generatedText
-          .replace(
-            /```json/g,
-            ""
-          )
-          .replace(
-            /```/g,
-            ""
-          )
-          .trim();
-
       let questions;
 
       try {
-        questions =
-          JSON.parse(
-            cleanedText
-          );
+        questions = parseAIJsonArray(generatedText);
       } catch (parseError) {
-        console.log(
-          "AI question JSON parse error:",
-          parseError
-        );
+        console.error("AI question JSON parse error:", parseError.message);
 
         return res.status(500).json({
           message:
