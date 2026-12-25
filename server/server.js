@@ -2922,7 +2922,11 @@ const getWandboxCompilers = async () => {
   if (wandboxCompilerCache.pending) return wandboxCompilerCache.pending;
   wandboxCompilerCache.pending = fetchWandbox(`${WANDBOX_API}/list.json`)
     .then(async (response) => {
-      if (!response.ok) throw new Error(`Hosted compiler catalog returned HTTP ${response.status}.`);
+      if (!response.ok) {
+        const error = new Error(`Hosted compiler catalog returned HTTP ${response.status}.`);
+        error.statusCode = response.status;
+        throw error;
+      }
       const compilers = await response.json();
       if (!Array.isArray(compilers)) throw new Error("Hosted compiler returned an invalid compiler catalog.");
       wandboxCompilerCache = { compilers, expiresAt: Date.now() + 5 * 60_000, pending: null };
@@ -2964,6 +2968,19 @@ const isTransientWandboxInfrastructureError = (execution) =>
 const isTransientWandboxRequestError = (error) =>
   error?.name === "TypeError" || error?.name === "AbortError" || [408, 425, 429].includes(Number(error?.statusCode)) || Number(error?.statusCode) >= 500;
 const waitForWandboxRetry = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const getWandboxCompilersWithRetry = async () => {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await getWandboxCompilers();
+    } catch (error) {
+      lastError = error;
+      if (!isTransientWandboxRequestError(error) || attempt === 2) break;
+      await waitForWandboxRetry(500 * (attempt + 1));
+    }
+  }
+  throw lastError;
+};
 const compileWandboxCode = async (compiler, language, code, stdin) => {
   // Wandbox compiles Java source from prog.java, so a public Main class fails
   // Java's public-type/file-name rule. Keep Main launchable but package-private.
@@ -2998,7 +3015,7 @@ const compileWandboxCode = async (compiler, language, code, stdin) => {
 
 app.get("/api/code/runtimes", authMiddleware, async (req, res) => {
   try {
-    const compilers = await getWandboxCompilers();
+    const compilers = await getWandboxCompilersWithRetry();
     const languages = Object.entries(CODE_RUNNER_LANGUAGES).map(([id, config]) => {
       const compiler = chooseWandboxCompiler(compilers, id);
       return { id, name: config.name, available: Boolean(compiler), version: compiler?.version || null };
@@ -3062,7 +3079,7 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
       !item || typeof item.input !== "string" || item.input.length > 10000 || typeof item.output !== "string" || item.output.length > 2000
     )) return res.status(400).json({ message: "Provide one to three valid test cases." });
 
-    const compilers = await getWandboxCompilers();
+    const compilers = await getWandboxCompilersWithRetry();
     const compiler = chooseWandboxCompiler(compilers, language);
     if (!compiler) return res.status(400).json({ message: "That language is temporarily unavailable in the hosted compiler." });
 
