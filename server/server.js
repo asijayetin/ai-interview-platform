@@ -2979,6 +2979,10 @@ const getWandboxCompilersWithRetry = async () => {
       await waitForWandboxRetry(500 * (attempt + 1));
     }
   }
+  if (Array.isArray(wandboxCompilerCache.compilers) && wandboxCompilerCache.compilers.length) {
+    console.warn("Hosted compiler catalog is unreachable; using the last cached compiler list.");
+    return wandboxCompilerCache.compilers;
+  }
   throw lastError;
 };
 const compileWandboxCode = async (compiler, language, code, stdin) => {
@@ -3128,7 +3132,12 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
     res.json({ accepted: passedCount === results.length, passedCount, runtime: `${compiler.display_name || compiler.name} · ${compiler.version}`, results });
   } catch (error) {
     console.error("Hosted code tests error:", error.message);
-    res.status(error.name === "TypeError" ? 503 : 502).json({ message: "Could not run all test cases on the hosted compiler. Please try again shortly." });
+    const compilerCatalogUnavailable = /compiler catalog|fetch failed|aborted|timeout/i.test(error.message || "");
+    res.status(error.name === "TypeError" || error.name === "AbortError" ? 503 : 502).json({
+      message: compilerCatalogUnavailable
+        ? "The app server could not reach the hosted compiler catalog. Check backend network access or try again shortly."
+        : "The hosted compiler could not complete this test run. Please try again shortly.",
+    });
   }
 });
 
