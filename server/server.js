@@ -2961,6 +2961,8 @@ const normalizeWandboxOutput = (value) => String(value ?? "").replace(/\r\n/g, "
 const isTransientWandboxInfrastructureError = (execution) =>
   /OCI runtime error|crun:\s*clone:\s*Resource temporarily unavailable|Resource temporarily unavailable|failed to create.*container|container.*temporarily unavailable/i
     .test([execution?.stdout, execution?.stderr, execution?.compileOutput, execution?.message].filter(Boolean).join("\n"));
+const isTransientWandboxRequestError = (error) =>
+  error?.name === "TypeError" || error?.name === "AbortError" || [408, 425, 429].includes(Number(error?.statusCode)) || Number(error?.statusCode) >= 500;
 const waitForWandboxRetry = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const compileWandboxCode = async (compiler, language, code, stdin) => {
   // Wandbox compiles Java source from prog.java, so a public Main class fails
@@ -2977,7 +2979,11 @@ const compileWandboxCode = async (compiler, language, code, stdin) => {
     body: JSON.stringify({ compiler: compiler.name, code: sourceCode, stdin: compilerInput, save: false }),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.message || `Hosted compiler returned HTTP ${response.status}.`);
+  if (!response.ok) {
+    const error = new Error(result.message || `Hosted compiler returned HTTP ${response.status}.`);
+    error.statusCode = response.status;
+    throw error;
+  }
   const exitCode = result.status == null || result.status === "" ? null : Number(result.status);
   return {
     stdout: result.program_output || result.program_stdout || "",
@@ -3064,12 +3070,30 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
     for (let index = 0; index < testCases.length; index += 1) {
       const testCase = testCases[index];
       let execution;
+      let requestError;
       for (let attempt = 0; attempt < 3; attempt += 1) {
-        execution = await compileWandboxCode(compiler, language, code, testCase.input);
+        try {
+          execution = await compileWandboxCode(compiler, language, code, testCase.input);
+          requestError = null;
+        } catch (error) {
+          requestError = error;
+          if (!isTransientWandboxRequestError(error) || attempt === 2) break;
+          await waitForWandboxRetry(500 * (attempt + 1));
+          continue;
+        }
         if (!isTransientWandboxInfrastructureError(execution) || attempt === 2) break;
         await waitForWandboxRetry(400 * (attempt + 1));
       }
-      const runnerUnavailable = isTransientWandboxInfrastructureError(execution);
+      const runnerUnavailable = Boolean(requestError) || isTransientWandboxInfrastructureError(execution);
+      if (!execution) {
+        execution = {
+          stdout: "",
+          stderr: "",
+          compileOutput: "",
+          exitCode: null,
+          message: "The hosted runner could not be reached after three attempts.",
+        };
+      }
       const accepted = !runnerUnavailable && execution.exitCode === 0 && normalizeWandboxOutput(execution.stdout) === normalizeWandboxOutput(testCase.output);
       const compileFailed = execution.exitCode !== 0 && Boolean(execution.compileOutput);
       results.push({
