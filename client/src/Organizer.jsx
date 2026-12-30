@@ -1,3 +1,4 @@
+import { getToken } from "./authStorage";
 import { useCallback, useEffect, useState } from "react";
 import "./Organizer.css";
 
@@ -15,28 +16,31 @@ function Organizer() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
+  const headers = { Authorization: `Bearer ${getToken()}` };
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
+      const requestHeaders = { Authorization: `Bearer ${getToken()}` };
       const [summaryResponse, requestsResponse, learnersResponse] = await Promise.all([
-        fetch(`${API_URL}/api/organizer/overview`, { headers }),
-        fetch(`${API_URL}/api/payments/admin/requests`, { headers }),
-        fetch(`${API_URL}/api/organizer/learners`, { headers }),
+        fetch(`${API_URL}/api/organizer/overview`, { headers: requestHeaders }),
+        fetch(`${API_URL}/api/payments/admin/requests`, { headers: requestHeaders }),
+        fetch(`${API_URL}/api/organizer/learners`, { headers: requestHeaders }),
       ]);
       const [summary, paymentData, learnerData] = await Promise.all([
         summaryResponse.json(), requestsResponse.json(), learnersResponse.json(),
       ]);
       const failed = [summaryResponse, requestsResponse, learnersResponse].find((response) => !response.ok);
       if (failed) throw new Error([summary, paymentData, learnerData].find((data) => data.message)?.message || "Could not load organizer data.");
-      setOverview(summary); setRequests(paymentData.requests || []); setLearners(learnerData.learners || []);
-      setLanguageDrafts(Object.fromEntries((learnerData.learners || []).map((learner) => [learner.id, learner.studyPlanLanguage || ""])));
+      const paymentRequests = Array.isArray(paymentData.requests) ? paymentData.requests : [];
+      const learnerList = Array.isArray(learnerData.learners) ? learnerData.learners : [];
+      setOverview(summary); setRequests(paymentRequests); setLearners(learnerList);
+      setLanguageDrafts(Object.fromEntries(learnerList.map((learner) => [learner.id, learner.studyPlanLanguage || ""])));
     } catch (loadError) { setError(loadError.message || "Could not reach the server."); }
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const timer = window.setTimeout(load, 0); return () => window.clearTimeout(timer); }, [load]);
 
   const review = async (id, decision) => {
     setBusy(id); setNotice(""); setError("");

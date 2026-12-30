@@ -1,4 +1,4 @@
-import { TYPED_FUNCTIONS, getJavaFunctionName } from "./dsaJava.js";
+import { TYPED_FUNCTIONS } from "./dsaJava.js";
 
 const signatureParts = (signature) => {
   const match = /^(?:static\s+)?(.+?)\s+(\w+)\s*\((.*)\)$/.exec(signature.trim());

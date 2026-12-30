@@ -1,3 +1,4 @@
+import { getToken } from "./authStorage";
 import { useRef, useState } from "react";
 import "./ResumeReview.css";
 
@@ -13,7 +14,7 @@ const validateFile = (selected) => {
   return "";
 };
 
-function ResumeReview() {
+function ResumeReview({ onNavigate }) {
   const [file, setFile] = useState(null);
   const [targetRole, setTargetRole] = useState("");
   const [experienceLevel, setExperienceLevel] = useState("Early career");
@@ -40,7 +41,7 @@ function ResumeReview() {
     setReview(null);
     if (!file) return setError("Choose a PDF or DOCX resume first.");
     if (!targetRole.trim()) return setError("Enter the role you are targeting.");
-    const token = localStorage.getItem("token");
+    const token = getToken();
     if (!token) return setError("Your session expired. Please sign in again.");
 
     const formData = new FormData();
@@ -59,6 +60,10 @@ function ResumeReview() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Could not review this resume. Please try again.");
       setReview(data.review);
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      localStorage.setItem("acevia-resume-summary:" + (user.id || user.email || "user"), JSON.stringify({
+        score: data.review?.matchScore, role: targetRole.trim(), date: new Date().toISOString()
+      }));
       requestAnimationFrame(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (requestError) {
       setError(requestError.message || "Could not reach the server. Please try again.");
@@ -180,6 +185,11 @@ function ResumeReview() {
           <div className="resume-keywords">{review.keywords.map((word) => <span key={word}>{word}</span>)}</div>
         </article>}
         <p className="resume-report-disclaimer">Use suggestions that truthfully represent your experience. This report is guidance, not a hiring decision or guarantee.</p>
+        <button className="overview-primary" type="button" onClick={() => {
+          sessionStorage.setItem("acevia-resume-context", JSON.stringify({ role: targetRole.trim(), description: jobDescription.slice(0, 3000) }));
+          onNavigate("interview-setup");
+        }}>Start interview from this analysis →</button>
+        <p className="resume-report-disclaimer">Your role and job description carry over. Choose your resume in the interview setup to include it.</p>
       </section>}
     </main>
   );

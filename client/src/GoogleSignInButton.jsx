@@ -51,12 +51,10 @@ export default function GoogleSignInButton({ onCredential, disabled = false }) {
           },
         });
         window.google.accounts.id.renderButton(buttonRef.current, {
-          theme: "outline",
-          // Medium keeps Google's standard CTA instead of showing the
-          // personalized "Continue as <account>" button.
-          size: "medium",
+          theme: "filled_white",
+          size: "large",
           text: "continue_with",
-          shape: "rectangular",
+          shape: "pill",
           width: Math.min(buttonRef.current.clientWidth || 360, 360),
           logo_alignment: "left",
         });
@@ -73,9 +71,8 @@ export default function GoogleSignInButton({ onCredential, disabled = false }) {
   }
 
   return (
-    <div className={`google-signin-wrap${disabled ? " is-disabled" : ""}`}>
+    <div className={`google-signin-wrap${disabled ? " is-disabled" : ""}`} inert={disabled || undefined}>
       {loadError ? <p className="error-message">{loadError}</p> : <div ref={buttonRef} className="google-signin-button" />}
-      {disabled && <span className="google-signin-busy" aria-live="polite">Signing in…</span>}
     </div>
   );
 }

@@ -1,18 +1,25 @@
+import { saveToken } from "./authStorage";
 import { useState } from "react";
 import GoogleSignInButton from "./GoogleSignInButton";
+import { AuthBrand } from "./AuthShowcase";
+import AuthShowcase from "./AuthShowcase";
+import PasswordField from "./PasswordField";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
+  .trim().replace(/\/+$/, "").replace(/\/api$/i, "");
 
-function Login({ onSignupClick, onLoginSuccess }) {
+function Login({ onSignupClick, onLoginSuccess, onForgotPassword, resetSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [remember, setRemember] = useState(true);
 
   const finishLogin = (data) => {
     localStorage.removeItem("studyPlanLanguage");
-    localStorage.setItem("token", data.token);
+    saveToken(data.token, remember);
     localStorage.setItem("user", JSON.stringify(data.user));
     onLoginSuccess();
   };
@@ -47,6 +54,7 @@ function Login({ onSignupClick, onLoginSuccess }) {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (loading) return;
 
     setError("");
 
@@ -55,6 +63,7 @@ function Login({ onSignupClick, onLoginSuccess }) {
       return;
     }
 
+    setLoading(true);
     try {
       const response = await fetch(
         `${API_URL}/api/auth/login`,
@@ -81,37 +90,27 @@ function Login({ onSignupClick, onLoginSuccess }) {
         return;
       }
 
-      console.log("Login successful:", data.user);
       finishLogin(data);
 
-    } catch (error) {
-      console.log("Login error:", error);
-
+    } catch {
       setError("Server error. Please try again.");
-    }
+    } finally { setLoading(false); }
   };
 
   return (
     <div className="auth-page">
       <div className="auth-layout">
-        <aside className="auth-showcase">
-          <div className="auth-brand-lockup"><span className="auth-brand-mark">A</span><span>AI Interview Arena</span></div>
-          <div className="auth-showcase-copy">
-            <p className="auth-kicker">PREPARE WITH PURPOSE</p>
-            <h2>Walk into your next interview with confidence.</h2>
-            <p>Practice by role, get useful feedback, and keep building your skills one session at a time.</p>
-            <div className="auth-benefit-list"><span><i>✓</i> Role-focused mock interviews</span><span><i>✓</i> Clear, actionable feedback</span><span><i>✓</i> Progress saved to your account</span></div>
-          </div>
-          <p className="auth-showcase-footer">A calmer way to prepare for what’s next.</p>
-        </aside>
-
       <section className="auth-card">
+        <AuthBrand/>
 
-        <h1>Welcome Back</h1>
+        <h1>WELCOME BACK.</h1>
 
         <p>
           Login to continue your interview practice.
         </p>
+        {resetSuccess && <p className="reset-success-message" role="status">Password updated. Sign in with your new password.</p>}
+        <GoogleSignInButton onCredential={handleGoogleCredential} disabled={googleLoading || loading}/>
+        <div className="auth-divider"><span>or use your email</span></div>
 
         <form onSubmit={handleLogin}>
 
@@ -128,23 +127,23 @@ function Login({ onSignupClick, onLoginSuccess }) {
 
           <label htmlFor="login-password">Password</label>
 
-          <input
+          <PasswordField
             id="login-password"
-            type="password"
+            autoComplete="current-password"
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
-          <button type="submit">
-            Login
+          <button className="auth-forgot-link" type="button" onClick={onForgotPassword}>Forgot password?</button>
+          <label className="remember-option"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/> Remember me</label>
+
+          <button type="submit" disabled={loading || googleLoading}>
+            {loading ? "Signing in…" : "Sign in"}
           </button>
 
         </form>
-
-        <div className="auth-divider"><span>or continue with</span></div>
-        <GoogleSignInButton onCredential={handleGoogleCredential} disabled={googleLoading} />
 
         {error && (
           <p className="error-message">
@@ -153,8 +152,10 @@ function Login({ onSignupClick, onLoginSuccess }) {
         )}
 
         <p className="auth-switch">Don’t have an account? <button type="button" onClick={onSignupClick}>Create an account</button></p>
+        <footer className="auth-legal"><a href="/terms.html">Terms of Service</a><a href="/privacy-policy.html">Privacy Policy</a><small>Your account data is handled according to our privacy policy.</small></footer>
 
       </section>
+      <AuthShowcase/>
       </div>
 
     </div>

@@ -1,3 +1,4 @@
+
 const content = {
   practice: {
     eyebrow: "CODING PRACTICE",

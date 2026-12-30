@@ -21,6 +21,20 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
 
+    candidateProfile: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    acceptedPolicyVersion: { type: String, default: "" },
+    policyAcceptedAt: { type: Date, default: null },
+    onboardingStage: { type: String, enum: ["", "email", "role", "interviewer", "complete"], default: "" },
+
+    passwordResetHash: { type: String, default: '', select: false },
+    passwordResetExpires: { type: Date, default: null, select: false },
+    passwordResetSentAt: { type: Date, default: null, select: false },
+    passwordChangedAt: { type: Date, default: null, select: false },
+    passwordVersion: { type: Number, default: 0, select: false },
+
     googleId: {
       type: String,
       default: "",

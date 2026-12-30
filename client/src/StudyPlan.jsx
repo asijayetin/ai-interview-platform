@@ -1,6 +1,7 @@
+import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
 import { downloadLanguageNotes, getLanguageNotes, STUDY_LANGUAGES } from "./studyNotes";
-import { DSA_QUESTION_COUNT, printDsaCertificate } from "./DSASheet";
+import { DSA_QUESTION_COUNT, printDsaCertificate } from "./dsaCertificate";
 import "./StudyPlan.css";
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
@@ -27,10 +28,10 @@ function StudyPlan({ onNavigate }) {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = getToken();
     if (!token) {
-      setAccess({ isActive: false, accessUntil: null, isPaymentAdmin: false });
-      return;
+      const timer = window.setTimeout(() => setAccess({ isActive: false, accessUntil: null, isPaymentAdmin: false }), 0);
+      return () => window.clearTimeout(timer);
     }
     const headers = { Authorization: `Bearer ${token}` };
     Promise.all([
@@ -51,14 +52,14 @@ function StudyPlan({ onNavigate }) {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) { setLanguageLoading(false); return; }
+    const token = getToken();
+    if (!token) { const timer = window.setTimeout(() => setLanguageLoading(false), 0); return () => window.clearTimeout(timer); }
     const headers = { Authorization: `Bearer ${token}` };
     fetch(`${API_URL}/api/auth/me`, { headers, cache: "no-store" })
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || "Could not load your saved language.");
-        if (localStorage.getItem("token") !== token) return;
+        if (getToken() !== token) return;
         setAccountName(data.user?.name || "");
         setAccountEmail(data.user?.email || "");
         setAccountId(String(data.user?._id || data.user?.id || data.user?.email || "").toLowerCase());
@@ -79,6 +80,7 @@ function StudyPlan({ onNavigate }) {
   }, []);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
     if (!accountId || !selectedLanguage) { setDsaComplete(false); return; }
     try {
       const progress = JSON.parse(localStorage.getItem(`arenaDsaProgress:v3:${accountId}:${selectedLanguage}`) || "{}");
@@ -86,13 +88,15 @@ function StudyPlan({ onNavigate }) {
     } catch {
       setDsaComplete(false);
     }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [accountId, selectedLanguage]);
 
   const reviewRequest = async (requestId, decision) => {
     setError("");
     setMessage("");
     setReviewingId(requestId);
-    const token = localStorage.getItem("token");
+    const token = getToken();
     try {
       const response = await fetch(`${API_URL}/api/payments/admin/requests/${requestId}/review`, {
         method: "POST",
@@ -122,7 +126,7 @@ function StudyPlan({ onNavigate }) {
     event.preventDefault();
     setError("");
     setMessage("");
-    const token = localStorage.getItem("token");
+    const token = getToken();
     if (!token) {
       setError("Please sign in again before submitting a payment request.");
       return;
@@ -157,7 +161,7 @@ function StudyPlan({ onNavigate }) {
     try {
       const response = await fetch(`${API_URL}/api/auth/study-plan-language`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify({ language }),
       });
       const data = await response.json();
@@ -296,7 +300,7 @@ function StudyPlan({ onNavigate }) {
             <article><span>03</span><div><h3>Hints and approaches</h3><p>Reveal a nudge when stuck or review a suggested algorithmic approach.</p></div></article>
             <article><span>04</span><div><h3>Built-in compiler</h3><p>Practise in Java, Python, C++, JavaScript, or C# with saved drafts.</p></div></article>
           </div>
-          <div className="study-plan-note"><span>i</span><p>Open the DSA Sheet from the left navigation or use the button below whenever you are ready to practise.</p></div>
+          <div className="study-plan-note"><span>i</span><p>Open the DSA Sheet from Prepare in the top navigation whenever you are ready to practise.</p></div>
         </section>
 
         <aside className="study-plan-purchase">

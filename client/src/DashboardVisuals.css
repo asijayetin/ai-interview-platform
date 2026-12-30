@@ -1,0 +1,28 @@
+.app .av-dashboard-intro {position:relative;isolation:isolate;overflow:hidden;min-height:260px;align-items:center;padding:clamp(26px,4vw,54px);border:1px solid #48534f;border-radius:21px;background:radial-gradient(ellipse at 85% 50%,#5ac8a51c,transparent 31%),linear-gradient(115deg,#1b2221,#20252c 62%,#262538)}
+.app .av-dashboard-intro::after {content:"";position:absolute;z-index:-1;right:8%;top:50%;width:190px;aspect-ratio:1;border:1px solid #a1e6ce30;border-radius:50%;transform:translateY(-50%);box-shadow:0 0 0 24px #a1e6ce08,0 0 0 48px #a1e6ce06,0 0 60px #a1e6ce12}
+.app .av-dashboard-intro > div {position:relative;z-index:1}
+.app .av-dashboard-intro h1 {max-width:780px;font-size:clamp(36px,5.5vw,72px);font-weight:600;letter-spacing:-.065em}
+.app .av-dashboard-intro > div:first-child > .av-label {margin-bottom:18px;color:#a8dccc;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.17em}
+.app .av-dashboard-intro > div:first-child > p:last-child {max-width:560px;margin-top:14px;color:#bec8c3}
+.app .av-dashboard-intro .av-form-actions {margin-top:25px}
+.app .av-dashboard-viz-grid {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:14px}
+.app .av-dashboard-viz {min-width:0;padding:20px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(150deg,#1b2221,#171b20)}
+.app .av-dashboard-viz > header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app .av-dashboard-viz > header h2 {margin-top:5px!important;font-size:19px}
+.app .av-dashboard-viz > header > span,.app .av-dashboard-viz > header > strong {color:var(--text-muted);font-size:12px;font-weight:500}
+.app .av-trend-chart {margin-top:21px}
+.app .av-trend-chart svg {display:block;width:100%;height:170px;overflow:visible}
+.app .av-trend-chart line {stroke:#414944;stroke-width:1;stroke-dasharray:3 6}
+.app .av-trend-chart polyline {fill:none;stroke:#92e1c2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.app .av-trend-chart circle {fill:#a5edd1;stroke:#19221e;stroke-width:2;vector-effect:non-scaling-stroke}
+.app .av-trend-labels {display:flex;justify-content:space-between;gap:10px;color:var(--text-muted);font-size:11px}
+.app .av-viz-empty {min-height:170px;display:grid;place-items:center;text-align:center;color:var(--text-muted)}
+.app .av-activity-chart {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:9px;height:202px;padding-top:20px}
+.app .av-activity-chart > div {height:100%;display:grid;grid-template-rows:17px minmax(0,1fr) 19px;gap:7px;justify-items:center;align-items:end;color:var(--text-muted)}
+.app .av-activity-chart > div > span {font-size:11px}
+.app .av-activity-chart i {align-self:stretch;width:min(100%,27px);display:flex;align-items:end;overflow:hidden;border-radius:6px;background:#26302c}
+.app .av-activity-chart b {display:block;width:100%;min-height:3px;border-radius:6px;background:linear-gradient(#a5ead1,#57987c)}
+.app .av-activity-chart small {font-size:10px}
+.app .av-dashboard-columns .av-activity-row {width:100%;cursor:pointer}
+@media(max-width:800px){.app .av-dashboard-viz-grid{grid-template-columns:1fr}.app .av-dashboard-intro{min-height:220px}.app .av-dashboard-intro::after{right:-50px;opacity:.5}}
+@media(max-width:520px){.app .av-dashboard-viz{padding:15px}.app .av-dashboard-intro{padding:24px}.app .av-dashboard-intro .av-form-actions{align-items:stretch}.app .av-dashboard-intro .av-form-actions>*{width:100%}}

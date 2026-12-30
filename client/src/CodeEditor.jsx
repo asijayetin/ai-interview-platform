@@ -126,6 +126,8 @@ function CodeEditor({ language = "javascript", value, onChange, onRun, ariaLabel
       LANGUAGE_EXTENSIONS[language]?.() || javascript(),
       indentUnit.of("    "),
       closeBrackets(),
+      // The key handler reads the latest callback only when a key is pressed.
+      // eslint-disable-next-line react-hooks/refs
       keymap.of([{ key: "Mod-Enter", run: () => { onRunRef.current?.(); return true; } }]),
       ...solutionLock,
     ];

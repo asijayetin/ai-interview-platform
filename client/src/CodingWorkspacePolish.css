@@ -1,0 +1,69 @@
+/* Interview setup, confirmation and coding workspace share the workspace palette. */
+.app .interview-page {
+  --cw-bg:#101615; --cw-panel:#171e1d; --cw-raised:#1e2725; --cw-line:#33403c;
+  --cw-text:#edf3ef; --cw-muted:#a5b4ad; --cw-accent:#8ce0c3;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 92% 4%,#20403855,transparent 38%),
+    linear-gradient(#85bba409 1px,transparent 1px),linear-gradient(90deg,#85bba409 1px,transparent 1px),#101615;
+  background-size:auto,42px 42px,42px 42px,auto;
+  color:var(--cw-text);
+}
+.app .interview-page .interview-top :is(h1,h2) {color:var(--cw-text)}
+.app .interview-page .interview-top p {color:var(--cw-muted)}
+.app .interview-page :is(.setup-card,.started-card) {
+  background:linear-gradient(145deg,#1c2623,#151c1b);border:1px solid var(--cw-line);
+  border-radius:20px;box-shadow:0 18px 55px #0003;color:var(--cw-text);
+}
+.app .interview-page :is(.setup-card,.started-card) :is(h2,h3,label,strong) {color:var(--cw-text)}
+.app .interview-page :is(.setup-card,.started-card) :is(p,small) {color:var(--cw-muted)}
+.app .interview-page .setup-eyebrow {color:var(--cw-accent)!important;letter-spacing:.14em}
+.app .interview-page :is(.interview-fixed-role,.coding-session-note,.interview-flow-preview) {
+  background:var(--cw-raised);border:1px solid var(--cw-line);color:var(--cw-text);border-radius:12px;
+}
+.app .interview-page .setup-card :is(select,input,textarea) {
+  background:#121a18;color:var(--cw-text);border:1px solid var(--cw-line);color-scheme:dark;
+}
+.app .interview-page .interview-id {background:#202b27;border:1px solid var(--cw-line);border-radius:10px;overflow-wrap:anywhere}
+.app .interview-page :is(.start-interview-btn,.started-card .primary-btn) {
+  background:#a1e6ce;color:#10241b;border:1px solid transparent;font-weight:700;
+}
+.app .interview-page :is(.start-interview-btn,.started-card .primary-btn):hover {background:#b9f1dd}
+.app .workspace-main .interview-page .coding-interview-card {
+  background:var(--cw-panel);border:1px solid var(--cw-line);border-radius:16px;box-shadow:0 16px 50px #0004;
+  grid-template-columns:minmax(360px,.62fr) minmax(0,1fr);
+}
+.app .interview-page .coding-interview-card > .question-header {background:#1b2421;border-color:var(--cw-line)}
+.app .interview-page .coding-interview-card .question-header h2 {color:var(--cw-text);font-size:17px}
+.app .interview-page .coding-interview-card .question-header .small-heading {color:var(--cw-accent)}
+.app .workspace-main .interview-page .coding-interview-card .coding-question-content {
+  background:var(--cw-panel);border-color:var(--cw-line);color:var(--cw-text);padding:20px;
+}
+.app .interview-page .coding-interview-card .coding-question-content :is(h2,p) {color:var(--cw-text);font-size:15px;line-height:1.65}
+.app .interview-page .coding-interview-card .question-label {color:var(--cw-muted)}
+.app .interview-page .coding-interview-card :is(.coding-topic-tag,.coding-progress-tag,.coding-function-tag,.coding-language-pill,.question-count,.coding-question-nav button) {
+  background:#24322d;border-color:#3b4c43;color:#c7ded1;
+}
+.app .interview-page .coding-interview-card .coding-question-nav button.is-current {background:#a1e6ce;color:#10241b}
+.app .interview-page .coding-interview-card .coding-example-grid > div {background:#1d2824;border:1px solid var(--cw-line);border-radius:10px;overflow:hidden}
+.app .interview-page .coding-interview-card .coding-example-grid > div > span {background:#25322d;color:var(--cw-muted)}
+.app .interview-page .coding-interview-card .coding-example-grid pre {color:var(--cw-text);background:transparent}
+.app .workspace-main .interview-page .coding-interview-card .coding-answer-section {background:#151d1a;border-color:var(--cw-line)}
+.app .interview-page .coding-interview-card .coding-editor-toolbar {background:#202a26;border-color:var(--cw-line);padding:12px 14px;gap:10px;flex-wrap:wrap}
+.app .interview-page .coding-interview-card .coding-editor-toolbar label {color:var(--cw-text);font-size:14px}
+.app .interview-page .coding-interview-card :is(.coding-next-question-btn,.coding-previous-question-btn) {background:#26352e;color:#d3e9dc;border-color:#42574a}
+.app .interview-page .coding-interview-card .coding-run-button {background:#a1e6ce;color:#10241b;border:0;font-weight:700}
+.app .interview-page .coding-interview-card .coding-file-bar {background:#1b2521;border-color:var(--cw-line)}
+.app .interview-page .coding-interview-card :is(.coding-editor-window,.coding-source-editor,.arena-code-editor,.arena-code-editor .cm-editor,.arena-code-editor .cm-gutters) {background:#111a17}
+.app .interview-page .coding-interview-card .coding-compiler-grid {background:#1b2521;border-color:var(--cw-line)}
+.app .interview-page .coding-interview-card .coding-console-panel {background:#1b2521;border-color:var(--cw-line);color:var(--cw-text)}
+.app .interview-page .coding-interview-card .coding-console-panel :is(textarea,pre) {background:#17201c;color:var(--cw-text)}
+.app .interview-page .coding-interview-card .coding-console-panel > span {background:#24312b;color:var(--cw-text)}
+.app .interview-page .coding-interview-card .coding-console-panel :is(textarea,pre) {border-color:var(--cw-line)}
+.app .interview-page .coding-interview-card .coding-console-panel :is(span,small,p,strong,code) {color:var(--cw-muted)}
+.app .interview-page .coding-interview-card .coding-testcase-tabs button {background:#24322c;color:#c7ded1;border-color:#405348}
+.app .interview-page .coding-interview-card .coding-testcase-tabs button.is-active {background:#345244;color:#b7f3d8;border-color:#70b99a}
+.app .interview-page .coding-interview-card .coding-test-input textarea {background:#111a17;color:var(--cw-text);border-color:var(--cw-line)}
+.app .interview-page .coding-interview-card .coding-review-note {background:#202a26;color:var(--cw-muted);border-color:var(--cw-line)}
+/* Keep question copy in the document flow, so the outer page is the only workspace scroll. */
+.app .workspace-main .interview-page .coding-interview-card .coding-question-content {max-height:none;overflow:visible}
+@media(max-width:760px){.app .workspace-main .interview-page .coding-interview-card{display:flex;flex-direction:column}.app .workspace-main .interview-page .coding-interview-card .coding-question-content{margin:10px 12px;padding:12px;border:0}}

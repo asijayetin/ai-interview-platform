@@ -1,3 +1,4 @@
+import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
 import CodeEditor from "./CodeEditor";
 import "./CodingPractice.css";
@@ -29,7 +30,7 @@ function CodingPractice() {
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = getToken();
     fetch(`${API_URL}/api/code/runtimes`, { headers: { Authorization: `Bearer ${token}` } })
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
@@ -57,7 +58,7 @@ function CodingPractice() {
     try {
       const response = await fetch(`${API_URL}/api/code/run`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify({ language, code, stdin }),
       });
       const data = await response.json().catch(() => ({}));

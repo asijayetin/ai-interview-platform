@@ -1,3 +1,4 @@
+import { getToken } from "./authStorage";
 import { useState } from "react";
 import "./Profile.css";
 
@@ -10,7 +11,7 @@ const readUser = () => {
 
 const getInitials = (name = "User") => name.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "U";
 
-function Profile({ onBackToDashboard, onManageSettings, onLogout }) {
+function Profile({ onManageSettings, onEditProfile, onLogout }) {
   const [user, setUser] = useState(readUser);
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(user.name || "");
@@ -25,7 +26,7 @@ function Profile({ onBackToDashboard, onManageSettings, onLogout }) {
       setError("Name should be between 2 and 60 characters.");
       return;
     }
-    const token = localStorage.getItem("token");
+    const token = getToken();
     if (!token) { setError("Your session expired. Please sign in again."); return; }
     setSaving(true);
     setError("");
@@ -55,21 +56,17 @@ function Profile({ onBackToDashboard, onManageSettings, onLogout }) {
 
   return (
     <main className="profile-page-pro">
-      <div className="profile-page-topbar">
-        <button type="button" className="profile-back-button" onClick={onBackToDashboard}><span aria-hidden="true">←</span> Dashboard</button>
-        <span className="profile-breadcrumb">Account <i>/</i> Profile</span>
-      </div>
-
       <header className="profile-page-heading">
         <div><p className="profile-pro-eyebrow">YOUR ACCOUNT</p><h1>Profile</h1><p>Manage your personal details and account security.</p></div>
-        <button type="button" className="profile-settings-shortcut" onClick={onManageSettings}><span>⚙</span> Account settings <b>→</b></button>
+        <div className="av-form-actions"><button type="button" className="av-button av-button-primary" onClick={onEditProfile}>Edit profile →</button>
+        <button type="button" className="profile-settings-shortcut" onClick={onManageSettings}><span>⚙</span> Account settings <b>→</b></button></div>
       </header>
 
       <section className="profile-overview-card">
-        <div className="profile-overview-banner"><span className="profile-banner-orb profile-banner-orb-one" /><span className="profile-banner-orb profile-banner-orb-two" /><span className="profile-account-badge"><i /> Active account</span></div>
+        <div className="profile-overview-banner" aria-hidden="true"><span className="profile-banner-orb profile-banner-orb-one" /><span className="profile-banner-orb profile-banner-orb-two" /></div>
         <div className="profile-overview-content">
           <div className="profile-avatar-pro" aria-label={`Avatar for ${user.name || "user"}`}>{getInitials(user.name)}</div>
-          <div className="profile-overview-copy"><p className="profile-pro-eyebrow">AI INTERVIEW ARENA MEMBER</p><h2>{user.name || "Your profile"}</h2><p>{user.email || "No email address available"}</p></div>
+          <div className="profile-overview-copy"><p className="profile-pro-eyebrow">ACEVIA MEMBER</p><h2>{user.name || "Your profile"}</h2><p>{user.email || "No email address available"}</p></div>
           <span className={`profile-email-status${user.emailVerified ? " is-verified" : " is-pending"}`}><i />{user.emailVerified ? "Email verified" : "Email not verified"}</span>
         </div>
       </section>

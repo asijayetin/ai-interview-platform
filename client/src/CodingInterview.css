@@ -1,5 +1,5 @@
 /* Compact, split-pane interview layout inspired by coding challenge workspaces. */
-.workspace-main .interview-container.coding-interview-container { width: min(100%, 1580px); max-width: 1580px; }
+.workspace-main .interview-container.coding-interview-container { width: min(100%, 1125px); max-width: 1125px; margin-left: auto; margin-right: auto; }
 .workspace-main .coding-interview-section { width: 100%; max-width: none; margin-top: 22px; }
 .workspace-main .coding-interview-card { display: grid; grid-template-columns: minmax(330px, .82fr) minmax(520px, 1.18fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 0; align-items: stretch; padding: 0; overflow: hidden; border: 1px solid #dce1eb; border-radius: 14px; background: #fff; box-shadow: 0 18px 55px rgba(27, 35, 60, .1); }
 .coding-interview-card > .question-header { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 0; padding: 13px 20px; border-bottom: 1px solid #e5e8f0; background: #fff; }
@@ -16,7 +16,7 @@
 .coding-interview-card .coding-question-nav > span { margin-left: 4px; color: #68748a; font-size: 9px; font-weight: 750; white-space: nowrap; }
 .coding-interview-card > .progress-container { grid-column: 1; grid-row: 2; height: 4px; margin: 19px 21px 0; overflow: hidden; border-radius: 99px; background: #ebeef5; }
 .coding-interview-card .progress-bar { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5e54c7, #9389f2); transition: width .3s ease; }
-.workspace-main .coding-interview-card .coding-question-content { grid-column: 1; grid-row: 3; min-width: 0; max-height: min(67vh, 790px); margin: 12px 0 18px 20px; padding: 19px 18px; overflow: auto; border: 0; border-right: 1px solid #e7e9f0; border-radius: 0; background: #fff; box-shadow: none; }
+.workspace-main .coding-interview-card .coding-question-content { grid-column: 1; grid-row: 3; min-width: 0; max-height: none; margin: 12px 0 18px 20px; padding: 19px 18px; overflow: visible; border: 0; border-right: 1px solid #e7e9f0; border-radius: 0; background: #fff; box-shadow: none; }
 .coding-interview-card .question-label { color: #7b8497; font-size: 9px; }
 .coding-interview-card .coding-challenge-meta { margin: 11px 0 15px; }
 .coding-interview-card .coding-question-content h2 { color: #283147; font-size: 13px; line-height: 1.7; }
@@ -68,13 +68,17 @@
 .coding-interview-card .coding-expected-output code { color: #344056; font: 9px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .coding-interview-card .coding-output-panel em { padding: 0 11px 8px; font-size: 9px; }
 .coding-interview-card .coding-review-note { margin: 0; padding: 8px 12px; border-top: 1px solid #e8eaf0; background: #fafbfe; font-size: 9px; }
+.coding-source-editor, .coding-interview-card .coding-output-panel pre { scrollbar-width: thin; scrollbar-color: #58635e #151d1a; }
+.coding-source-editor::-webkit-scrollbar, .coding-interview-card .coding-output-panel pre::-webkit-scrollbar { width: 8px; height: 8px; }
+.coding-source-editor::-webkit-scrollbar-track, .coding-interview-card .coding-output-panel pre::-webkit-scrollbar-track { background: #151d1a; }
+.coding-source-editor::-webkit-scrollbar-thumb, .coding-interview-card .coding-output-panel pre::-webkit-scrollbar-thumb { border: 2px solid #151d1a; border-radius: 8px; background: #58635e; }
 .coding-interview-card > .interview-error { grid-column: 2; grid-row: 5; margin: 10px 14px 0; }
 .coding-interview-card > .start-interview-btn { grid-column: 2; grid-row: 6; justify-self: end; min-width: 195px; margin: 12px 14px 14px; padding: 11px 15px; border-radius: 8px; background: #252d46; font-size: 11px; }
 .coding-interview-card > .start-interview-btn:hover { background: #343e60; }
 .coding-interview-card > .start-interview-btn:disabled { opacity: .68; }
 @media (max-width: 1050px) {
   .workspace-main .interview-container.coding-interview-container { max-width: 100%; }
-  .workspace-main .coding-interview-card { grid-template-columns: minmax(270px, .8fr) minmax(420px, 1.2fr); }
+  .workspace-main .coding-interview-card { grid-template-columns: minmax(270px, .62fr) minmax(420px, 1fr); }
 }
 @media (max-width: 760px) {
   .workspace-main .coding-interview-card { display: flex; flex-direction: column; }

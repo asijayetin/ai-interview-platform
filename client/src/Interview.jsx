@@ -1,3 +1,4 @@
+import { getToken } from "./authStorage";
 import { useEffect, useRef, useState } from "react";
 import "./CodingInterview.css";
 import CodeEditor from "./CodeEditor";
@@ -81,7 +82,8 @@ const getSavedInterviewSession = () => {
   }
 };
 
-function Interview({ onBackToDashboard, codingMode = false }) {
+function Interview({ onBackToDashboard, onReport, codingMode = false, configured = false, initialFile = null }) {
+  const config = configured ? (() => { try { return JSON.parse(sessionStorage.getItem("acevia-interview-config") || "{}"); } catch { return {}; } })() : {};
 
   const storedSession = getSavedInterviewSession();
   const savedSession = codingMode
@@ -90,18 +92,18 @@ function Interview({ onBackToDashboard, codingMode = false }) {
 
   const [interviewType, setInterviewType] =
     useState(
-      codingMode ? "Coding" : savedSession?.interviewType || ""
+      codingMode ? "Coding" : configured ? (config.category === "HR Interview" || config.category === "Behavioral Interview" ? "HR" : "Technical") : savedSession?.interviewType || ""
     );
 
   const [role, setRole] =
     useState(
-      codingMode ? CODING_ROLE : savedSession?.role || ""
+      codingMode ? CODING_ROLE : configured ? config.role || "" : savedSession?.role || ""
     );
 
   const [codingLanguage, setCodingLanguage] = useState(
     savedSession?.codingLanguage || "Java"
   );
-  const [resumeFile, setResumeFile] = useState(null);
+  const [resumeFile, setResumeFile] = useState(initialFile);
   const [resumeFileError, setResumeFileError] = useState("");
   const resumeContextInputRef = useRef(null);
 
@@ -200,14 +202,17 @@ function Interview({ onBackToDashboard, codingMode = false }) {
   useEffect(() => {
     if (interviewType !== "Coding" || codingLanguage !== "Java" || !answer) return;
     const answerWithJavaImports = ensureJavaUtilityImport(answer);
-    if (answerWithJavaImports !== answer) setAnswer(answerWithJavaImports);
+    if (answerWithJavaImports !== answer) {
+      const timer = window.setTimeout(() => setAnswer(answerWithJavaImports), 0);
+      return () => window.clearTimeout(timer);
+    }
   }, [interviewType, codingLanguage, answer]);
 
   useEffect(() => {
     if (interviewType !== "Coding" || !answer || !questions[currentQuestion]) return;
-    setCodingDrafts((drafts) => drafts[currentQuestion] === answer
-      ? drafts
-      : { ...drafts, [currentQuestion]: answer });
+    const timer = window.setTimeout(() => setCodingDrafts((drafts) => drafts[currentQuestion] === answer
+      ? drafts : { ...drafts, [currentQuestion]: answer }), 0);
+    return () => window.clearTimeout(timer);
   }, [interviewType, questions, currentQuestion, answer]);
 
   // ==========================================
@@ -241,6 +246,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
   const videoRef = useRef(null);
 
   const answersRef = useRef(savedSession?.answers || []);
+  const [savedAnswers, setSavedAnswers] = useState(savedSession?.answers || []);
 
   const streamRef = useRef(null);
 
@@ -265,8 +271,8 @@ function Interview({ onBackToDashboard, codingMode = false }) {
   const [isListening, setIsListening] =
     useState(false);
 
-  const [speechSupported, setSpeechSupported] =
-    useState(true);
+  const [speechSupported] =
+    useState(() => Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
 
   const [speechError, setSpeechError] =
     useState("");
@@ -350,16 +356,12 @@ function Interview({ onBackToDashboard, codingMode = false }) {
 
     if (!SpeechRecognition) {
 
-      setSpeechSupported(false);
-
       console.log(
         "Speech recognition is not supported."
       );
 
       return;
     }
-
-    setSpeechSupported(true);
 
     const recognition =
       new SpeechRecognition();
@@ -950,7 +952,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
     setError("");
 
     const token =
-      localStorage.getItem("token");
+      getToken();
 
     if (!token) {
 
@@ -999,7 +1001,8 @@ function Interview({ onBackToDashboard, codingMode = false }) {
         interviewType,
         codingLanguage,
         interviewId,
-        difficulty: "Medium",
+        difficulty: configured ? ({ Beginner: "Easy", Intermediate: "Medium", Advanced: "Hard" }[config.difficulty] || "Medium") : "Medium",
+        context: configured ? [config.category, config.level, config.company, config.description, config.topics, config.goals].filter(Boolean).join("\n").slice(0, 4500) : "",
         count: interviewType === "Coding" ? 3 : 5,
       };
       let requestBody = JSON.stringify(generationFields);
@@ -1011,6 +1014,10 @@ function Interview({ onBackToDashboard, codingMode = false }) {
         const formData = new FormData();
         formData.append("role", role);
         formData.append("interviewType", interviewType);
+        formData.append("interviewId", interviewId);
+        formData.append("difficulty", generationFields.difficulty);
+        formData.append("context", generationFields.context);
+        formData.append("count", String(generationFields.count));
         formData.append("resume", resumeFile);
         requestBody = formData;
         delete requestHeaders["Content-Type"];
@@ -1153,7 +1160,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
     }
 
     const token =
-      localStorage.getItem("token");
+      getToken();
 
     if (!token) {
 
@@ -1275,7 +1282,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify({
           language: RUNNER_LANGUAGE_IDS[codingLanguage],
@@ -1324,9 +1331,8 @@ function Interview({ onBackToDashboard, codingMode = false }) {
 
     setSpeechError("");
 
-    // Start camera + microphone
-
-    if (interviewType !== "Coding") {
+    // Text rounds do not require camera or microphone access.
+    if (interviewType !== "Coding" && !configured) {
       await startCamera();
     }
 
@@ -1374,7 +1380,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
     }
 
     const token =
-      localStorage.getItem("token");
+      getToken();
 
     if (!token) {
 
@@ -1461,6 +1467,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
       }
 
       answersRef.current = data.interview.answers || answersRef.current;
+      setSavedAnswers(answersRef.current);
 
       console.log(
         "Answer saved:",
@@ -1530,7 +1537,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
   const evaluateInterview = async () => {
 
     const token =
-      localStorage.getItem("token");
+      getToken();
 
     if (!token) {
 
@@ -1581,6 +1588,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
             },
             body: JSON.stringify({
               questions: questions.map(getQuestionText),
+              interviewId,
               answers: answersRef.current,
               role,
               interviewType,
@@ -1638,7 +1646,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ evaluation: data.evaluation }),
+        body: JSON.stringify({ evaluationToken: data.evaluationToken }),
       });
       if (!saveResponse.ok) {
         const saveData = await saveResponse.json().catch(() => ({}));
@@ -1647,6 +1655,10 @@ function Interview({ onBackToDashboard, codingMode = false }) {
       }
 
       setCompleted(true);
+      if (onReport) {
+        sessionStorage.setItem("reportSessionId", interviewId);
+        onReport();
+      }
 
     } catch (error) {
 
@@ -1762,13 +1774,13 @@ function Interview({ onBackToDashboard, codingMode = false }) {
             <div className="setup-card">
 
               <p className="setup-eyebrow">YOUR PRACTICE SESSION</p>
-              <h2>{codingMode ? "Coding interview" : "Choose your interview format"}</h2>
+              <h2>{configured ? "Review your text interview" : codingMode ? "Coding interview" : "Choose your interview format"}</h2>
 
               <p>
                 {codingMode ? "Solve three coding problems in your chosen language. This track is designed for Java Developer roles." : "Select an interview type and enter the role you want to practise for."}
               </p>
 
-              {!codingMode && <div className="type-grid">
+              {!codingMode && !configured && <div className="type-grid">
 
                 {/* HR */}
 
@@ -1810,6 +1822,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
 
               </div>}
 
+              {configured && <p>{config.category} · {role} · {config.difficulty} · Text</p>}
               {(interviewType === "HR" || interviewType === "Technical") && (
                 <div className={`interview-flow-preview interview-flow-${interviewType.toLowerCase()}`}>
                   <div className="interview-flow-preview-heading">
@@ -1823,7 +1836,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
 
               {/* ROLE */}
 
-              <div className="role-section">
+              {!configured && <div className="role-section">
 
                 <h2>{codingMode ? "Target role" : "What role are you preparing for?"}</h2>
 
@@ -1836,7 +1849,7 @@ function Interview({ onBackToDashboard, codingMode = false }) {
                   <datalist id="interview-role-suggestions">{ROLE_SUGGESTIONS.map((roleSuggestion) => <option key={roleSuggestion} value={roleSuggestion} />)}</datalist>
                 </>}
 
-              </div>
+              </div>}
 
               {(interviewType === "HR" || interviewType === "Technical") && (
                 <div className="interview-resume-context">
@@ -2783,8 +2796,8 @@ function Interview({ onBackToDashboard, codingMode = false }) {
                   <div className="answer-review-list">
                     {evaluation.answerFeedback.map((review, index) => {
                       const questionIndex = Number.isInteger(review.questionIndex) ? review.questionIndex : index;
-                      const originalQuestion = getQuestionText(questions[questionIndex]) || answersRef.current[questionIndex]?.question || `Question ${questionIndex + 1}`;
-                      const originalAnswer = answersRef.current[questionIndex]?.answer || "";
+                      const originalQuestion = getQuestionText(questions[questionIndex]) || savedAnswers[questionIndex]?.question || `Question ${questionIndex + 1}`;
+                      const originalAnswer = savedAnswers[questionIndex]?.answer || "";
                       const hasScore = review.score !== null && review.score !== undefined && Number.isFinite(Number(review.score));
                       const scoreClass = !hasScore ? "" : Number(review.score) >= 7 ? "is-strong" : Number(review.score) >= 4 ? "is-developing" : "is-needs-work";
                       return (

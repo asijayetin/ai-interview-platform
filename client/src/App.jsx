@@ -1,22 +1,54 @@
-import { useEffect, useState } from "react";
+import { getToken, clearToken } from "./authStorage";
+import { lazy, Suspense, useEffect, useState } from "react";
 import "./App.css";
 
 import Signup from "./Signup";
 import Login from "./Login";
+import PasswordRecovery from "./PasswordRecovery";
+import BrandMark from "./BrandMark";
+import SignalField from "./SignalField";
+import ScrollProgress from "./ScrollProgress";
+import PublicHome, { PublicNavigation } from "./PublicHome";
 import Dashboard from "./Dashboard";
-import Interview from "./Interview";
 import Profile from "./Profile";
+import EditProfile from "./EditProfile";
 import Settings from "./Settings";
 import ResumeReview from "./ResumeReview";
-import WorkspaceSidebar from "./WorkspaceSidebar";
-import CodingPractice from "./CodingPractice";
+import WorkspaceNav from "./WorkspaceNav";
+import UpgradePage from "./UpgradePage";
 import AITutor from "./AITutor";
 import InterviewReport from "./InterviewReport";
 import VoiceInterview from "./VoiceInterview";
+import InterviewHub from "./InterviewHub";
 import StudyPlan from "./StudyPlan";
 import Organizer from "./Organizer";
-import DSASheet from "./DSASheet";
+const Interview = lazy(() => import("./Interview"));
+const CodingPractice = lazy(() => import("./CodingPractice"));
+const DSASheet = lazy(() => import("./DSASheet"));
+import "./PlatformPolish.css";
+import "./AceviaStudio.css";
+import "./WorkspaceExperience.css";
+import "./AmbientBackground.css";
+import "./OverviewFlow.css";
+import "./StudioDesign.css";
+import "./ProductDesign.css";
+import "./InterviewPolish.css";
+import "./CodingWorkspacePolish.css";
+import "./DashboardVisuals.css";
+import Analytics from "./Analytics";
+import Onboarding from "./Onboarding";
+import InterviewSetup from "./InterviewSetup";
+import QuestionLibrary from "./QuestionLibrary";
+import PracticeLibrary from "./PracticeLibrary";
 
+const workspaceTitles = {
+  dashboard: "Dashboard", analytics: "Analytics", onboarding: "Candidate profile", "question-library": "Question library", "interview-setup": "Interview configuration", profile: "Profile", settings: "Settings", "interview-hub": "Mock interviews", interview: "Interview practice", "coding-interview": "Coding interview",
+  "voice-interview": "Voice interview", "resume-review": "Resume reviewer", practice: "Coding practice",
+  tutor: "AI tutor", "interview-report": "Interview report", "study-plan": "Study plan",
+  "dsa-sheet": "DSA sheet", organizer: "Organizer", upgrade: "Plans & upgrade",
+};
+
+const workspacePages = ["dashboard", "analytics", "onboarding", "practice-library", "question-library", "interview-setup", "text-interview", "interview-hub", "interview", "coding-interview", "voice-interview", "resume-review", "practice", "tutor", "interview-report", "study-plan", "dsa-sheet", "organizer", "upgrade", "profile", "edit-profile", "settings", "privacy"];
 function App() {
 
   // ========================================
@@ -24,11 +56,12 @@ function App() {
   // ========================================
 
   const getInitialPage = () => {
+    if (/^#reset-password=/.test(window.location.hash)) return "reset-password";
     const savedPage =
       localStorage.getItem("currentPage");
 
     const token =
-      localStorage.getItem("token");
+      getToken();
 
     const publicPages = [
       "home",
@@ -36,6 +69,11 @@ function App() {
       "signup",
     ];
 
+    if (!token && savedPage && !publicPages.includes(savedPage)) {
+      sessionStorage.setItem("acevia-return-page", savedPage);
+      return "login";
+    }
+    if (token && ["login", "signup"].includes(savedPage)) return "dashboard";
     if (
       savedPage &&
       (
@@ -63,9 +101,22 @@ function App() {
 
   const [profileMenuOpen, setProfileMenuOpen] =
     useState(false);
+  const [resetSuccess, setResetSuccess] = useState(false);
+  const [interviewFile, setInterviewFile] = useState(null);
 
-  const workspacePages = ["dashboard", "interview", "coding-interview", "voice-interview", "resume-review", "practice", "tutor", "interview-report", "study-plan", "dsa-sheet", "organizer"];
   const isWorkspacePage = workspacePages.includes(page);
+
+  const afterLogin = () => {
+    const destination = sessionStorage.getItem("acevia-return-page");
+    sessionStorage.removeItem("acevia-return-page");
+    let user = {};
+    try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch { /* empty */ }
+    if (["email","role","interviewer"].includes(user.onboardingStage)) {
+      setPage("onboarding");
+      return;
+    }
+    setPage(destination && workspacePages.includes(destination) ? destination : "dashboard");
+  };
 
 
   // ========================================
@@ -73,6 +124,10 @@ function App() {
   // ========================================
 
   const setPage = (newPage) => {
+    if (workspacePages.includes(newPage) && !getToken()) {
+      sessionStorage.setItem("acevia-return-page", newPage);
+      newPage = "login";
+    }
 
     setProfileMenuOpen(false);
 
@@ -120,6 +175,12 @@ function App() {
 
       if (previousPage) {
 
+        if (workspacePages.includes(previousPage) && !getToken()) {
+          sessionStorage.setItem("acevia-return-page", previousPage);
+          setPageState("login");
+          localStorage.setItem("currentPage", "login");
+          return;
+        }
         setPageState(previousPage);
 
         localStorage.setItem(
@@ -227,9 +288,7 @@ function App() {
 
     setProfileMenuOpen(false);
 
-    localStorage.removeItem(
-      "token"
-    );
+    clearToken();
 
     localStorage.removeItem(
       "user"
@@ -269,13 +328,15 @@ function App() {
   return (
 
     <div className="app">
+      <ScrollProgress/>
+      <SignalField intensity={["practice","coding-interview","dsa-sheet"].includes(page) ? "off" : ["interview","text-interview","voice-interview"].includes(page) ? "low" : page === "home" ? "high" : ["login","signup"].includes(page) ? "medium" : "low"} />
 
 
       {/* ====================================
           NAVBAR
       ==================================== */}
 
-      {!isWorkspacePage &&
+      {!["login","signup"].includes(page) && !isWorkspacePage &&
         page !== "settings" && (
 
         <header className="navbar">
@@ -284,7 +345,7 @@ function App() {
           {/* LOGO */}
 
           <div
-            className="logo"
+            className="logo platform-public-brand"
             onClick={() =>
               setPage("home")
             }
@@ -292,51 +353,20 @@ function App() {
               cursor: "pointer",
             }}
           >
-            AI Interview Arena
+            <span className="platform-brand-symbol" aria-hidden="true"><BrandMark /></span>
+            <span>Acevia</span>
           </div>
 
 
           {/* NAV LINKS */}
 
-          <nav className="nav-links">
-
-            <button
-              type="button"
-              onClick={() =>
-                goToSection("home")
-              }
-            >
-              Home
-            </button>
-
-
-            <button
-              type="button"
-              onClick={() =>
-                goToSection("features")
-              }
-            >
-              Features
-            </button>
-
-
-            <button
-              type="button"
-              onClick={() =>
-                goToSection("about")
-              }
-            >
-              About
-            </button>
-
-          </nav>
-
+          <PublicNavigation onSection={goToSection} />
 
           {/* LOGIN / SIGNUP / PROFILE MENU */}
 
           <div className="nav-buttons">
 
-            {localStorage.getItem("token") ? (
+            {getToken() ? (
               <div className="profile-menu-wrapper">
 
                 <button
@@ -439,17 +469,30 @@ function App() {
       {page === "login" && (
 
         <Login
+          onForgotPassword={() => { setResetSuccess(false); setPage("forgot-password"); }}
+          resetSuccess={resetSuccess}
 
           onSignupClick={() =>
             setPage("signup")
           }
 
-          onLoginSuccess={() =>
-            setPage("dashboard")
-          }
+          onLoginSuccess={afterLogin}
 
         />
 
+      )}
+
+      {(page === "forgot-password" || page === "reset-password") && (
+        <PasswordRecovery key={page} mode={page} onBack={() => {
+          window.history.replaceState({}, "", window.location.pathname + window.location.search);
+          setPage("login");
+        }} onComplete={() => {
+          clearToken();
+          localStorage.removeItem("user");
+          window.history.replaceState({}, "", window.location.pathname + window.location.search);
+          setResetSuccess(true);
+          setPage("login");
+        }} />
       )}
 
 
@@ -461,9 +504,11 @@ function App() {
 
         <Signup
 
-          onLoginSuccess={() =>
-            setPage("dashboard")
-          }
+          onLoginSuccess={() => {
+            sessionStorage.removeItem("acevia-return-page");
+            const user = JSON.parse(localStorage.getItem("user") || "{}");
+            setPage(user.candidateProfile ? "dashboard" : "onboarding");
+          }}
 
           onLoginClick={() =>
             setPage("login")
@@ -476,385 +521,70 @@ function App() {
 
       {isWorkspacePage && (
         <div className="workspace-layout">
-          <WorkspaceSidebar
+          {!["onboarding", "text-interview", "voice-interview", "coding-interview", "interview"].includes(page) && <WorkspaceNav
             currentPage={page}
             onNavigate={setPage}
             onProfile={() => setPage("profile")}
             onLogout={handleLogout}
-          />
+          />}
           <div className="workspace-main">
+            <Suspense fallback={<p role="status">Loading workspace…</p>}>
+            {!["onboarding","voice-interview","text-interview","coding-interview","interview"].includes(page) && <div className="platform-workspace-bar">
+              <div className="platform-breadcrumb"><span>Workspace</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg><strong>{workspaceTitles[page]}</strong></div>
+              <span className="platform-workspace-status"><i aria-hidden="true" /> Learning workspace</span>
+            </div>}
+            {page === "dashboard" && !JSON.parse(localStorage.getItem("user") || "{}").emailVerified && (
+              <div className="av-verify-banner">
+                <div><strong>Verify your email</strong><span>Confirm your address in Settings to secure your account.</span></div>
+                <button type="button" onClick={() => setPage("settings")}>Open settings →</button>
+              </div>
+            )}
             {page === "dashboard" && (
               <Dashboard
-                onStartInterview={() => setPage("interview")}
+                onStartInterview={() => setPage("interview-hub")}
+                onNavigate={setPage}
               />
             )}
-            {page === "resume-review" && <ResumeReview />}
+            {page === "analytics" && <Analytics onNavigate={setPage} />}
+            {page === "onboarding" && <Onboarding onDone={() => setPage("dashboard")} />}
+            {page === "interview-hub" && <InterviewHub onNavigate={setPage} />}
+            {page === "interview-setup" && <InterviewSetup onBack={() => setPage("interview-hub")} onStart={(config, file) => {
+              sessionStorage.removeItem("acevia-active-voice");
+              sessionStorage.removeItem("acevia-voice-start-request");
+              setInterviewFile(file);
+              sessionStorage.setItem("acevia-interview-config", JSON.stringify(config));
+              setPage(config.mode === "Voice" ? "voice-interview" : "text-interview");
+            }} />}
+            {page === "question-library" && <QuestionLibrary onNavigate={setPage} />}
+            {page === "practice-library" && <PracticeLibrary onNavigate={setPage} />}
+            {page === "resume-review" && <ResumeReview onNavigate={setPage} />}
             {page === "interview" && (
-              <VoiceInterview />
+              <VoiceInterview onNavigate={setPage} />
             )}
-            {page === "coding-interview" && <Interview key="coding-interview" codingMode onBackToDashboard={() => setPage("dashboard")} />}
-            {page === "voice-interview" && <VoiceInterview />}
+            {page === "text-interview" && <Interview configured initialFile={interviewFile} onReport={()=>{setInterviewFile(null);setPage("interview-report");}} onBackToDashboard={() => { setInterviewFile(null); setPage("dashboard"); }} />}
+            {page === "coding-interview" && <Interview key="coding-interview" codingMode onReport={()=>setPage("interview-report")} onBackToDashboard={() => setPage("dashboard")} />}
+            {page === "voice-interview" && <VoiceInterview configured initialFile={interviewFile} onNavigate={setPage} />}
             {page === "practice" && <CodingPractice />}
             {page === "tutor" && <AITutor />}
             {page === "interview-report" && <InterviewReport onNavigate={setPage} />}
             {page === "study-plan" && <StudyPlan onNavigate={setPage} />}
             {page === "dsa-sheet" && <DSASheet onNavigate={setPage} />}
             {page === "organizer" && <Organizer />}
+            {page === "upgrade" && <UpgradePage onNavigate={setPage} />}
+            {page === "profile" && <Profile onBackToDashboard={() => setPage("dashboard")} onManageSettings={() => setPage("settings")} onEditProfile={() => setPage("edit-profile")} onLogout={handleLogout} />}
+            {page === "edit-profile" && <EditProfile onDone={() => setPage("profile")} />}
+            {(page === "settings" || page === "privacy") && <Settings key={page} initialSection={page === "privacy" ? "data" : "account"} onNavigate={setPage} onLogout={handleLogout} onBackToProfile={() => setPage("profile")} />}
+            </Suspense>
           </div>
         </div>
       )}
 
 
       {/* ====================================
-          PROFILE
-      ==================================== */}
-
-      {page === "profile" && (
-
-        <Profile
-          onBackToDashboard={() =>
-            setPage("dashboard")
-          }
-          onManageSettings={() => setPage("settings")}
-          onLogout={handleLogout}
-        />
-
-      )}
-
-      {/* ====================================
-          SETTINGS
-      ==================================== */}
-
-      {page === "settings" && (
-
-        <Settings
-          onBackToProfile={() =>
-            setPage("profile")
-          }
-        />
-
-      )}
-
-      {/* ====================================
           HOME
       ==================================== */}
 
-      {page === "home" && (
-
-        <>
-
-          <main>
-
-
-            {/* ====================================
-                HERO
-            ==================================== */}
-
-            <section
-              id="home"
-              className="hero"
-            >
-
-              <div className="hero-content">
-
-                <p className="small-heading">
-                  AI POWERED INTERVIEW PRACTICE
-                </p>
-
-
-                <h1>
-                  Ace Your Next
-                  <span> Interview</span>
-                </h1>
-
-
-                <p className="hero-text">
-                  Practice realistic interviews with an AI
-                  interviewer, get instant feedback and improve
-                  your confidence.
-                </p>
-
-
-                <div className="hero-buttons">
-
-                  <button
-                    className="primary-btn"
-                    onClick={() =>
-                      setPage("signup")
-                    }
-                  >
-                    Start Interview →
-                  </button>
-
-
-                  <button
-                    className="secondary-btn"
-                    onClick={() =>
-                      goToSection("features")
-                    }
-                  >
-                    Learn More
-                  </button>
-
-                </div>
-
-              </div>
-
-
-              {/* HERO CARD */}
-
-              <div className="hero-card">
-
-                <div className="card-header">
-
-                  <span>
-                    ●
-                  </span>
-
-                  Live AI Interview
-
-                </div>
-
-
-                <div className="question-box">
-
-                  <p className="ai-label">
-                    AI INTERVIEWER
-                  </p>
-
-
-                  <h3>
-                    Tell me about yourself.
-                  </h3>
-
-
-                  <div className="preview-response">
-                    <span className="preview-response-label">A STRONG RESPONSE INCLUDES</span>
-                    <div><i>01</i><span>A clear, relevant example</span></div>
-                    <div><i>02</i><span>Your actions and decisions</span></div>
-                    <div><i>03</i><span>A measurable result</span></div>
-                  </div>
-
-
-                  <div className="preview-footer"><span>Personalized feedback</span><strong>After every practice round</strong></div>
-
-                </div>
-
-              </div>
-
-            </section>
-
-
-            {/* ====================================
-                FEATURES
-            ==================================== */}
-
-            <section
-              id="features"
-              className="features"
-            >
-
-              <div className="section-heading">
-
-                <p className="small-heading">
-                  FEATURES
-                </p>
-
-
-                <h2>
-                  Everything you need to prepare
-                </h2>
-
-
-                <p>
-                  Practice smarter and become
-                  interview-ready.
-                </p>
-
-              </div>
-
-
-              <div className="feature-grid">
-
-
-                {/* FEATURE 1 */}
-
-                <div className="feature-card">
-
-                <div className="feature-icon">
-                    AI
-                  </div>
-
-
-                  <h3>
-                    AI Interviewer
-                  </h3>
-
-
-                  <p>
-                    Practice with AI-generated
-                    interview questions based
-                    on your role.
-                  </p>
-
-                </div>
-
-
-                {/* FEATURE 2 */}
-
-                <div className="feature-card">
-
-                <div className="feature-icon">
-                    ◎
-                  </div>
-
-
-                  <h3>
-                    Personalized Practice
-                  </h3>
-
-
-                  <p>
-                    Choose HR, Technical or
-                    Coding rounds according
-                    to your needs.
-                  </p>
-
-                </div>
-
-
-                {/* FEATURE 3 */}
-
-                <div className="feature-card">
-
-                <div className="feature-icon">
-                    ↗
-                  </div>
-
-
-                  <h3>
-                    Detailed Feedback
-                  </h3>
-
-
-                  <p>
-                    Get scores and actionable
-                    feedback to improve your
-                    performance.
-                  </p>
-
-                </div>
-
-              </div>
-
-            </section>
-
-
-            {/* ====================================
-                ABOUT
-            ==================================== */}
-
-            <section
-              id="about"
-              className="about"
-            >
-
-              <h2>
-                Prepare. Practice. Perform.
-              </h2>
-
-
-              <p>
-                AI Interview Arena helps you
-                practice interviews in a realistic
-                environment before facing the real one.
-              </p>
-
-            </section>
-
-          </main>
-
-
-          {/* ====================================
-              FOOTER
-          ==================================== */}
-
-          <footer className="footer">
-
-            <div>
-
-              <h3>
-                AI Interview Arena
-              </h3>
-
-
-              <p>
-                Your AI-powered interview
-                practice partner.
-              </p>
-
-            </div>
-
-
-            <div className="footer-links">
-
-              <button
-                type="button"
-                onClick={() =>
-                  goToSection("home")
-                }
-              >
-                Home
-              </button>
-
-
-              <button
-                type="button"
-                onClick={() =>
-                  goToSection("features")
-                }
-              >
-                Features
-              </button>
-
-
-              <button
-                type="button"
-                onClick={() =>
-                  goToSection("about")
-                }
-              >
-                About
-              </button>
-
-
-              <button
-                type="button"
-                onClick={() =>
-                  alert("Terms and Conditions will be available soon.")
-                }
-              >
-                Terms
-              </button>
-
-
-              <a href="/privacy-policy.html">
-                Privacy
-              </a>
-
-            </div>
-
-
-            <p className="copyright">
-              © 2026 AI Interview Arena.
-              All rights reserved.
-            </p>
-
-          </footer>
-
-        </>
-
-      )}
+      {page === "home" && <PublicHome onSection={goToSection} onStart={() => setPage(getToken() ? "dashboard" : "signup")} />}
 
     </div>
 

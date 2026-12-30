@@ -1,0 +1,15 @@
+.app .av-command-backdrop:has(.end-dialog) {align-items:center;justify-content:center;padding:20px;z-index:1000}
+.app .end-dialog {width:min(460px,100%);padding:26px;border:1px solid #354340;border-radius:18px;background:#151c1b;color:#f2f6f3;box-shadow:0 24px 80px #0009}
+.app .end-dialog h2 {margin:0 0 10px;font-size:26px;letter-spacing:-.04em}
+.app .end-dialog p {margin:0 0 22px;color:#b7c4bf;line-height:1.5}
+.app .end-dialog .auth-actions {display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.app .end-dialog button {min-height:42px;border-radius:24px;padding:0 18px}
+.app .av-workspace-footer {display:grid;gap:16px;overflow:hidden;padding-top:22px;text-align:center}
+.app .av-workspace-footer .av-footer-links {display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:center}
+.app .av-footer-links a {color:var(--text-secondary);font-size:13px;text-decoration:none}
+.app .av-workspace-footer > span {display:block;color:#87b9a9;font-size:clamp(65px,14vw,190px);font-weight:650;letter-spacing:-.08em;line-height:.9;opacity:.65}
+.app .google-signin-wrap {display:flex;justify-content:center;width:100%;margin:12px 0}
+.app .google-signin-button {width:min(360px,100%);min-height:40px;display:flex;justify-content:center}
+.app .google-signin-button iframe {border-radius:6px}
+.av-footer a + a {margin-left:0}
+@media(max-width:480px){.app .end-dialog .auth-actions button{flex:1}.app .end-dialog{padding:20px}}

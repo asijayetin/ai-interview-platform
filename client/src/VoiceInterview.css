@@ -103,6 +103,22 @@
 .voice-answer-review summary { color: #445069; font-size: 12px; font-weight: 750; cursor: pointer; line-height: 1.5; }
 .voice-answer-review details p { margin: 8px 0 0; color: #7b879b; font-size: 12px; line-height: 1.6; }
 .voice-answer-review details .voice-review-answer { color: #505d73; }
+
+/* The live room stays focused on the speakers, current prompt and transcript. */
+.app .voice-interview-page .voice-session-top { margin-bottom: 16px; }
+.app .voice-interview-page .voice-session-top > span:first-child { padding: 0; border: 0; color: var(--text-secondary); background: transparent; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.app .voice-interview-page .voice-session-top > span:last-child { padding: 6px 10px; }
+.app .voice-interview-page .voice-participants { margin: 14px 0; }
+.app .voice-interview-page .voice-participant { min-height: 156px; padding: 15px; }
+.app .voice-interview-page .voice-question-copy { padding: 16px 18px; text-align: center; }
+.app .voice-interview-page .voice-question-copy h2 { margin: 8px 0 0; }
+.app .voice-interview-page .voice-last-feedback { margin: 10px 0; }
+.app .voice-interview-page .voice-answer-box { margin-top: 12px; }
+.app .voice-interview-page .voice-answer-heading { padding: 10px 13px; }
+.app .voice-interview-page .voice-answer-heading strong { color: var(--text-primary); }
+.app .voice-interview-page .voice-transcript-display { min-height: 96px; }
+.app .voice-interview-page .voice-answer-actions { padding: 8px 12px; }
+.app .voice-interview-page .voice-privacy-note { display: none; }
 @media (max-width: 680px) {
   .voice-interview-page { padding: 24px 13px 38px; }
   .voice-interview-hero { align-items: flex-start; flex-direction: column; }

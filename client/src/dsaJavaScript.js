@@ -1,16 +1,5 @@
 import { TYPED_FUNCTIONS, getJavaFunctionName } from "./dsaJava.js";
 
-const jsType = (type) => type
-  .replace(/List<List<Integer>>/g, "number[][]")
-  .replace(/List<Integer>/g, "number[]")
-  .replace(/List<String>/g, "string[]")
-  .replace(/int\[\]\[\]/g, "number[][]")
-  .replace(/char\[\]\[\]/g, "string[][]")
-  .replace(/String\[\]/g, "string[]")
-  .replace(/int\[\]/g, "number[]")
-  .replace(/\b(?:long|int)\b/g, "number")
-  .replace(/\bString\b/g, "string")
-  .replace(/\bboolean\b/g, "boolean");
 
 const jsDriver = (source) => {
   let code = source
@@ -92,7 +81,6 @@ export function buildJavaScriptTemplate(question) {
   const signature = /^(?:static\s+)?(.+?)\s+\w+\s*\((.*)\)$/.exec(typed.signature);
   const methodName = /^(?:static\s+)?(.+?)\s+(\w+)\s*\((.*)\)$/.exec(typed.signature)?.[2] || getJavaFunctionName(question);
   const params = (signature?.[2] || "").split(/,\s*/).filter(Boolean).map((part) => part.trim().split(/\s+/).at(-1));
-  const result = jsType(signature?.[1] || "void");
   const stub = jsStub(typed.stub);
   const nodeClass = typed.nodeType === "ListNode" ? "class ListNode { constructor(val){ this.val=val; this.next=null; } }\n" : typed.nodeType === "TreeNode" ? "class TreeNode { constructor(val){ this.val=val; this.left=null; this.right=null; } }\n" : "";
   return `${jsHelpers(typed.nodeType)}\n\n${nodeClass}class Solution {\n    static ${methodName}(${params.join(", ")}) {\n        // BEGIN SOLUTION\n        // TODO: Write your solution here.\n        ${stub}\n        // END SOLUTION\n    }\n\n    // BEGIN HELPERS\n    // Add helper methods here if needed.\n    // END HELPERS\n}\n\n// BEGIN DRIVER\nconst sc = new FastScanner();\n${jsDriver(typed.driver)}\n// END DRIVER`;

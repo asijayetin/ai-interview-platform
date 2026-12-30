@@ -1,3 +1,4 @@
+import { getToken } from "./authStorage";
 import { useEffect, useRef, useState } from "react";
 import "./AITutor.css";
 
@@ -131,7 +132,7 @@ function AITutor() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + localStorage.getItem("token"),
+          Authorization: "Bearer " + getToken(),
         },
         body: JSON.stringify({ message: content, history: previousMessages, focus, level, replyLanguage, mode, coachContext: learningContext }),
       });
@@ -157,7 +158,7 @@ function AITutor() {
       if (diagnosisFile) formData.append("resume", diagnosisFile);
       const response = await fetch(API_URL + "/api/ai/tutor/diagnose", {
         method: "POST",
-        headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+        headers: { Authorization: "Bearer " + getToken() },
         body: formData,
       });
       const data = await response.json().catch(() => ({}));

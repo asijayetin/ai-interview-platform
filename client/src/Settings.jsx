@@ -1,11 +1,12 @@
+import { getToken } from "./authStorage";
 import { useState } from "react";
 import "./Settings.css";
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
   .trim().replace(/\/+$/, "").replace(/\/api$/i, "");
 
-function Settings({ onBackToProfile }) {
-  const [activeSection, setActiveSection] = useState("privacy");
+function Settings({ onBackToProfile, onNavigate, onLogout, initialSection = "account" }) {
+  const [activeSection, setActiveSection] = useState(initialSection);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -23,7 +24,7 @@ function Settings({ onBackToProfile }) {
     JSON.parse(localStorage.getItem("user") || "{}")
   );
 
-  const token = localStorage.getItem("token");
+  const token = getToken();
   const authHeaders = {
     "Content-Type": "application/json",
     Authorization: `Bearer ${token}`,
@@ -37,6 +38,7 @@ function Settings({ onBackToProfile }) {
   };
 
   const openEmailVerification = async () => {
+    if (user.emailVerified) return;
     resetOtpState();
 
     if (!token) {
@@ -192,8 +194,10 @@ function Settings({ onBackToProfile }) {
         <div className="account-settings-layout">
           <aside className="account-settings-sidebar">
             <p className="account-settings-nav-label">PREFERENCES</p>
-            <button type="button" className={activeSection === "account" ? "account-settings-nav active" : "account-settings-nav"} onClick={() => setActiveSection("account")}><span className="account-settings-nav-icon">◉</span><span><strong>Account</strong><small>Personal information</small></span><b>›</b></button>
-            <button type="button" className={activeSection === "privacy" ? "account-settings-nav active" : "account-settings-nav"} onClick={() => setActiveSection("privacy")}><span className="account-settings-nav-icon">⌑</span><span><strong>Security</strong><small>Email and password</small></span><b>›</b></button>
+            <button type="button" className={activeSection === "account" ? "account-settings-nav active" : "account-settings-nav"} onClick={() => setActiveSection("account")}><span className="account-settings-nav-icon">◉</span><span><strong>Profile</strong><small>Personal information</small></span><b>›</b></button>
+            <button type="button" className={activeSection === "security" ? "account-settings-nav active" : "account-settings-nav"} onClick={() => setActiveSection("security")}><span className="account-settings-nav-icon">⌑</span><span><strong>Security</strong><small>Email and password</small></span><b>›</b></button>
+            {[["preferences","Preferences"],["billing","Billing"],["data","Privacy"]].map(([id,label]) =>
+              <button key={id} type="button" className={activeSection === id ? "account-settings-nav active" : "account-settings-nav"} onClick={() => setActiveSection(id)}><span><strong>{label}</strong></span><b>›</b></button>)}
             <div className="account-settings-sidebar-note"><span>✦</span><strong>Keep your account safe</strong><p>Verify your email and use a password you do not use elsewhere.</p></div>
           </aside>
 
@@ -203,10 +207,18 @@ function Settings({ onBackToProfile }) {
                 <div className="account-settings-card-heading"><div><p>PROFILE DETAILS</p><h2>Account information</h2><span>Your sign-in identity and account status.</span></div><span className="account-settings-status"><i /> Active</span></div>
                 <div className="account-settings-info-list">
                   <div className="account-settings-info-row"><span className="account-settings-info-icon">Aa</span><div><small>Full name</small><strong>{user.name || "Not available"}</strong></div><span className="account-settings-readonly">Managed in Profile</span></div>
-                  <button type="button" className="account-settings-info-row account-settings-email-row" onClick={openEmailVerification}><span className="account-settings-info-icon is-purple">@</span><div><small>Email address</small><strong>{user.email || "Not available"}</strong><em>{user.emailVerified ? "Used for sign-in and account messages" : "Verify your email to secure your account"}</em></div><span className={user.emailVerified ? "account-settings-verified" : "account-settings-verify"}>{user.emailVerified ? "✓ Verified" : "Verify email →"}</span></button>
+                  <button type="button" className="account-settings-info-row account-settings-email-row" disabled={user.emailVerified} onClick={openEmailVerification}><span className="account-settings-info-icon is-purple">@</span><div><small>Email address</small><strong>{user.email || "Not available"}</strong><em>{user.emailVerified ? "Used for sign-in and account messages" : "Verify your email to secure your account"}</em></div><span className={user.emailVerified ? "account-settings-verified" : "account-settings-verify"}>{user.emailVerified ? "✓ Verified" : "Verify email →"}</span></button>
                 </div>
-                <div className="account-settings-footnote"><span>ⓘ</span>To change your name, visit your Profile page. Your email is used to sign in.</div>
+                <button onClick={() => onNavigate("edit-profile")}>Edit profile →</button>
               </div>
+            ) : activeSection === "preferences" ? (
+              <div className="account-settings-card"><h2>Interview preferences</h2><p>Update your target role, skills, difficulty and preferred mode.</p><button onClick={() => onNavigate("edit-profile")}>Edit candidate profile →</button></div>
+            ) : activeSection === "billing" ? (
+              <div className="account-settings-card"><h2>Plans & billing</h2><p>Review your current access and payment history.</p><button onClick={() => onNavigate("upgrade")}>Open billing →</button></div>
+            ) : activeSection === "data" ? (
+              <div className="account-settings-card"><h2>Privacy</h2><p>Resume files are processed for each review and are not stored by the app. Voice transcripts and feedback are saved to your interview history.</p>
+                <a href="/privacy-policy.html">Read privacy policy →</a><p>Manage saved interviews in Interview history.</p>
+                <button onClick={() => onNavigate("interview-report")}>Interview history →</button><button onClick={onLogout}>Sign out</button></div>
             ) : (
               <>
                 <div className="account-settings-card">
@@ -232,7 +244,7 @@ function Settings({ onBackToProfile }) {
       </div>
 
       {emailModalOpen && <div className="account-settings-modal-backdrop" onClick={closeEmailModal}><section className="account-settings-modal" role="dialog" aria-modal="true" aria-labelledby="verify-email-title" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="account-settings-modal-close" aria-label="Close" onClick={closeEmailModal}>×</button><span className="account-settings-modal-icon">@</span><p>EMAIL VERIFICATION</p><h2 id="verify-email-title">Verify your email</h2><span className="account-settings-modal-description">Enter the 6-digit code sent to <strong>{user.email}</strong>.</span>
+        <button type="button" className="account-settings-modal-close" aria-label="Close" onClick={closeEmailModal}>×</button><span className="account-settings-modal-icon">@</span><p>EMAIL VERIFICATION</p><h2 id="verify-email-title">Verify your email</h2><span className="account-settings-modal-description">{otpMessage ? "Enter the 6-digit code sent to " : "Enter the verification code for "}<strong>{user.email}</strong>.</span>
         <label className="account-settings-otp-label">Verification code<input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} placeholder="000000" /></label>
         {otpError && <p className="account-settings-feedback is-error" role="alert">{otpError}</p>}{otpMessage && <p className="account-settings-feedback is-success" role="status">{otpMessage}</p>}
         <button type="button" className="account-settings-verify-submit" onClick={verifyEmailOtp} disabled={otpLoading}>{otpLoading ? "Please wait…" : "Verify email"}<span>→</span></button><button type="button" className="account-settings-resend" onClick={openEmailVerification} disabled={otpLoading}>Didn’t receive a code? <strong>Resend</strong></button>
