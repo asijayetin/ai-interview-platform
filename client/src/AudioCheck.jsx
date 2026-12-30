@@ -35,9 +35,13 @@ export default function AudioCheck({onStart,onCancel,onText}) {
         {enabled && status!=="Microphone detected" && <button className="av-button" onClick={()=>{setEnabled(false);setTimeout(()=>setEnabled(true),100);}}>Retry microphone</button>}
       </div></section>
       <aside><h2>Almost ready</h2><p>Check your devices before starting the interview.</p>
-        <label>Interviewer voice<select value={voice} onChange={e=>{setVoice(e.target.value);localStorage.setItem(voicePreferenceKey,e.target.value);setHeard(false);}}>
-          <option value="female">Female voice</option><option value="male">Male voice</option>
-        </select></label>
+        <fieldset className="interviewer-voice-picker"><legend>Interviewer voice</legend>
+          <div>{[["female","Isha","Female voice"],["male","Rohit","Male voice"]].map(([value,name,description]) =>
+            <button key={value} type="button" aria-pressed={voice===value} onClick={()=>{window.speechSynthesis?.cancel();setVoice(value);localStorage.setItem(voicePreferenceKey,value);setHeard(false);setSpeaker(false);}}>
+              <strong>{name}</strong><small>{description}</small>
+            </button>)}
+          </div>
+        </fieldset>
         <small>{hasVoiceForPreference(voices,voice) ? "Using the matching English voice available on this device." : "Your browser will use its closest available English voice for this choice."}</small>
         <label>Microphone<select disabled={!devices.length} value={device} onChange={e=>setDevice(e.target.value)}><option value="">System default</option>{devices.map(d=><option key={d.deviceId} value={d.deviceId}>{d.label || "Microphone"}</option>)}</select></label>
         <small>Speech recognition uses your browser’s configured microphone.</small>

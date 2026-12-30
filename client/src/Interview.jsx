@@ -2,6 +2,7 @@ import { getToken } from "./authStorage";
 import { useEffect, useRef, useState } from "react";
 import "./CodingInterview.css";
 import CodeEditor from "./CodeEditor";
+import CodingWorkspace from "./CodingWorkspace";
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
   .trim()
@@ -1966,8 +1967,106 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
         {/* QUESTIONS */}
         {/* ================================== */}
 
+        {showQuestions && !completed && interviewType === "Coding" && (
+          <CodingWorkspace
+            toolbar={<>
+              <div className="cw-toolbar-title"><button type="button" onClick={handleBackToDashboard} aria-label="Back to dashboard">←</button><strong>{role}</strong><span className="coding-language-chip">{codingLanguage}</span></div>
+              <div className="coding-question-nav" aria-label="Choose a coding question">
+                {questions.map((_, index) => <button type="button" key={index} className={`${index === currentQuestion ? "is-current" : ""}${completedCodingQuestions.includes(index) ? " is-complete" : ""}`} aria-label={`Open question ${index + 1}`} aria-current={index === currentQuestion ? "step" : undefined} onClick={() => goToCodingQuestion(index)} disabled={index > currentQuestion || codingRunning || loading}>{index + 1}{completedCodingQuestions.includes(index) && " ✓"}</button>)}
+                <span>Question {currentQuestion + 1} of {questions.length}</span>
+              </div>
+              <div className="coding-toolbar-actions">
+                {currentQuestion > 0 && <button type="button" className="coding-previous-question-btn" onClick={() => goToCodingQuestion(currentQuestion - 1)} disabled={codingRunning || loading}>← Previous</button>}
+                <button type="button" className="coding-run-button" onClick={runCodingCode} disabled={codingRunning || loading}>{codingRunning ? "Running tests…" : "▶ Run tests"}</button>
+                <button type="button" className="coding-next-question-btn" onClick={() => submitAnswer(true)} disabled={codingRunning || loading}>{currentQuestion === questions.length - 1 ? "Finish interview →" : "Next question →"}</button>
+              </div>
+            </>}
+            description={<>
+              <div className={`question-content${interviewType === "Coding" ? " coding-question-content" : ""}`}>
+
+                <p className="question-label">
+                  {interviewType === "Coding" ? "CODING PROBLEM" : "QUESTION"}{" "}
+                  {currentQuestion + 1}
+                </p>
+
+                {interviewType !== "Coding" && questions[currentQuestion]?.category && (
+                  <div className={`interview-stage-tag interview-stage-${interviewType.toLowerCase()}`}>
+                    <span>{interviewType === "HR" ? "HR ROUND" : "TECHNICAL ROUND"}</span>
+                    <strong>{questions[currentQuestion].category}</strong>
+                  </div>
+                )}
+
+                {(
+                  <div className="coding-challenge-meta">
+                    <span className="coding-topic-tag">{questions[currentQuestion]?.category || "Coding challenge"}</span>
+                    <span className="coding-progress-tag">Problem {currentQuestion + 1} of {questions.length}</span>
+                    {questions[currentQuestion]?.functionName && <span className="coding-function-tag">{questions[currentQuestion].functionName}()</span>}
+                  </div>
+                )}
+
+                <h2>
+                  {getQuestionText(questions[currentQuestion])}
+                </h2>
+
+                {(questions[currentQuestion]?.exampleInput || questions[currentQuestion]?.exampleOutput) && (
+                  <div className="coding-example-grid">
+                    <div><span>Example input</span><pre>{questions[currentQuestion]?.exampleInput || "(no input)"}</pre></div>
+                    <div><span>Expected output</span><pre>{questions[currentQuestion]?.exampleOutput || "(not provided)"}</pre></div>
+                  </div>
+                )}
+
+              </div>
+
+            </>}
+            editor={<div className="coding-editor-window">
+                    <div className="coding-file-bar"><span className="coding-file-dots"><i /><i /><i /></span><code>{codingLanguage === "Java" || codingLanguage === "C#" ? "Solution" : "solution"}.{({ Java: "java", "C++": "cpp", Python: "py", JavaScript: "js", "C#": "cs" })[codingLanguage]}</code><span>Function body{codingLanguage === "Java" ? " + helper methods" : ""} editable · Main locked</span></div>
+                    <div className="coding-source-editor">
+                      <CodeEditor
+                        key={`coding-editor-${currentQuestion}-${codingLanguage}`}
+                        language={RUNNER_LANGUAGE_IDS[codingLanguage]}
+                        value={answer}
+                        onChange={(nextAnswer) => { setAnswer(nextAnswer); setCodingDrafts((drafts) => ({ ...drafts, [currentQuestion]: nextAnswer })); setCompletedCodingQuestions((done) => done.filter((questionIndex) => questionIndex !== currentQuestion)); setCodingOutput(null); setCodingRunError(""); }}
+                        onRun={runCodingCode}
+                        lockOutsideSolution
+                        ariaLabel={`${codingLanguage} coding interview editor`}
+                        className="coding-interview-code"
+                      />
+                    </div>
+                  </div>}
+            results={<>
+<div className="coding-compiler-grid">
+                    <div className="coding-console-panel coding-testcase-panel">
+                      <span>Test cases <small>{currentCodingTests.length} cases</small></span>
+                      <div className="coding-testcase-tabs">
+                        {currentCodingTests.map((testCase, index) => {
+                          const result = codingOutput?.results?.[index];
+                          return <button type="button" key={index} className={index === codingTestIndex ? "is-active" : ""} onClick={() => { setCodingTestIndex(index); setCodingStdin(testCase.input ?? ""); }}>
+                            Case {index + 1}{result ? <i className={result.accepted ? "is-pass" : "is-fail"}>{result.accepted ? "✓" : "×"}</i> : null}
+                          </button>;
+                        })}
+                      </div>
+                      <label className="coding-test-input">Input <small>stdin</small>
+                        <textarea value={codingStdin} readOnly placeholder="Input passed to your program" />
+                      </label>
+                      <p className="coding-expected-output"><strong>Expected</strong><code>{selectedCodingTest?.output || "(empty output)"}</code></p>
+                    </div>
+                    <div className="coding-console-panel coding-output-panel"><span>Test results <small>{codingOutput?.runtime || "run all cases"}</small></span>
+                      <pre>{codingRunning ? "Compiling and running test cases…" : codingRunError || (codingOutput ? codingOutput.results.map((testCase) => testCase.accepted
+                        ? `Case ${testCase.caseNumber}: Accepted`
+                        : `Case ${testCase.caseNumber}: ${testCase.status}\nExpected: ${testCase.expectedOutput || "(empty)"}\nReceived: ${testCase.actualOutput || "(empty)"}${testCase.compileOutput ? `\n${testCase.compileOutput}` : ""}${testCase.stderr ? `\n${testCase.stderr}` : ""}`
+                      ).join("\n\n") : "Run tests to see Accepted or the failing case details.")}</pre>
+                      {codingOutput && !codingRunError && <em className={codingOutput.accepted ? "compiler-success" : "compiler-failure"}>{codingOutput.accepted ? `Accepted · ${codingOutput.passedCount}/${codingOutput.results.length} test cases` : `Not accepted · ${codingOutput.passedCount}/${codingOutput.results.length} passed`}</em>}
+                    </div>
+                  </div>
+
+              {error && <p className="interview-error" role="alert">{error}</p>}
+              <p className="coding-review-note">Only the marked function body and optional Java helper methods are editable; the runner stays locked. Run checks all visible cases; Submit saves your answer and advances only after every case passes.</p>
+            </>}
+          />
+        )}
+
         {showQuestions &&
-          !completed && (
+          !completed && interviewType !== "Coding" && (
 
           <div className={`questions-section${interviewType === "Coding" ? " coding-interview-section" : ""}`}>
 

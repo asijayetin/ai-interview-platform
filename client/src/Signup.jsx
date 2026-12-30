@@ -125,11 +125,14 @@ function Signup({ onLoginClick, onLoginSuccess }) {
           <input
             id="signup-email"
             type="email"
+            autoComplete="email"
+            aria-describedby="signup-email-help"
             placeholder="Enter your email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
           />
+          <small id="signup-email-help">Use any email you can access, including college and work addresses.</small>
           </div>
 
           <label htmlFor="signup-password">Password</label>

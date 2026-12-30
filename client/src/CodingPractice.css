@@ -55,3 +55,72 @@
 @media (max-width: 720px) {
   .practice-editor, .practice-code-mirror, .practice-code-mirror .cm-editor, .practice-code-mirror .cm-scroller { min-height: 300px; max-height: 50vh; }
 }
+
+/* Keep the IDE within the workspace viewport on desktop. */
+.app .workspace-main .compiler-workspace {
+  --ide-panel: var(--surface, #111414);
+  --ide-raised: var(--surface-elevated, #1b2020);
+  --ide-border: var(--border, #303737);
+  --ide-text: var(--text-primary, #f2f4f3);
+  --ide-muted: var(--text-secondary, #a1a8a7);
+  --ide-accent: var(--accent, #5eead4);
+  width: 100%; max-width: 1600px; min-width: 0; padding: 0; color: var(--ide-text);
+}
+.app .compiler-workspace .practice-heading { margin: 0 0 14px; gap: 12px; }
+.app .compiler-workspace .practice-heading .small-heading { margin: 0 0 4px; color: var(--ide-accent); }
+.app .compiler-workspace .practice-heading h1 { margin: 0; font-size: clamp(23px, 2.2vw, 30px); }
+.app .compiler-workspace .practice-heading p:not(.small-heading) { margin-top: 4px; color: var(--ide-muted); font-size: 13px; }
+.app .compiler-workspace .runner-status { padding: 6px 10px; color: var(--ide-muted); background: var(--ide-panel); border-color: var(--ide-border); }
+.app .compiler-workspace .runner-status.is-ready i { background: var(--ide-accent); }
+.app .compiler-workspace .practice-workbench {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(100px, 25%) auto;
+  min-height: 0; min-width: 0; overflow: hidden; background: var(--ide-panel);
+  border: 1px solid var(--ide-border); border-radius: 12px; box-shadow: 0 10px 30px #0002;
+}
+.app .compiler-workspace .practice-toolbar { min-height: 0; padding: 9px 14px; gap: 10px; background: var(--ide-panel); border-color: var(--ide-border); }
+.app .compiler-workspace .practice-language-select { color: var(--ide-muted); gap: 8px; }
+.app .compiler-workspace .practice-language-select select { min-width: 135px; padding: 8px 26px 8px 10px; background: var(--ide-raised); color: var(--ide-text); border-color: var(--ide-border); }
+.app .compiler-workspace .practice-reset-btn { color: var(--ide-muted); padding: 8px 10px; }
+.app .compiler-workspace .practice-reset-btn:hover { background: var(--ide-raised); border-color: var(--ide-border); }
+.app .compiler-workspace .practice-run-btn { min-width: 110px; padding: 8px 12px; background: var(--ide-accent); color: #09231e; border-color: transparent; box-shadow: none; }
+.app .compiler-workspace .practice-run-btn:hover:not(:disabled) { background: #99f6e4; color: #09231e; }
+.app .compiler-workspace .practice-run-btn kbd { color: inherit; border-color: #09231e40; }
+.app .compiler-workspace .practice-editor-shell { display: flex; flex-direction: column; min-height: 0; min-width: 0; margin: 0; border: 0; border-top: 1px solid var(--ide-border); border-radius: 0; }
+.app .compiler-workspace .practice-editor-title { flex: 0 0 32px; background: var(--ide-raised); color: var(--ide-text); border-color: var(--ide-border); }
+.app .compiler-workspace .practice-file-dot { background: var(--ide-accent); }
+.app .compiler-workspace .practice-editor { flex: 1; min-height: 0; min-width: 0; max-height: none; overflow: hidden; }
+.app .compiler-workspace .practice-code-mirror,
+.app .compiler-workspace .practice-code-mirror .cm-editor { height: 100%; min-height: 0; max-height: none; }
+.app .compiler-workspace .practice-code-mirror .cm-scroller { height: 100%; min-height: 0; max-height: none; overflow: auto; overscroll-behavior: contain; }
+.app .compiler-workspace .practice-io-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); min-height: 0; gap: 0; margin: 0; border-top: 1px solid var(--ide-border); }
+.app .compiler-workspace .practice-io-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 0; border-radius: 0; background: var(--ide-panel); }
+.app .compiler-workspace .practice-io-panel + .practice-io-panel { border-left: 1px solid var(--ide-border); }
+.app .compiler-workspace .practice-io-panel > span { flex: 0 0 auto; padding: 8px 12px; background: var(--ide-raised); color: var(--ide-text); border-color: var(--ide-border); }
+.app .compiler-workspace .practice-io-panel :is(textarea, pre) { flex: 1; min-height: 0; max-height: none; width: 100%; box-sizing: border-box; margin: 0; resize: none; overflow: auto; overscroll-behavior: contain; background: var(--ide-panel); color: var(--ide-text); }
+.app .compiler-workspace .practice-io-panel textarea:focus-visible { outline: 2px solid var(--ide-accent) !important; outline-offset: -2px; }
+.app .compiler-workspace .practice-statusbar { min-width: 0; display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; border-top: 1px solid var(--ide-border); color: var(--ide-muted); font-size: 11px; }
+.app .compiler-workspace .practice-statusbar .output-success { color: var(--ide-accent); }
+.app .compiler-workspace .practice-statusbar .output-failure { color: #ef7777; }
+.app .compiler-workspace .practice-statusbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 901px) and (min-height: 550px) {
+  .app .workspace-layout:has(.compiler-workspace) { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: clip; }
+  .app .workspace-layout:has(.compiler-workspace) > .av-topbar { flex: 0 0 auto; }
+  .app .workspace-layout:has(.compiler-workspace) > .workspace-main { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 12px clamp(16px, 3vw, 44px) 14px; }
+  .app .workspace-layout:has(.compiler-workspace) .platform-workspace-bar { flex: 0 0 auto; margin: 0 0 8px; }
+  .app .workspace-main .compiler-workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .app .compiler-workspace .practice-heading { flex: 0 0 auto; }
+  .app .compiler-workspace .practice-workbench { flex: 1; }
+}
+@media (max-width: 900px), (max-height: 549px) {
+  .app .workspace-main .compiler-workspace { padding: 8px 0 16px; }
+  .app .compiler-workspace .practice-workbench { grid-template-rows: auto 340px 150px auto; }
+}
+@media (max-width: 600px) {
+  .app .compiler-workspace .practice-heading { align-items: flex-start; flex-direction: column; }
+  .app .compiler-workspace .practice-toolbar { align-items: stretch; flex-direction: column; }
+  .app .compiler-workspace .practice-toolbar-actions { justify-content: space-between; }
+  .app .compiler-workspace .practice-workbench { grid-template-rows: auto 340px 240px auto; }
+  .app .compiler-workspace .practice-io-grid { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .app .compiler-workspace .practice-io-panel + .practice-io-panel { border-left: 0; border-top: 1px solid var(--ide-border); }
+  .app .compiler-workspace .practice-statusbar span:last-child, .app .compiler-workspace .practice-editor-title > span:last-child { display: none; }
+}

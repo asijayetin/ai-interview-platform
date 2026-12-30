@@ -74,7 +74,7 @@ function CodingPractice() {
   const available = runtimeInfo.languages.filter((item) => item.available).map((item) => item.id);
 
   return (
-    <section className="practice-page">
+    <section className="practice-page compiler-workspace">
       <header className="practice-heading">
         <div>
           <p className="small-heading">CODING PRACTICE</p>
@@ -105,7 +105,7 @@ function CodingPractice() {
         </div>
 
         <div className="practice-editor-shell">
-          <div className="practice-editor-title"><span className="practice-file-dot" />{language === "java" || language === "csharp" ? "Main" : "main"}.{LANGUAGE_INFO[language].ext}<span>Full source editable · add functions or change Main</span></div>
+          <div className="practice-editor-title"><span className="practice-file-dot" />{language === "java" || language === "csharp" ? "Main" : "main"}.{LANGUAGE_INFO[language].ext}<span>Source editor</span></div>
           <div className="practice-editor">
             <CodeEditor
               language={language}
@@ -120,17 +120,19 @@ function CodingPractice() {
 
         <div className="practice-io-grid">
           <label className="practice-io-panel"><span>Custom input <small>stdin</small></span>
-            <textarea value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder="Type input for your program…" />
+            <textarea value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder="Type input for your program…" spellCheck={false} />
           </label>
           <div className="practice-io-panel practice-output-panel"><span>Output <small>{result?.runtime ? `runtime ${result.runtime}` : "program result"}</small></span>
-            <pre>{running ? "Running your code…" : error || (result ? [result.compileOutput, result.stdout, result.stderr].filter(Boolean).join("\n") || "Program finished with no output." : "Run your code to see output here.")}</pre>
-            {result && !error && <em className={result.exitCode === 0 ? "output-success" : "output-failure"}>{result.exitCode === 0 ? "Finished successfully" : result.message || `Exited with code ${result.exitCode ?? "unknown"}`}</em>}
+            <pre aria-live="polite">{running ? "Running your code…" : error || (result ? [result.compileOutput, result.stdout, result.stderr].filter(Boolean).join("\n") || "Program finished with no output." : "Run your code to see output here.")}</pre>
           </div>
         </div>
-        {!runtimeInfo.loading && !runtimeInfo.configured && <div className="practice-setup-note"><strong>Online compiler unavailable</strong><span>{runtimeInfo.message || "The hosted compiler service did not respond. Try again in a moment."}</span></div>}
-        {runtimeInfo.configured && available.length < Object.keys(LANGUAGE_INFO).length && <div className="practice-setup-note"><strong>Some languages are temporarily unavailable</strong><span>Choose one of the available languages above or try again later.</span></div>}
+        <div className="practice-statusbar" role="status">
+          <span className={error || (!runtimeInfo.loading && !runtimeInfo.configured) || (result && result.exitCode !== 0) ? "output-failure" : "output-success"}>
+            {runtimeInfo.loading ? "Connecting to compiler…" : !runtimeInfo.configured ? runtimeInfo.message || "Online compiler unavailable" : running ? "Execution in progress…" : error ? "Execution failed" : result ? result.exitCode === 0 ? "Finished successfully" : result.message || `Exited with code ${result.exitCode ?? "unknown"}` : "Ready to run"}
+          </span>
+          <span>{runtimeInfo.configured && available.length < Object.keys(LANGUAGE_INFO).length ? "Some languages are temporarily unavailable" : "Code saved in this browser"}</span>
+        </div>
       </div>
-      <p className="practice-shortcut-hint">Code is saved in this browser as you work. Use <kbd>Tab</kbd> to indent and <kbd>Ctrl + Enter</kbd> to run. Code runs on OnlineCompiler in an isolated sandbox.</p>
     </section>
   );
 }

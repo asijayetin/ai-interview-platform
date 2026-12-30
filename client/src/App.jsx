@@ -40,6 +40,11 @@ import Onboarding from "./Onboarding";
 import InterviewSetup from "./InterviewSetup";
 import QuestionLibrary from "./QuestionLibrary";
 import PracticeLibrary from "./PracticeLibrary";
+import { pageFor, pathFor, routeEntries } from "./workspaceRoutes";
+import FeatureWorkspace from "./FeatureWorkspace";
+import AccountMenu from "./AccountMenu";
+
+document.documentElement.dataset.theme = localStorage.getItem("acevia-theme") === "light" ? "light" : "dark";
 
 const workspaceTitles = {
   dashboard: "Dashboard", analytics: "Analytics", onboarding: "Candidate profile", "question-library": "Question library", "interview-setup": "Interview configuration", profile: "Profile", settings: "Settings", "interview-hub": "Mock interviews", interview: "Interview practice", "coding-interview": "Coding interview",
@@ -48,7 +53,7 @@ const workspaceTitles = {
   "dsa-sheet": "DSA sheet", organizer: "Organizer", upgrade: "Plans & upgrade",
 };
 
-const workspacePages = ["dashboard", "analytics", "onboarding", "practice-library", "question-library", "interview-setup", "text-interview", "interview-hub", "interview", "coding-interview", "voice-interview", "resume-review", "practice", "tutor", "interview-report", "study-plan", "dsa-sheet", "organizer", "upgrade", "profile", "edit-profile", "settings", "privacy"];
+const workspacePages = [...new Set([...routeEntries.map(e => e[0]), "onboarding", "practice-library", "interview-setup", "text-interview", "interview", "voice-interview", "tutor", "organizer", "edit-profile", "privacy"])];
 function App() {
 
   // ========================================
@@ -57,6 +62,11 @@ function App() {
 
   const getInitialPage = () => {
     if (/^#reset-password=/.test(window.location.hash)) return "reset-password";
+    const route = pageFor(window.location.pathname);
+    if (route) {
+      if (!getToken()) { sessionStorage.setItem("acevia-return-page", route); return "login"; }
+      return route;
+    }
     const savedPage =
       localStorage.getItem("currentPage");
 
@@ -99,7 +109,7 @@ function App() {
   const [page, setPageState] =
     useState(getInitialPage);
 
-  const [profileMenuOpen, setProfileMenuOpen] =
+  const [, setProfileMenuOpen] =
     useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
   const [interviewFile, setInterviewFile] = useState(null);
@@ -142,13 +152,13 @@ function App() {
     window.history.pushState(
       { page: newPage },
       "",
-      window.location.pathname
+      pathFor(newPage) || "/"
     );
 
     // Scroll to top when changing page
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: ["coding-interview", "dsa-sheet"].includes(newPage) ? "instant" : "smooth",
     });
   };
 
@@ -164,7 +174,7 @@ function App() {
     window.history.replaceState(
       { page: initialPage },
       "",
-      window.location.pathname
+      pathFor(initialPage) || window.location.pathname
     );
 
 
@@ -311,7 +321,7 @@ function App() {
     window.history.pushState(
       { page: "home" },
       "",
-      window.location.pathname
+      "/"
     );
 
     window.scrollTo({
@@ -367,72 +377,7 @@ function App() {
           <div className="nav-buttons">
 
             {getToken() ? (
-              <div className="profile-menu-wrapper">
-
-                <button
-                  type="button"
-                  className="profile-menu-trigger"
-                  onClick={() =>
-                    setProfileMenuOpen((prev) => !prev)
-                  }
-                >
-                  <span className="profile-menu-avatar">
-                    {(JSON.parse(
-                      localStorage.getItem("user") || "{}"
-                    ).name || "U")
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </span>
-
-                  <span className="profile-menu-name">
-                    {JSON.parse(
-                      localStorage.getItem("user") || "{}"
-                    ).name || "User"}
-                  </span>
-
-                  <span className="profile-menu-arrow">
-                    {profileMenuOpen ? "▲" : "▼"}
-                  </span>
-                </button>
-
-                {profileMenuOpen && (
-                  <div className="profile-dropdown">
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPage("profile")
-                      }
-                    >
-                      👤 Profile
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPage("settings")
-                      }
-                    >
-                      ⚙️ Settings
-                    </button>
-
-                    <div className="profile-dropdown-divider" />
-
-                    <button
-                      type="button"
-                      className="profile-dropdown-logout"
-                      onClick={handleLogout}
-                    >
-                      🚪 Logout
-                    </button>
-
-                  </div>
-                )}
-
-              </div>
+              <AccountMenu onNavigate={setPage} onLogout={handleLogout}/>
             ) : (
               <>
                 <button
@@ -530,7 +475,7 @@ function App() {
           <div className="workspace-main">
             <Suspense fallback={<p role="status">Loading workspace…</p>}>
             {!["onboarding","voice-interview","text-interview","coding-interview","interview"].includes(page) && <div className="platform-workspace-bar">
-              <div className="platform-breadcrumb"><span>Workspace</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg><strong>{workspaceTitles[page]}</strong></div>
+              <div className="platform-breadcrumb"><span>Workspace</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg><strong>{workspaceTitles[page] || routeEntries.find(entry => entry[0] === page)?.[1]}</strong></div>
               <span className="platform-workspace-status"><i aria-hidden="true" /> Learning workspace</span>
             </div>}
             {page === "dashboard" && !JSON.parse(localStorage.getItem("user") || "{}").emailVerified && (
@@ -564,13 +509,17 @@ function App() {
             {page === "text-interview" && <Interview configured initialFile={interviewFile} onReport={()=>{setInterviewFile(null);setPage("interview-report");}} onBackToDashboard={() => { setInterviewFile(null); setPage("dashboard"); }} />}
             {page === "coding-interview" && <Interview key="coding-interview" codingMode onReport={()=>setPage("interview-report")} onBackToDashboard={() => setPage("dashboard")} />}
             {page === "voice-interview" && <VoiceInterview configured initialFile={interviewFile} onNavigate={setPage} />}
-            {page === "practice" && <CodingPractice />}
+            {page === "compiler" && <CodingPractice />}
+            {page === "practice" && <main className="fw-page"><p className="fw-kicker">ACEVIA / CODING</p><h1>Coding Practice</h1><p>Choose a problem, experiment with code, or practise an interview round.</p><div className="fw-grid">
+              {[["dsa-sheet","DSA Sheet","Solve curated problems and track accepted solutions."],["compiler","Online Compiler","Run code in the browser workspace."],["coding-interview","Coding Interview","Complete a timed interview-style coding round."]].map(([id,title,description])=><section className="fw-card" key={id}><h2>{title}</h2><p>{description}</p><button className="fw-button" onClick={()=>setPage(id)}>Open →</button></section>)}
+            </div></main>}
             {page === "tutor" && <AITutor />}
             {page === "interview-report" && <InterviewReport onNavigate={setPage} />}
             {page === "study-plan" && <StudyPlan onNavigate={setPage} />}
             {page === "dsa-sheet" && <DSASheet onNavigate={setPage} />}
             {page === "organizer" && <Organizer />}
             {page === "upgrade" && <UpgradePage onNavigate={setPage} />}
+            {["interview-library","resume-builder","jd-matcher","hr-prep","daily-practice","flashcards","assessments","aptitude","communication","learning-roadmap","submissions","coding-analytics","jobs","saved-jobs","applications","company-prep","interview-history","skill-analysis","weekly-progress","career-profile","achievements","leaderboard","star-stories","career-goals","notifications"].includes(page) && <FeatureWorkspace key={page} page={page} onNavigate={setPage} />}
             {page === "profile" && <Profile onBackToDashboard={() => setPage("dashboard")} onManageSettings={() => setPage("settings")} onEditProfile={() => setPage("edit-profile")} onLogout={handleLogout} />}
             {page === "edit-profile" && <EditProfile onDone={() => setPage("profile")} />}
             {(page === "settings" || page === "privacy") && <Settings key={page} initialSection={page === "privacy" ? "data" : "account"} onNavigate={setPage} onLogout={handleLogout} onBackToProfile={() => setPage("profile")} />}

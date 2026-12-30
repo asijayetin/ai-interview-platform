@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Button from "./Button";
 import {getToken} from "./authStorage";
+import DashboardCharts from "./DashboardCharts";
+import "./DashboardCharts.css";
 
 export default function DashboardOverview({user, interviews, loading, error, onNavigate}) {
   const [plan,setPlan]=useState(null);
@@ -26,6 +28,14 @@ export default function DashboardOverview({user, interviews, loading, error, onN
     return { date, count: interviews.filter(item => { const created=new Date(item.createdAt); return created >= date && created < next; }).length };
   });
   const maxActivity = Math.max(1, ...activity.map(day => day.count));
+  const practiceDates = new Set(interviews.map(i => new Date(i.createdAt).toDateString()));
+  const streakDate = new Date();
+  streakDate.setHours(0,0,0,0);
+  if (!practiceDates.has(streakDate.toDateString())) streakDate.setDate(streakDate.getDate()-1);
+  let streak = 0;
+  while (practiceDates.has(streakDate.toDateString())) { streak++; streakDate.setDate(streakDate.getDate()-1); }
+  const profileFields = ["role","level","category","mode"];
+  const completion = Math.round(profileFields.filter(k => Boolean(user?.candidateProfile?.[k])).length / profileFields.length * 100);
   const dimensions = [["communicationScore","Communication"],["relevanceScore","Relevance"],["clarityScore","Clarity"]]
     .filter(([key])=>latest?.[key] != null && Number.isFinite(Number(latest[key])))
     .sort(([a],[b])=>Number(latest[a])-Number(latest[b]));
@@ -51,8 +61,9 @@ export default function DashboardOverview({user, interviews, loading, error, onN
         <button key={page} onClick={()=>onNavigate(page)}><small>0{i+1}</small><strong>{title} ↗</strong><span>{desc}</span></button>)}</div>
     </section>
     <section><p className="av-label">YOUR PROGRESS</p><h2>Interview readiness</h2>
-      <div className="av-metrics">{[["Average score",average==null?"—":`${average}/100`],["Interview sessions",value(interviews.length)],["Completed evaluations",value(scored.length)],["Best score",best==null?"—":`${best}/100`]].map(([label,n])=><div key={label}><span>{label}</span><strong>{n}</strong></div>)}</div>
+      <div className="av-metrics">{[["Average score",average==null?"—":`${average}/100`],["Completed evaluations",value(scored.length)],["Practice streak",value(streak+" days")],["Profile completion",completion+"%"],["Best score",best==null?"—":`${best}/100`]].map(([label,n])=><div key={label}><span>{label}</span><strong>{n}</strong></div>)}</div>
     </section>
+    <DashboardCharts interviews={interviews} scored={scored} loading={loading}/>
     <section className="av-dashboard-viz-grid" aria-label="Practice activity and score trends">
       <article className="av-dashboard-viz"><header><div><p className="av-label">SCORE TREND</p><h2>Your recent results</h2></div><span>Last {trend.length} evaluated rounds</span></header>
         {trend.length>1?<div className="av-trend-chart"><svg viewBox="0 0 700 190" preserveAspectRatio="none" role="img" aria-label="Overall scores across recent evaluated interviews">

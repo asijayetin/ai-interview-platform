@@ -291,6 +291,13 @@ body,.app {background:var(--background);color:var(--text-primary)}
 .audio-check-grid aside label {display:grid;gap:7px;font-size:13px;color:var(--text-secondary)}
 .audio-check-grid aside label:has(input[type=checkbox]) {display:flex;align-items:center}
 .audio-check-grid select {width:100%;padding:11px;background:var(--surface-elevated);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}
+.audio-check-grid .interviewer-voice-picker {min-width:0;margin:0;padding:0;border:0}
+.interviewer-voice-picker legend {padding:0;margin-bottom:8px;color:var(--text-secondary);font-size:13px}
+.interviewer-voice-picker > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app .audio-check-grid .interviewer-voice-picker button {display:grid;gap:3px;text-align:left;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-elevated);color:var(--text-primary)}
+.app .audio-check-grid .interviewer-voice-picker button:hover {border-color:var(--border-hover)}
+.app .audio-check-grid .interviewer-voice-picker button[aria-pressed=true] {border-color:var(--accent);background:var(--accent-dark);color:var(--accent)}
+.interviewer-voice-picker button small {font-size:11px;color:var(--text-secondary)}
 .audio-level {width:min(240px,85%);height:5px;background:#ffffff16;border-radius:9px;overflow:hidden}
 .audio-level i {display:block;height:100%;background:var(--accent);transition:width .12s}
 .participant-orb {position:relative;width:94px;height:94px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#294a43,#142420 62%,#0d1715);border:1px solid #5eead444;isolation:isolate}

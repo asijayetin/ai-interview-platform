@@ -12,6 +12,7 @@ const { PDFParse } = require("pdf-parse");
 require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 
 const User = require("./models/User");
+const { isValidEmail } = require("./emailAddress");
 const ManualPaymentRequest = require("./models/ManualPaymentRequest");
 const authMiddleware = require("./middleware/authMiddleware");
 const googleOAuthClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -181,6 +182,7 @@ app.use(express.json({ limit: "1mb", verify: (req, _res, buf) => {
   if (req.originalUrl === "/api/checkout/webhook") req.rawBody = Buffer.from(buf);
 } }));
 require("./checkoutRoutes")(app, authMiddleware);
+app.use("/api/workspace", require("./workspaceRoutes"));
 app.put("/api/auth/candidate-profile", authMiddleware, async (req, res) => {
   const body = req.body || {};
   const levels = ["Student", "Early career", "Mid-level", "Senior"];
@@ -211,7 +213,7 @@ app.put("/api/auth/onboarding-stage", authMiddleware, async (req, res) => {
 
 app.put("/api/auth/onboarding-email", authMiddleware, async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+  if (!isValidEmail(email))
     return res.status(400).json({ message: "Enter a valid email address." });
   try {
     const user = await User.findOneAndUpdate(
@@ -612,6 +614,25 @@ const Interview =
     interviewSchema
   );
 
+// Only users who explicitly opt in appear. Never return account emails.
+app.get("/api/leaderboard", authMiddleware, async (req, res) => {
+  try {
+    const WorkspaceData = require("./models/WorkspaceData");
+    const participants = await WorkspaceData.find({
+      feature: "leaderboard", "data.values.optIn": true
+    }).select("userId data.values.nickname").lean();
+    const names = new Map(participants.map(p => [String(p.userId), String(p.data?.values?.nickname || "Participant").slice(0, 40)]));
+    const scores = await Interview.aggregate([
+      { $match: { userId: { $in: participants.map(p => p.userId) }, score: { $type: "number" } } },
+      { $group: { _id: "$userId", average: { $avg: "$score" }, rounds: { $sum: 1 } } },
+      { $sort: { average: -1, rounds: -1 } }, { $limit: 50 }
+    ]);
+    res.json({ rankings: scores.map((s, i) => ({
+      rank: i + 1, nickname: names.get(String(s._id)), average: s.average, rounds: s.rounds
+    })) });
+  } catch { res.status(500).json({ message: "Could not load rankings." }); }
+});
+
 const parseAIJsonObject = (text) => {
   const firstBrace = text.indexOf("{");
   const lastBrace = text.lastIndexOf("}");
@@ -699,7 +720,7 @@ app.post(
       }
 
       if (typeof name !== "string" || !name.trim() || name.trim().length > 100 ||
-          typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+          !isValidEmail(email) ||
           typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
         return res.status(400).json({ message: "Enter a valid name, email and a password of at least 8 characters (maximum 72 bytes)." });
       }
@@ -826,7 +847,7 @@ app.post("/api/auth/forgot-password", async (req, res) => {
   if (++limit.count > 10) return res.status(429).json({ message: "Too many requests. Please try again in 15 minutes." });
   resetRequestLimits.set(key, limit);
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!isValidEmail(email)) {
     return res.status(400).json({ message: "Enter a valid email address." });
   }
   try {
@@ -1941,6 +1962,23 @@ const resumeUpload = multer({
     return callback(new Error("Upload a PDF or DOCX resume."));
   },
 }).single("resume");
+
+app.post("/api/workspace/resume-text", authMiddleware, (req, res) => {
+  resumeUpload(req, res, async error => {
+    if (error || !req.file) return res.status(400).json({ message: "Choose a PDF or DOCX up to 5 MB." });
+    try {
+      let text;
+      if (req.file.originalname.toLowerCase().endsWith(".pdf")) {
+        const parser = new PDFParse({ data: req.file.buffer });
+        try { text = (await parser.getText()).text; } finally { await parser.destroy(); }
+      } else {
+        text = (await mammoth.extractRawText({ buffer: req.file.buffer })).value;
+      }
+      if (!text?.trim()) return res.status(422).json({ message: "No selectable text found in this resume." });
+      res.json({ text: text.trim().slice(0, 30000) });
+    } catch { res.status(422).json({ message: "Could not read this resume." }); }
+  });
+});
 
 app.post(
   "/api/resume-review",

@@ -1,8 +1,8 @@
 export const voicePreferenceKey = "acevia-interviewer-voice";
 
 const voiceHints = {
-  female: /female|woman|zira|samantha|karen|susan|hazel|aria|jenny|sara|google.*female/i,
-  male: /male|man|david|mark|guy|james|george|daniel|ryan|google.*male/i,
+  female: /\bfemale\b|\bwoman\b|zira|samantha|karen|susan|hazel|aria|jenny|sara/i,
+  male: /\bmale\b|\bman\b|david|mark|guy|james|george|daniel|ryan/i,
 };
 
 export function interviewGreeting() {
@@ -12,9 +12,10 @@ export function interviewGreeting() {
 
 export function applyInterviewerVoice(utterance) {
   const voices = window.speechSynthesis?.getVoices() || [];
-  const selected = localStorage.getItem(voicePreferenceKey);
+  const selected = localStorage.getItem(voicePreferenceKey) || "female";
   const english = voices.filter(item => /^en(?:-|_)/i.test(item.lang));
-  const requestedVoice = english.find(item => voiceHints[selected]?.test(item.name));
+  const matching = english.filter(item => voiceHints[selected]?.test(item.name));
+  const requestedVoice = matching.find(item => /^en-IN$/i.test(item.lang)) || matching[0];
   const voice = voices.find(item => item.voiceURI === selected) ||
     requestedVoice ||
     english.find(item => /^en-IN$/i.test(item.lang)) || english[0];

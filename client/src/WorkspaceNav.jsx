@@ -1,26 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getToken } from "./authStorage";
 import BrandMark from "./BrandMark";
+import { workspaceGroups } from "./workspaceRoutes";
+import AccountMenu from "./AccountMenu";
 
-const groups = {
-  Prepare: [
-    ["interview-hub", "Mock interviews", "mic", "Configure a live practice round"],
-    ["practice-library", "Practice library", "book", "Explore interview formats"],
-    ["coding-interview", "Coding interviews", "code", "Practise technical coding rounds"],
-    ["resume-review", "Resume analyzer", "file", "Review your resume against a role"]
-  ],
-  Learn: [
-    ["question-library", "Question library", "book", "Explore interview questions"],
-    ["dsa-sheet", "DSA sheet", "code", "Track algorithm practice"],
-    ["tutor", "AI tutor", "spark", "Learn with an AI partner"],
-    ["practice", "Coding practice", "code", "Open the coding workspace"],
-    ["study-plan", "Study plan", "book", "Review your learning roadmap"]
-  ],
-  Insights: [
-    ["interview-report", "Interview reports", "file", "Review saved interview feedback"],
-    ["analytics", "Performance analytics", "chart", "Explore scores, session volume and progress"]
-  ]
-};
+const groups = Object.fromEntries(Object.entries(workspaceGroups).map(([name, entries]) =>
+  [name, entries.map(([id, title, icon]) => [id, title, icon])]));
 const accountLinks = [
   ["profile", "My profile", "user"], ["edit-profile", "Edit profile", "user"],
   ["upgrade", "Plans & billing", "card"], ["settings", "Settings", "settings"],
@@ -50,10 +35,9 @@ export default function WorkspaceNav({currentPage, onNavigate, onLogout}) {
   const [query, setQuery] = useState(null);
   const [active, setActive] = useState(0);
   const [access, setAccess] = useState(null);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "dark");
   const [recent, setRecent] = useState(() => { try { return JSON.parse(sessionStorage.getItem("acevia-recent") || "[]"); } catch { return []; } });
   const nav = useRef(null), input = useRef(null), trigger = useRef(null);
-  let user = {};
-  try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch { /* unavailable */ }
   useEffect(() => {
     const controller = new AbortController();
     fetch(api + "/api/payments/subscription", { headers: { Authorization: "Bearer " + getToken() }, signal: controller.signal })
@@ -115,13 +99,13 @@ export default function WorkspaceNav({currentPage, onNavigate, onLogout}) {
         </nav>
         <div className="av-nav-actions">
           <button className="av-search-trigger" onClick={openSearch}><NavIcon name="search"/><span>Search</span><kbd>⌘ K</kbd></button>
+          <button className="av-nav-control" aria-label="Notifications" onClick={()=>go("notifications")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4"/></svg></button>
+          <button className="av-nav-control" aria-label={theme==="dark"?"Switch to light theme":"Switch to dark theme"} onClick={()=>{
+            const next=theme==="dark"?"light":"dark"; document.documentElement.dataset.theme=next; localStorage.setItem("acevia-theme",next); setTheme(next);
+          }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={theme==="dark"?"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2":"M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11"}/></svg></button>
           <button className="av-plan-trigger" onClick={() => go("upgrade")}>{access?.isActive ? "Active plan" : "Plans"} <span>↗</span></button>
-          <div className="av-nav-wrap">
-            <button className="av-avatar-trigger" aria-label="Account menu" aria-expanded={menu === "Account"} onClick={() => toggle("Account")}>{(user.name || "U")[0].toUpperCase()}</button>
-            {menu === "Account" && <div className="av-nav-pop av-nav-pop-right"><div className="av-account-heading"><strong>{user.name || "Your account"}</strong><small>{user.email}</small></div>
-              {accountLinks.map(item)}{access?.isPaymentAdmin && item(["organizer","Payment review","card"])}
-              <button className="av-nav-item av-signout" onClick={onLogout}>Sign out</button></div>}
-          </div>
+          {access?.isPaymentAdmin && <button className="av-plan-trigger" onClick={()=>go("organizer")}>Payment review</button>}
+          <AccountMenu onNavigate={go} onLogout={onLogout}/>
           <button className="av-mobile-trigger" aria-label="Open navigation" aria-expanded={drawer} onClick={() => {setDrawer(!drawer); setMenu(null);}}>☰</button>
         </div>
       </div>
