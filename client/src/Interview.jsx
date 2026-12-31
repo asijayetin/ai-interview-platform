@@ -4,13 +4,27 @@ import { getToken } from "./authStorage";
 import { useEffect, useRef, useState } from "react";
 import "./CodingInterview.css";
 import CodeEditor from "./CodeEditor";
+import InlineTestResults from "./InlineTestResults";
+import IntegrityWarning from "./IntegrityWarning";
+import CustomTestPanel from "./CustomTestPanel";
+import { ensureHelperRegion, hasFunctionScaffold } from "./codingScaffold";
+import ProblemDetails from "./ProblemDetails";
 import CodingWorkspace from "./CodingWorkspace";
+import CodingDialog from "./CodingDialog";
+import CodingIcon from "./CodingIcon";
 import {SelectionGroup,SearchableChoice} from "./SelectionControls";
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
   .trim()
   .replace(/\/+$/, "")
   .replace(/\/api$/i, "");
+
+function apiError(data, status, fallback) {
+  if (status === 404 && data?.message === "Route not found") {
+    return "The connected API does not support this assessment action. Restart the current Acevia backend and check VITE_API_URL, then retry. Your draft is still saved in this tab.";
+  }
+  return data?.message || fallback;
+}
 
 function preparationError(status, coding) {
   if (status === 401 || status === 403) return "Your session has expired. Sign in again to continue.";
@@ -43,7 +57,7 @@ const ensureJavaUtilityImport = (source) => {
   return `${source.slice(0, insertAt)}import java.util.*;\n${source.slice(insertAt)}`;
 };
 const getCodingStarter = (item, language) => {
-  const source = item?.starterCode || "";
+  const source = ensureHelperRegion(item?.starterCode || "", RUNNER_LANGUAGE_IDS[language]);
   if (language !== "Java") return source;
   const withImport = ensureJavaUtilityImport(source);
   const helperBegin = /^[ \t]*\/\/[ \t]*BEGIN HELPERS[ \t]*$/m.exec(withImport);
@@ -111,9 +125,26 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
   const config = configured ? (() => { try { return JSON.parse(sessionStorage.getItem("acevia-interview-config") || "{}"); } catch { return {}; } })() : {};
 
   const storedSession = getSavedInterviewSession(codingMode, practiceMode);
-  const savedSession = codingMode
+  const codingSelection = (()=>{try{return JSON.parse(sessionStorage.getItem("acevia-coding-selection") || "{}");}catch{return {};}})();
+  const candidateSession = codingMode
     ? active && storedSession?.interviewType === "Coding" ? storedSession : null
     : storedSession?.interviewType !== "Coding" ? storedSession : null;
+  // Old sessions may contain a driver-only or malformed starter. Preserve the
+  // original draft separately and reload the server's corrected scaffold.
+  const invalidSavedCoding = candidateSession?.showQuestions &&
+    (candidateSession.questions?.some(q => !hasFunctionScaffold(q?.starterCode, q?.functionName)) ||
+      (candidateSession.answer && !hasFunctionScaffold(candidateSession.answer,
+        candidateSession.questions?.[candidateSession.currentQuestion || 0]?.functionName)));
+  const savedSession = invalidSavedCoding
+    ? { ...candidateSession, showQuestions: false, questions: [], answer: "", codingDrafts: {}, currentQuestion: 0 }
+    : candidateSession;
+  useEffect(() => {
+    if (invalidSavedCoding) {
+      try {
+        sessionStorage.setItem("acevia-invalid-coding-draft", JSON.stringify(candidateSession));
+      } catch { /* Storage may be full. */ }
+    }
+  }, [invalidSavedCoding, candidateSession]);
 
   const [interviewType, setInterviewType] =
     useState(
@@ -122,11 +153,11 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
 
   const [role, setRole] =
     useState(
-      codingMode ? savedSession?.role || (CODING_ROLES.includes(profileDefaults.candidateProfile?.role) ? profileDefaults.candidateProfile.role : CODING_ROLE) : configured ? config.role || "" : savedSession?.role || ""
+      codingMode ? savedSession?.role || (active && CODING_ROLES.includes(codingSelection.role) ? codingSelection.role : "") || (CODING_ROLES.includes(profileDefaults.candidateProfile?.role) ? profileDefaults.candidateProfile.role : CODING_ROLE) : configured ? config.role || "" : savedSession?.role || ""
     );
 
   const [codingLanguage, setCodingLanguage] = useState(
-    savedSession?.codingLanguage || (codingMode ? ({java:"Java",cpp:"C++",python:"Python",javascript:"JavaScript",csharp:"C#"})[profileDefaults.studyPlanLanguage] : null) || "Java"
+    savedSession?.codingLanguage || (codingMode && active && CODING_LANGUAGES.includes(codingSelection.codingLanguage) ? codingSelection.codingLanguage : "") || (codingMode ? ({java:"Java",cpp:"C++",python:"Python",javascript:"JavaScript",csharp:"C#"})[profileDefaults.studyPlanLanguage] : null) || "Java"
   );
   const [resumeFile, setResumeFile] = useState(initialFile);
   const [resumeFileError, setResumeFileError] = useState("");
@@ -216,17 +247,50 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       savedSession?.answer || ""
     );
   const [codingStdin, setCodingStdin] = useState(savedSession?.codingStdin || "");
+  const [customCodingOutput,setCustomCodingOutput]=useState("");
   const [codingTestIndex, setCodingTestIndex] = useState(0);
-  const [codingOutput, setCodingOutput] = useState(null);
-  const [codingRunError, setCodingRunError] = useState("");
+  const [codingRuns, setCodingRuns] = useState(savedSession?.codingRuns || {});
+  const [reviewQuestions, setReviewQuestions] = useState(savedSession?.reviewQuestions || []);
+  const [attemptedQuestions, setAttemptedQuestions] = useState(savedSession?.attemptedQuestions || []);
+  const [submitConfirm, setSubmitConfirm] = useState(false);
+  const refreshedPracticeSession = useRef(null);
+  useEffect(() => {
+    if (!active || !practiceMode || !interviewId || !showQuestions ||
+        refreshedPracticeSession.current === interviewId) return;
+    refreshedPracticeSession.current = interviewId;
+    let cancelled = false;
+    fetch(`${API_URL}/api/coding/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+      body: JSON.stringify({ interviewId, codingLanguage, role }),
+    }).then(async response => {
+      if (!response.ok) return;
+      const data = await response.json();
+      if (cancelled || !Array.isArray(data.questions)) return;
+      setQuestions(previous => previous.map(question => {
+        const updated = data.questions.find(item => item.id === question.id);
+        return updated ? { ...question, testCases: updated.testCases,
+          exampleInput: updated.exampleInput, exampleOutput: updated.exampleOutput } : question;
+      }));
+    }).catch(() => {});
+    return () => { cancelled = true; refreshedPracticeSession.current = null; };
+  }, [active, practiceMode, interviewId, showQuestions, codingLanguage, role]);
+  const runLock = useRef(false);
+  const revisions = useRef({});
+
+  const [codingDiagnostics,setCodingDiagnostics]=useState({});
+  const codingOutput = codingRuns[currentQuestion]?.output || null;
+  const codingRunError = codingRuns[currentQuestion]?.error || "";
+  const setCodingOutput = output => setCodingRuns(runs => ({ ...runs, [currentQuestion]: { ...runs[currentQuestion], output } }));
+  const setCodingRunError = error => setCodingRuns(runs => ({ ...runs, [currentQuestion]: { ...runs[currentQuestion], error } }));
   const [codingRunning, setCodingRunning] = useState(false);
+  const [runningQuestion, setRunningQuestion] = useState(null);
   const [fullscreenWarning,setFullscreenWarning] = useState(false);
+  const [fullscreenReady,setFullscreenReady] = useState(()=>Boolean(document.fullscreenElement));
   const [focusWarning,setFocusWarning] = useState(false);
   const [exitConfirm,setExitConfirm] = useState(false);
-  const [practiceFullscreen,setPracticeFullscreen] = useState(false);
   useEffect(() => {
     if (!active || !practiceMode) return;
-    const sync = () => setPracticeFullscreen(Boolean(document.fullscreenElement));
     const key = event => {
       const editing = event.target instanceof Element && Boolean(event.target.closest("input,textarea,[contenteditable=true],.cm-editor"));
       if (event.repeat || event.ctrlKey || event.metaKey || event.shiftKey || event.key.toLowerCase() !== "f" || (editing && !event.altKey)) return;
@@ -235,17 +299,24 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       const request = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
       request?.catch(() => {});
     };
-    sync();
-    document.addEventListener("fullscreenchange", sync);
     window.addEventListener("keydown", key);
-    return () => { document.removeEventListener("fullscreenchange", sync); window.removeEventListener("keydown", key); };
+    return () => { window.removeEventListener("keydown", key); };
   }, [active, practiceMode]);
   const preparing = useRef(false);
   useEffect(() => {
     if (!active || !codingMode || practiceMode) return;
-    const sync = () => setFullscreenWarning(Boolean(document.fullscreenEnabled && !document.fullscreenElement));
+    const sync = () => {
+      setFullscreenReady(Boolean(document.fullscreenElement));
+      setFullscreenWarning(Boolean(document.fullscreenEnabled && !document.fullscreenElement));
+    };
     const hidden = () => { if (document.hidden) { setFocusWarning(true); log("tab-hidden"); } };
     const blur = () => { setFocusWarning(true); log("window-blur"); };
+    const escape = event => {
+      if(event.key==="Escape"&&!event.repeat&&!document.fullscreenElement){
+        setFocusWarning(true);
+        log("escape");
+      }
+    };
     function log(kind) {
       if (!interviewId) return;
       fetch(`${API_URL}/api/interviews/${interviewId}/integrity`, {method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${getToken()}`},body:JSON.stringify({kind})}).catch(()=>{});
@@ -255,7 +326,8 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
     document.addEventListener("fullscreenchange",full);
     document.addEventListener("visibilitychange",hidden);
     window.addEventListener("blur",blur);
-    return () => {document.removeEventListener("fullscreenchange",full);document.removeEventListener("visibilitychange",hidden);window.removeEventListener("blur",blur);};
+    window.addEventListener("keydown",escape);
+    return () => {document.removeEventListener("fullscreenchange",full);document.removeEventListener("visibilitychange",hidden);window.removeEventListener("blur",blur);window.removeEventListener("keydown",escape);};
   },[active,codingMode,practiceMode,interviewId]);
   const [codingDrafts, setCodingDrafts] = useState(savedSession?.codingDrafts || {});
   const [completedCodingQuestions, setCompletedCodingQuestions] = useState(savedSession?.completedCodingQuestions || []);
@@ -366,6 +438,9 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       answer,
       codingDrafts,
       completedCodingQuestions,
+      codingRuns,
+      reviewQuestions,
+      attemptedQuestions,
       codingStdin,
       completed,
       evaluation,
@@ -400,6 +475,9 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
     answer,
     codingDrafts,
     completedCodingQuestions,
+    codingRuns,
+    reviewQuestions,
+    attemptedQuestions,
     codingStdin,
     completed,
     evaluation,
@@ -1105,7 +1183,8 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       );
 
       if (!response.ok) {
-        setError(preparationError(response.status, interviewType === "Coding"));
+        setError(interviewType === "Coding" && response.status === 503 && data.message
+          ? data.message : preparationError(response.status, interviewType === "Coding"));
 
         setQuestionsLoading(false);
 
@@ -1265,6 +1344,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
               interviewType,
               role,
               codingLanguage: interviewType === "Coding" ? codingLanguage : "",
+              practiceMode,
             }),
           }
         );
@@ -1314,6 +1394,9 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
   };
 
   const runCodingCode = async () => {
+
+    if (runLock.current) return null;
+    const revision = revisions.current[currentQuestion] || 0;
     setCodingRunError("");
     setCodingOutput(null);
     if (!API_URL) {
@@ -1332,11 +1415,11 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       setCodingRunError("Write your function first, then run it.");
       return null;
     }
-    const activeIndex = Math.min(codingTestIndex, testCases.length - 1);
-    testCases[activeIndex] = { ...testCases[activeIndex], input: codingStdin };
     setCodingRunError("");
     setCodingOutput(null);
+    runLock.current = true;
     setCodingRunning(true);
+    setRunningQuestion(currentQuestion);
     try {
       const response = await fetch(`${API_URL}/api/code/run-tests`, {
         method: "POST",
@@ -1353,21 +1436,25 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Could not run this code.");
+      if ((revisions.current[currentQuestion] || 0) !== revision) return null;
       setCodingOutput(data);
-      if (data.results?.length === 3 && data.results.every((testCase) => testCase.accepted)) {
+      setCodingDiagnostics(previous=>({...previous,[currentQuestion]:data.results?.find(r=>r.compileOutput)?.compileOutput||""}));
+      if (data.results?.length === testCases.length && data.results.length > 0 && data.results.every((testCase) => testCase.accepted)) {
         setCompletedCodingQuestions((done) => done.includes(currentQuestion) ? done : [...done, currentQuestion]);
       }
       return data;
     } catch (runError) {
-      setCodingRunError(runError.message || "Could not run this code.");
+      if ((revisions.current[currentQuestion] || 0) === revision) setCodingRunError(runError.message || "Could not run this code.");
       return null;
     } finally {
+      runLock.current = false;
       setCodingRunning(false);
+      setRunningQuestion(null);
     }
   };
 
   const goToCodingQuestion = (index) => {
-    if (index < 0 || index > currentQuestion || index >= questions.length || codingRunning || loading) return;
+    if (index < 0 || index >= questions.length || index === currentQuestion || loading) return;
     const nextQuestion = questions[index];
     const nextAnswer = Object.prototype.hasOwnProperty.call(codingDrafts, index)
       ? codingDrafts[index]
@@ -1377,9 +1464,43 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
     setAnswer(nextAnswer);
     setCodingStdin(getCodingTestCases(nextQuestion)[0]?.input ?? nextQuestion?.exampleInput ?? "");
     setCodingTestIndex(0);
+    setError("");
+  };
+
+  const updateCodingAnswer = nextAnswer => {
+
+    if (nextAnswer === answer) return;
+    revisions.current[currentQuestion] = (revisions.current[currentQuestion] || 0) + 1;
+    setAnswer(nextAnswer);
+    setCodingDrafts(drafts => ({ ...drafts, [currentQuestion]: nextAnswer }));
+    const changed = nextAnswer !== getCodingStarter(questions[currentQuestion], codingLanguage);
+    setAttemptedQuestions(list => changed ? (list.includes(currentQuestion) ? list : [...list, currentQuestion]) : list.filter(i => i !== currentQuestion));
+    setCompletedCodingQuestions(list => list.filter(i => i !== currentQuestion));
     setCodingOutput(null);
     setCodingRunError("");
+  };
+
+  const submitCodingAssessment = async () => {
+    if (loading || !attemptedQuestions.length) return;
+    setLoading(true);
     setError("");
+    try {
+      const drafts = attemptedQuestions.map(index => ({ index, code: index === currentQuestion ? answer : codingDrafts[index] || "" }));
+      const response = await fetch(`${API_URL}/api/interviews/${interviewId}/coding-assessment`, {
+        method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify({ drafts, review: reviewQuestions }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(apiError(data, response.status, "Could not save the assessment."));
+      answersRef.current = data.interview.answers || [];
+      setSavedAnswers(answersRef.current);
+      const evaluated = await evaluateInterview();
+      if (evaluated) setSubmitConfirm(false);
+    } catch (err) {
+      setError(err.message || "Could not submit the assessment.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ==========================================
@@ -1688,9 +1809,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       if (!response.ok) {
 
         setError(
-          data.error ||
-            data.message ||
-            `AI evaluation failed. Status: ${response.status}`
+          apiError(data, response.status, `AI evaluation failed. Status: ${response.status}`)
         );
 
         return;
@@ -1711,7 +1830,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       });
       if (!saveResponse.ok) {
         const saveData = await saveResponse.json().catch(() => ({}));
-        setError(saveData.message || "Interview completed, but the result could not be saved.");
+        setError(apiError(saveData, saveResponse.status, "Interview completed, but the result could not be saved."));
         return;
       }
 
@@ -1720,6 +1839,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
         sessionStorage.setItem("reportSessionId", interviewId);
         onReport();
       }
+      return true;
 
     } catch (error) {
 
@@ -1778,11 +1898,14 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
   // BACK TO DASHBOARD
   // ==========================================
 
-  const handleBackToDashboard = () => {
-    if (active && !exitConfirm) { setExitConfirm(true); return; }
+  const handleBackToDashboard = (force) => {
+    if (active && force !== true) { setExitConfirm(true); return; }
+    if (codingMode && !practiceMode && interviewId) {
+      fetch(`${API_URL}/api/interviews/${interviewId}/close-assessment`, {method:"POST",headers:{Authorization:`Bearer ${getToken()}`},keepalive:true}).catch(()=>{});
+    }
     stopCamera();
 
-    (codingMode ? sessionStorage : localStorage).removeItem(
+    if (!codingMode) (codingMode ? sessionStorage : localStorage).removeItem(
       codingMode ? INTERVIEW_SESSION_KEY + (practiceMode ? ":practice" : ":coding") : INTERVIEW_SESSION_KEY
     );
 
@@ -1804,7 +1927,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, started, fullscreenWarning, practiceMode]);
+  }, [active, started, fullscreenWarning, fullscreenReady, practiceMode]);
 
   // UI
   // ==========================================
@@ -1853,7 +1976,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
         {!active && !started && (
           <div className="interview-setup">
 
-            <div className="setup-card">
+            <div className={`setup-card${codingMode ? " coding-config-card" : ""}`}>
 
               {!codingMode && <p className="setup-eyebrow">YOUR PRACTICE SESSION</p>}
               <h2>{configured ? "Review your text interview" : practiceMode ? "Coding practice" : codingMode ? "Coding interview" : "Choose your interview format"}</h2>
@@ -1918,7 +2041,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
 
               {/* ROLE */}
 
-              {!configured && <div className="role-section">
+              {!configured && <div className={`role-section${codingMode ? " coding-role-section" : ""}`}>
 
                 <h2>{codingMode ? "Target role" : "What role are you preparing for?"}</h2>
 
@@ -1967,13 +2090,14 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
 
               <button
                 className="start-interview-btn"
-                onClick={codingMode ? onBegin : startInterview}
+                onClick={codingMode ? ()=>onBegin?.(false,{role,codingLanguage}) : startInterview}
                 disabled={loading}
               >
                 {loading
                   ? "Starting..."
                   : "Start Interview →"}
               </button>
+              {codingMode && storedSession?.showQuestions && !storedSession.completed && <button type="button" className="fw-button" onClick={()=>onBegin?.(true)}>Resume saved session</button>}
 
             </div>
 
@@ -2047,62 +2171,33 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
         {showQuestions && !completed && interviewType === "Coding" && (!active || !fullscreenWarning) && (
           <CodingWorkspace
             toolbar={<>
-              <div className="cw-toolbar-title"><button type="button" onClick={handleBackToDashboard} aria-label="Back to dashboard">←</button><span className="cw-brand"><BrandMark/> Acevia</span><strong>{practiceMode ? "Coding Practice" : "Coding Interview"}</strong><span className="coding-language-chip">{codingLanguage}</span>{!practiceMode && <small>{document.fullscreenElement ? "Fullscreen" : "Windowed"}</small>}{practiceMode && document.fullscreenEnabled && <button type="button" title="F outside the editor, Alt+F in the editor" onClick={()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{});}}>{practiceFullscreen?"Exit fullscreen":"Fullscreen"} · F</button>}</div>
+              <div className="cw-toolbar-title"><button type="button" className="cw-icon-button" onClick={()=>setExitConfirm(true)} aria-label="Back to dashboard"><CodingIcon name="back"/></button><span className="cw-brand"><BrandMark/> Acevia</span><strong>{practiceMode ? "Coding Practice" : "Coding Interview"}</strong><span className="coding-language-chip">{codingLanguage}</span></div>
               <div className="coding-question-nav" aria-label="Choose a coding question">
-                {questions.map((_, index) => <button type="button" key={index} className={`${index === currentQuestion ? "is-current" : ""}${completedCodingQuestions.includes(index) ? " is-complete" : ""}`} aria-label={`Open question ${index + 1}`} aria-current={index === currentQuestion ? "step" : undefined} onClick={() => goToCodingQuestion(index)} disabled={index > currentQuestion || codingRunning || loading}>{index + 1}{completedCodingQuestions.includes(index) && " ✓"}</button>)}
+                {questions.map((_, index) => <button type="button" key={index} className={["cw-question-button",index === currentQuestion && "is-current",completedCodingQuestions.includes(index) && "is-complete",attemptedQuestions.includes(index) && "is-attempted",reviewQuestions.includes(index) && "is-review"].filter(Boolean).join(" ")} aria-label={`Open question ${index + 1}${reviewQuestions.includes(index) ? ", marked for review" : ""}`} aria-current={index === currentQuestion ? "step" : undefined} onClick={() => goToCodingQuestion(index)} disabled={loading}>{index + 1}</button>)}
                 <span>Question {currentQuestion + 1} of {questions.length}</span>
               </div>
               <div className="coding-toolbar-actions">
-                {currentQuestion > 0 && <button type="button" className="coding-previous-question-btn" onClick={() => goToCodingQuestion(currentQuestion - 1)} disabled={codingRunning || loading}>← Previous</button>}
-                <button type="button" className="coding-run-button" onClick={runCodingCode} disabled={codingRunning || loading}>{codingRunning ? "Running tests…" : "▶ Run tests"}</button>
-                <button type="button" className="coding-next-question-btn" onClick={() => submitAnswer(false)} disabled={codingRunning || loading}>{currentQuestion === questions.length - 1 ? "Finish interview →" : "Submit & next →"}</button>
+                <button type="button" className="cw-review-button" aria-pressed={reviewQuestions.includes(currentQuestion)} onClick={()=>setReviewQuestions(list=>list.includes(currentQuestion)?list.filter(i=>i!==currentQuestion):[...list,currentQuestion])}><CodingIcon name="bookmark"/> Review</button>
+                <button type="button" className="coding-previous-question-btn" onClick={() => goToCodingQuestion(currentQuestion - 1)} disabled={currentQuestion===0 || loading}>← Previous</button>
+                <button type="button" className="coding-run-button" onClick={runCodingCode} disabled={codingRunning || loading}><CodingIcon name="play"/>{codingRunning && runningQuestion === currentQuestion ? "Running tests…" : "Run tests"}</button>
+                <button type="button" className="coding-next-question-btn" onClick={() => goToCodingQuestion(currentQuestion + 1)} disabled={currentQuestion===questions.length-1 || loading}>Save & next →</button>
+                <button type="button" className="cw-submit-button" onClick={()=>setSubmitConfirm(true)} disabled={loading}>Submit assessment</button>
               </div>
             </>}
             description={<>
-              <div className={`question-content${interviewType === "Coding" ? " coding-question-content" : ""}`}>
+              <ProblemDetails key={currentQuestion} number={currentQuestion + 1} problem={{...questions[currentQuestion], question: getQuestionText(questions[currentQuestion])}} />
 
-                <p className="question-label">
-                  {interviewType === "Coding" ? "CODING PROBLEM" : "QUESTION"}{" "}
-                  {currentQuestion + 1}
-                </p>
-
-                {interviewType !== "Coding" && questions[currentQuestion]?.category && (
-                  <div className={`interview-stage-tag interview-stage-${interviewType.toLowerCase()}`}>
-                    <span>{interviewType === "HR" ? "HR ROUND" : "TECHNICAL ROUND"}</span>
-                    <strong>{questions[currentQuestion].category}</strong>
-                  </div>
-                )}
-
-                {(
-                  <div className="coding-challenge-meta">
-                    <span className="coding-topic-tag">{questions[currentQuestion]?.category || "Coding challenge"}</span>
-                    <span className="coding-progress-tag">Problem {currentQuestion + 1} of {questions.length}</span>
-                    {questions[currentQuestion]?.functionName && <span className="coding-function-tag">{questions[currentQuestion].functionName}()</span>}
-                  </div>
-                )}
-
-                {questions[currentQuestion]?.difficulty && <span className="coding-topic-tag">{questions[currentQuestion].difficulty}</span>}
-                <h2>{questions[currentQuestion]?.title || getQuestionText(questions[currentQuestion])}</h2>
-                {questions[currentQuestion]?.title && <p>{getQuestionText(questions[currentQuestion])}</p>}
-
-                {(questions[currentQuestion]?.exampleInput || questions[currentQuestion]?.exampleOutput) && (
-                  <div className="coding-example-grid">
-                    <div><span>Example input</span><pre>{questions[currentQuestion]?.exampleInput || "(no input)"}</pre></div>
-                    <div><span>Expected output</span><pre>{questions[currentQuestion]?.exampleOutput || "(not provided)"}</pre></div>
-                  </div>
-                )}
-
-              </div>
 
             </>}
             editor={<div className="coding-editor-window">
-                    <div className="coding-file-bar"><span className="coding-file-dots"><i /><i /><i /></span><code>{codingLanguage === "Java" || codingLanguage === "C#" ? "Solution" : "solution"}.{({ Java: "java", "C++": "cpp", Python: "py", JavaScript: "js", "C#": "cs" })[codingLanguage]}</code><span>Function body{codingLanguage === "Java" ? " + helper methods" : ""} editable · Main locked</span></div>
+                    <div className="coding-file-bar"><span className="coding-file-dots"><i /><i /><i /></span><code>{codingLanguage === "Java" || codingLanguage === "C#" ? "Solution" : "solution"}.{({ Java: "java", "C++": "cpp", Python: "py", JavaScript: "js", "C#": "cs" })[codingLanguage]}</code><span>Function body + helper functions editable · Main locked</span></div>
                     <div className="coding-source-editor">
                       <CodeEditor
                         key={`coding-editor-${currentQuestion}-${codingLanguage}`}
                         language={RUNNER_LANGUAGE_IDS[codingLanguage]}
                         value={answer}
-                        onChange={(nextAnswer) => { setAnswer(nextAnswer); setCodingDrafts((drafts) => ({ ...drafts, [currentQuestion]: nextAnswer })); setCompletedCodingQuestions((done) => done.filter((questionIndex) => questionIndex !== currentQuestion)); setCodingOutput(null); setCodingRunError(""); }}
+                        onChange={updateCodingAnswer}
+                        diagnostic={codingDiagnostics[currentQuestion]||""}
                         onRun={runCodingCode}
                         lockOutsideSolution
                         ariaLabel={`${codingLanguage} coding interview editor`}
@@ -2112,38 +2207,32 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
                   </div>}
             results={<>
 <div className="coding-compiler-grid">
-                    <div className="coding-console-panel coding-testcase-panel">
-                      <span>Test cases <small>{currentCodingTests.length} cases</small></span>
-                      <div className="coding-testcase-tabs">
-                        {currentCodingTests.map((testCase, index) => {
-                          const result = codingOutput?.results?.[index];
-                          return <button type="button" key={index} className={index === codingTestIndex ? "is-active" : ""} onClick={() => { setCodingTestIndex(index); setCodingStdin(testCase.input ?? ""); }}>
-                            Case {index + 1}{result ? <i className={result.accepted ? "is-pass" : "is-fail"}>{result.accepted ? "✓" : "×"}</i> : null}
-                          </button>;
-                        })}
-                      </div>
-                      <label className="coding-test-input">Input <small>stdin</small>
-                        <textarea value={codingStdin} readOnly placeholder="Input passed to your program" />
-                      </label>
-                      <p className="coding-expected-output"><strong>Expected</strong><code>{selectedCodingTest?.output || "(empty output)"}</code></p>
-                    </div>
-                    <div className="coding-console-panel coding-output-panel"><span>Test results <small>{codingOutput?.runtime || "run all cases"}</small></span>
-                      <pre>{codingRunning ? "Compiling and running test cases…" : codingRunError || (codingOutput ? codingOutput.results.map((testCase) => testCase.accepted
-                        ? `Case ${testCase.caseNumber}: Accepted`
-                        : `Case ${testCase.caseNumber}: ${testCase.status}\nExpected: ${testCase.expectedOutput || "(empty)"}\nReceived: ${testCase.actualOutput || "(empty)"}${testCase.compileOutput ? `\n${testCase.compileOutput}` : ""}${testCase.stderr ? `\n${testCase.stderr}` : ""}`
-                      ).join("\n\n") : "Run tests to see Accepted or the failing case details.")}</pre>
-                      {codingOutput && !codingRunError && <em className={codingOutput.accepted ? "compiler-success" : "compiler-failure"}>{codingOutput.accepted ? `Accepted · ${codingOutput.passedCount}/${codingOutput.results.length} test cases` : `Not accepted · ${codingOutput.passedCount}/${codingOutput.results.length} passed`}</em>}
-                    </div>
+                    <CustomTestPanel key={currentQuestion} cases={currentCodingTests} argumentTypes={practiceMode?questions[currentQuestion]?.argumentTypes:undefined} input={codingStdin} onInput={setCodingStdin} output={customCodingOutput} onRun={async()=>{
+      try{
+        const r=await fetch(`${API_URL}/api/code/run`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${getToken()}`},body:JSON.stringify({language:RUNNER_LANGUAGE_IDS[codingLanguage],code:answer,stdin:codingStdin})});
+        const d=await r.json();if(!r.ok)throw Error(d.message||"Could not run code.");
+        setCustomCodingOutput([d.compileOutput,d.stdout,d.stderr].filter(Boolean).join("\n")||"Program finished with no output.");
+      }catch(e){setCustomCodingOutput(e.message);}
+    }}/>
+<InlineTestResults results={codingOutput?.results||[]} error={codingRunError} running={codingRunning} runtime={codingOutput?.runtime}/>
                   </div>
 
               {error && <p className="interview-error" role="alert">{error}</p>}
-              <p className="coding-review-note">Only the marked function body and optional Java helper methods are editable; the runner stays locked. Run checks all visible cases; Submit saves your answer and advances only after every case passes.</p>
+              <p className="coding-review-note">Edit the visible solution file freely. The test driver stays locked. Drafts save automatically.</p>
             </>}
           />
         )}
-        {active && fullscreenWarning && <div className="coding-preparation" role="alert"><h2>Fullscreen mode is required for this assessment. Please return to fullscreen to continue.</h2><button className="fw-primary" onClick={()=>document.documentElement.requestFullscreen?.()}>Return to Fullscreen</button><button className="fw-button" onClick={handleBackToDashboard}>Exit session</button></div>}
-        {active && focusWarning && !fullscreenWarning && <div className="integrity-notice" role="alert">Leaving the interview window may affect your assessment integrity. <button onClick={()=>setFocusWarning(false)}>Dismiss</button></div>}
-        {exitConfirm && <div className="workspace-overlay"><section className="coding-panel submission-dialog" role="alertdialog" aria-modal="true" aria-label="Exit coding session"><h2>Exit this session?</h2><p>Your current workspace will close. Recorded submissions will remain in your history.</p><div className="coding-actions"><button autoFocus onClick={()=>setExitConfirm(false)}>Continue session</button><button onClick={handleBackToDashboard}>Exit session</button></div></section></div>}
+        {active && fullscreenWarning && <CodingDialog title="Return to fullscreen" onClose={()=>{}} actions={<><button type="button" onClick={handleBackToDashboard}>Exit session</button><button type="button" className="cw-dialog-primary" onClick={()=>document.documentElement.requestFullscreen?.().then(()=>setFocusWarning(false)).catch(()=>setError("Fullscreen could not be opened. Allow fullscreen in your browser and try again."))}>Return to fullscreen</button></>}>
+          <p>Fullscreen is required to continue this assessment. Return to fullscreen to resume your work.</p>{error&&<p role="alert">{error}</p>}
+        </CodingDialog>}
+        {active && focusWarning && !fullscreenWarning && <IntegrityWarning onClose={()=>setFocusWarning(false)}/>}
+        {exitConfirm && <CodingDialog title="Exit this session?" onClose={()=>setExitConfirm(false)} actions={<><button onClick={()=>setExitConfirm(false)}>Continue session</button><button className="cw-dialog-primary" onClick={()=>{setExitConfirm(false);handleBackToDashboard(true);}}>Exit session</button></>}><p>Your draft stays in this browser tab. Recorded submissions remain in your history.</p></CodingDialog>}
+        {submitConfirm && <CodingDialog title="Submit assessment?" onClose={()=>setSubmitConfirm(false)} actions={<><button onClick={()=>setSubmitConfirm(false)}>Keep working</button><button className="cw-dialog-primary" disabled={!attemptedQuestions.length || loading} onClick={submitCodingAssessment}>{loading?"Submitting…":"Submit assessment"}</button></>}>
+          <div className="cw-summary">{[["Total",questions.length],["Solved",completedCodingQuestions.length],["Attempted",attemptedQuestions.length],["Unattempted",questions.length-attemptedQuestions.length],["Marked for review",reviewQuestions.length]].map(([label,count])=><div key={label}><span>{label}</span><strong>{count}</strong></div>)}</div>
+          {reviewQuestions.length>0 && <p>Review questions {reviewQuestions.map(i=>i+1).join(", ")}.</p>}
+          {completedCodingQuestions.length<questions.length && <p className="cw-dialog-warning">Some questions are incomplete or have not passed all tests. You can return to them before submitting.</p>}
+          {error && <p role="alert">{error}</p>}
+        </CodingDialog>}
 
         {showQuestions &&
           !completed && interviewType !== "Coding" && (
@@ -2553,13 +2642,14 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
 
                 {interviewType === "Coding" ? (
                   <div className="coding-editor-window">
-                    <div className="coding-file-bar"><span className="coding-file-dots"><i /><i /><i /></span><code>{codingLanguage === "Java" || codingLanguage === "C#" ? "Solution" : "solution"}.{({ Java: "java", "C++": "cpp", Python: "py", JavaScript: "js", "C#": "cs" })[codingLanguage]}</code><span>Function body{codingLanguage === "Java" ? " + helper methods" : ""} editable · Main locked</span></div>
+                    <div className="coding-file-bar"><span className="coding-file-dots"><i /><i /><i /></span><code>{codingLanguage === "Java" || codingLanguage === "C#" ? "Solution" : "solution"}.{({ Java: "java", "C++": "cpp", Python: "py", JavaScript: "js", "C#": "cs" })[codingLanguage]}</code><span>Function body + helper functions editable · Main locked</span></div>
                     <div className="coding-source-editor">
                       <CodeEditor
                         key={`coding-editor-${currentQuestion}-${codingLanguage}`}
                         language={RUNNER_LANGUAGE_IDS[codingLanguage]}
                         value={answer}
                         onChange={(nextAnswer) => { setAnswer(nextAnswer); setCodingDrafts((drafts) => ({ ...drafts, [currentQuestion]: nextAnswer })); setCompletedCodingQuestions((done) => done.filter((questionIndex) => questionIndex !== currentQuestion)); setCodingOutput(null); setCodingRunError(""); }}
+                        diagnostic={codingDiagnostics[currentQuestion]||""}
                         onRun={runCodingCode}
                         lockOutsideSolution
                         ariaLabel={`${codingLanguage} coding interview editor`}
@@ -2578,28 +2668,14 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
                 )}
                 {interviewType === "Coding" && (
                   <div className="coding-compiler-grid">
-                    <div className="coding-console-panel coding-testcase-panel">
-                      <span>Test cases <small>{currentCodingTests.length} cases</small></span>
-                      <div className="coding-testcase-tabs">
-                        {currentCodingTests.map((testCase, index) => {
-                          const result = codingOutput?.results?.[index];
-                          return <button type="button" key={index} className={index === codingTestIndex ? "is-active" : ""} onClick={() => { setCodingTestIndex(index); setCodingStdin(testCase.input ?? ""); }}>
-                            Case {index + 1}{result ? <i className={result.accepted ? "is-pass" : "is-fail"}>{result.accepted ? "✓" : "×"}</i> : null}
-                          </button>;
-                        })}
-                      </div>
-                      <label className="coding-test-input">Input <small>stdin</small>
-                        <textarea value={codingStdin} readOnly placeholder="Input passed to your program" />
-                      </label>
-                      <p className="coding-expected-output"><strong>Expected</strong><code>{selectedCodingTest?.output || "(empty output)"}</code></p>
-                    </div>
-                    <div className="coding-console-panel coding-output-panel"><span>Test results <small>{codingOutput?.runtime || "run all cases"}</small></span>
-                      <pre>{codingRunning ? "Compiling and running test cases…" : codingRunError || (codingOutput ? codingOutput.results.map((testCase) => testCase.accepted
-                        ? `Case ${testCase.caseNumber}: Accepted`
-                        : `Case ${testCase.caseNumber}: ${testCase.status}\nExpected: ${testCase.expectedOutput || "(empty)"}\nReceived: ${testCase.actualOutput || "(empty)"}${testCase.compileOutput ? `\n${testCase.compileOutput}` : ""}${testCase.stderr ? `\n${testCase.stderr}` : ""}`
-                      ).join("\n\n") : "Run tests to see Accepted or the failing case details.")}</pre>
-                      {codingOutput && !codingRunError && <em className={codingOutput.accepted ? "compiler-success" : "compiler-failure"}>{codingOutput.accepted ? `Accepted · ${codingOutput.passedCount}/${codingOutput.results.length} test cases` : `Not accepted · ${codingOutput.passedCount}/${codingOutput.results.length} passed`}</em>}
-                    </div>
+                    <CustomTestPanel key={currentQuestion} cases={currentCodingTests} input={codingStdin} onInput={setCodingStdin} output={customCodingOutput} onRun={async()=>{
+      try{
+        const r=await fetch(`${API_URL}/api/code/run`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${getToken()}`},body:JSON.stringify({language:RUNNER_LANGUAGE_IDS[codingLanguage],code:answer,stdin:codingStdin})});
+        const d=await r.json();if(!r.ok)throw Error(d.message||"Could not run code.");
+        setCustomCodingOutput([d.compileOutput,d.stdout,d.stderr].filter(Boolean).join("\n")||"Program finished with no output.");
+      }catch(e){setCustomCodingOutput(e.message);}
+    }}/>
+<InlineTestResults results={codingOutput?.results||[]} error={codingRunError} running={codingRunning} runtime={codingOutput?.runtime}/>
                   </div>
                 )}
                 {interviewType === "Coding" && <p className="coding-review-note">Only the marked function body and optional Java helper methods are editable; the runner stays locked. Run checks all visible cases; Submit saves your answer and advances only after every case passes.</p>}

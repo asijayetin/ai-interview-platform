@@ -21,11 +21,11 @@ function PortalArt({type}) {
     </>}
   </svg>;
 }
-function JourneyArt(){
+function JourneyArt({motionRef}){
   return <svg viewBox="0 0 600 180" className="journey-art" aria-hidden="true">
     <path id="walk-path" d="M45 127 C155 148 190 56 300 105 S440 138 500 78" fill="none" stroke="#4a9c8d" strokeWidth="2" strokeDasharray="3 7"/>
     <g className="journey-walker">
-      <animateMotion dur="1.8s" fill="freeze" path="M45 127 C155 148 190 56 300 105 S440 138 500 78"/>
+      <animateMotion ref={motionRef} begin="indefinite" dur="1.8s" fill="freeze" path="M45 127 C155 148 190 56 300 105 S440 138 500 78"/>
       <g className="walk-body">
         <circle cx="0" cy="-28" r="10" fill="#e9af88"/><path d="M-10-29q-3-15 11-15 12 2 10 15l-10-7z" fill="#243e39"/>
         <path d="M-8-16q8-6 16 0l3 25h-21z" fill="#239580"/>
@@ -46,18 +46,31 @@ function JourneyArt(){
 }
 export default function AuthJourney({intent,onClose,onNavigate}){
   const [stage,setStage]=useState("select"),[unavailable,setUnavailable]=useState("");
-  const dialog=useRef(null),timer=useRef(null);
+  const dialog=useRef(null),motion=useRef(null),cancelled=useRef(false),navigate=useRef(onNavigate);
+  useEffect(()=>{navigate.current=onNavigate;},[onNavigate]);
   useEffect(()=>{
     const previous=document.activeElement; dialog.current?.focus();
-    return()=>{clearTimeout(timer.current);previous?.focus?.();};
+    return()=>{previous?.focus?.();};
   },[]);
-  const choose=()=>{
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches){onNavigate(intent);return;}
-    setStage("walk");timer.current=setTimeout(()=>setStage("ready"),2100);
-  };
-  const back=()=>{clearTimeout(timer.current);setStage("select");setUnavailable("");};
+  useEffect(()=>{
+    if(stage!=="walk")return;
+    const animation=motion.current;
+    let finished=false;
+    const finish=()=>{
+      if(finished||cancelled.current)return;
+      finished=true;
+      navigate.current(intent);
+    };
+    animation?.addEventListener("endEvent",finish);
+    const timer=window.setTimeout(finish,2100);
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+    else animation?.beginElement?.();
+    return()=>{finished=true;window.clearTimeout(timer);animation?.removeEventListener("endEvent",finish);};
+  },[stage,intent]);
+  const choose=()=>setStage("walk");
+  const close=()=>{cancelled.current=true;onClose();};
   const keys=e=>{
-    if(e.key==="Escape"){e.preventDefault();onClose();}
+    if(e.key==="Escape"){e.preventDefault();close();}
     if(e.key==="Tab"){
       const items=[...dialog.current.querySelectorAll("button:not([disabled]),a[href]")];
       if(!items.length)return;
@@ -65,9 +78,9 @@ export default function AuthJourney({intent,onClose,onNavigate}){
       else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus();}
     }
   };
-  return <div className="auth-journey-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
+  return <div className="auth-journey-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
     <section className="auth-journey-dialog" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Choose an Acevia portal" onKeyDown={keys}>
-      <button className="journey-close" onClick={onClose} aria-label="Close">×</button>
+      <button className="journey-close" onClick={close} aria-label="Close">×</button>
       {stage==="select"?<>
         <small>LOG IN OR SIGN UP</small><h2>Where are you headed?</h2><p>Choose how you want to use Acevia.</p>
         <div className="portal-grid">{[["Candidate","Practice interviews, improve your skills, and prepare for your next opportunity."],["Employer","Discover talent and streamline candidate assessments."],["Partner","Support students with career preparation and placement readiness."]].map(([type,description])=>
@@ -76,10 +89,9 @@ export default function AuthJourney({intent,onClose,onNavigate}){
           </button>)}</div>
         {unavailable&&<p role="status" className="portal-notice">{unavailable} access is coming soon. Candidate access is available now.</p>}
       </>:<>
-        <JourneyArt/><small>ACEVIA CANDIDATE</small>
-        <h2>{stage==="walk"?"Walking you to your next interview...":intent==="signup"?"Your journey to interview confidence starts here.":"Welcome back. Your next opportunity awaits."}</h2>
+        <JourneyArt motionRef={motion}/><small>ACEVIA CANDIDATE</small>
+        <h2>{intent==="signup"?"Your journey to interview confidence starts here.":"Welcome back. Your next opportunity awaits."}</h2>
         <p>{intent==="signup"?"Taking the first step toward your next opportunity.":"Getting your interview workspace ready."}</p>
-        <div className="journey-actions"><button onClick={back}>Back to selection</button><button onClick={()=>onNavigate(intent)}>{stage==="walk"?"Skip animation →":intent==="signup"?"Open Candidate Sign-up →":"Open Candidate Sign-in →"}</button></div>
       </>}
     </section>
   </div>;

@@ -77,7 +77,7 @@ function Signup({ onLoginClick, onLoginSuccess }) {
 
       const data = await response.json();
       if (!response.ok) {
-        setError(data.message || "Signup failed. Please try again.");
+        setError(response.status===409 ? "An account already exists for this email. Please sign in." : data.message || "Signup failed. Please try again.");
         return;
       }
 

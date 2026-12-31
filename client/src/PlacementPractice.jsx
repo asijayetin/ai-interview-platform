@@ -2,6 +2,7 @@ import {SmartSelect} from "./SelectionControls";
 import { useEffect, useRef, useState } from "react";
 import { request } from "./workspaceApi";
 import "./LearningWorkspace.css";
+import "./StudyLibrary.css";
 const markStart=ref=>{ref.current=Date.now();};
 export default function PlacementPractice({onNavigate}) {
   const [type,setType]=useState("Aptitude"),[topic,setTopic]=useState(""),[facets,setFacets]=useState([]);

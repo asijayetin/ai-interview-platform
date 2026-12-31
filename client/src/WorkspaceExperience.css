@@ -102,6 +102,12 @@
 .plans-grid button,.voice-check-actions button,.voice-session-controls button { padding: 10px 15px; border: 1px solid var(--ws-border); border-radius: 999px; background: var(--ws-raised); color: var(--ws-text); cursor: pointer; }
 .plans-grid button { margin-top: auto; }
 .plans-featured button { background: var(--ws-accent); color: #10251e; }
+.plans-featured .plans-purchase { width: 100%; padding: 14px 20px; border-radius: 12px; font-weight: 700; background: #5eead4; color: #10251e; }
+.plans-featured .plans-purchase:not(:disabled):hover { background: #99f6e4; }
+.plans-featured button:disabled { cursor: not-allowed; opacity: .65; }
+.plans-checkout-message { margin: 12px 0; }
+.plans-checkout-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.plans-featured .plans-secondary { background: var(--ws-raised); color: var(--ws-text); }
 .plans-table-wrap { overflow: auto; }
 .plans-comparison table { width: 100%; border-collapse: collapse; text-align: left; }
 .plans-comparison :is(th,td) { padding: 12px; border-bottom: 1px solid var(--ws-border); }

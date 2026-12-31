@@ -32,3 +32,16 @@
 .app .av-dashboard-intro .av-form-actions { flex-shrink:0; }
 .app .av-dashboard { gap:18px; }
 @media(max-width:760px) { .app .av-dashboard .av-dashboard-intro { align-items:flex-start; flex-direction:column; } }
+
+/* Keep dashboard copy and charts readable on the light surface. */
+html[data-theme="light"] .app .av-dashboard { color:#182b25; }
+html[data-theme="light"] .app .av-dashboard :is(h1,h2,strong) { color:#182b25; }
+html[data-theme="light"] .app .av-dashboard .av-dashboard-intro > div:first-child > p:last-child { color:#40574e; }
+html[data-theme="light"] .app .av-dashboard .av-label { color:#49675b; }
+html[data-theme="light"] .app .av-dashboard .av-dashboard-viz { background:#f8fbf9; border-color:#c8d8cf; }
+html[data-theme="light"] .app .av-dashboard .av-trend-chart line { stroke:#d3e0d8; }
+html[data-theme="light"] .app .av-dashboard .av-trend-chart polyline { stroke:#18795e; }
+html[data-theme="light"] .app .av-dashboard .av-trend-chart circle { fill:#22866a; stroke:#f8fbf9; }
+html[data-theme="light"] .app .av-dashboard .av-activity-chart i { background:#dce9e1; }
+html[data-theme="light"] .app .av-dashboard .av-workspace-footer span { color:#263e321a; }
+html[data-theme="light"] .ambient-field { opacity:.36; }

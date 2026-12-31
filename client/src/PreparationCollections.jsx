@@ -29,14 +29,14 @@ export default function PreparationCollections({company=false,onNavigate}){
   useEffect(()=>{let live=true;request("/api/study-content/preparation").then(d=>{if(live){setData(d);setError("");}}).catch(e=>{if(live)setError(e.message);});return ()=>{live=false;};},[retry]);
   const list=company?data?.companies||[]:data?.roadmaps||[];
   const item=list.find(x=>x.id===selected);
-  const path=company?data?.roadmaps.find(p=>p.id===item?.roadmapId):item;
+  const path=company?data?.roadmaps?.find(p=>p.id===item?.roadmapId):item;
   const completed=ws.data?.completed||[];
   const toggle=id=>ws.save({...ws.data,completed:completed.includes(id)?completed.filter(x=>x!==id):[...completed,id]});
   const study=r=>{if(r.id)sessionStorage.setItem("acevia-study-item",r.id);else sessionStorage.setItem("acevia-study-search",r.title);onNavigate("question-library");};
   const interview=()=>{sessionStorage.setItem("acevia-library-config",JSON.stringify({category:"Software Development",topics:company?item.name+" preparation":item.title}));onNavigate("interview-setup");};
   const savePlan=async()=>{if(await ws.save({...ws.data,plan:draft})){setPlan(draft);setDraft(null);}};
   const savedPlan=plan||ws.data?.plan;
-  const savedPath=data?.roadmaps.find(r=>r.id===savedPlan?.role);
+  const savedPath=data?.roadmaps?.find(r=>r.id===savedPlan?.role);
   const weeks=weeklyPlan(savedPath,savedPlan);
   return <main className="fw-page learning-workspace"><p className="fw-kicker">ACEVIA / PREPARATION</p><h1>{company?"Company Preparation":"Learning Roadmaps"}</h1>
     <p className="fw-intro">{company?"Explore employer-focused preparation with original practice resources.":"Follow learning phases and track milestones toward your target role."}</p>

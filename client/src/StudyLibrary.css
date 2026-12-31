@@ -4,6 +4,13 @@
 .study-stats strong,.study-stats small,.study-categories small { display:block; }
 .study-stats strong { color:#5eead4; font-size:26px; }
 .study-categories button,.study-tabs button { cursor:pointer; }
+.study-tabs { margin: 18px 0; gap: 6px; }
+.study-tabs button { min-height: 38px; padding: 8px 16px; border: 1px solid #344744; border-radius: 9px; background: #172120; color: #b5c5bf; font: inherit; font-size: 14px; font-weight: 650; transition: background-color .18s, border-color .18s, color .18s; }
+.study-tabs button:hover { border-color: #49a995; color: #e2f8f0; }
+.study-tabs button.active { color: #83efd7; background: #173b32; border-color: #3fae97; }
+.study-tabs button:focus-visible { outline: 2px solid #5eead4; outline-offset: 3px; }
+html[data-theme="light"] .study-tabs button { color: #355349; background: #eff6f1; border-color: #bed1c6; }
+html[data-theme="light"] .study-tabs button.active { color: #075642; background: #d0eee0; border-color: #329578; }
 .study-categories button.active,.study-tabs button.active { border-color:#2dd4bf; background:#17312e; }
 .study-filters > * { flex:1 1 140px; }
 .study-question { padding:16px 0; border-top:1px solid #304044; }

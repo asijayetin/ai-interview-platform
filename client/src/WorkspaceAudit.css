@@ -1,0 +1,105 @@
+/* Shared workspace frame. Page content inherits the frame's horizontal gutter. */
+.app:not(.assessment-active) .workspace-layout:not(:has(.coding-workspace, .compiler-workspace)) > .workspace-main {
+  box-sizing: border-box;
+  width: min(100%, 1480px);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 22px clamp(16px, 4vw, 64px) 32px;
+}
+.app .workspace-main > .platform-workspace-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+  margin: 0 0 26px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.app .workspace-main > .fw-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+/* Route shells with their own gutters inherit the shared frame instead. */
+.app .workspace-main > :is(.interview-hub, .dsa-page, .study-plan-page,
+  .voice-interview-page, .profile-page-pro, .organizer-page, .coding-dashboard) {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+  padding-top: 0;
+  box-sizing: border-box;
+}
+.app .workspace-main :is(.interview-hub header h1) {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.15;
+}
+.app .workspace-main .fw-page > .fw-kicker { margin: 0 0 5px; }
+.app .workspace-main .fw-page > h1 {
+  margin: 0 0 6px;
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.app .workspace-main .fw-page > .fw-intro { margin: 0 0 20px; }
+
+.app .skill-intelligence .study-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.app .skill-intelligence .study-filters > label { min-width: 0; }
+.app .skill-intelligence .study-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin: 20px 0;
+}
+.app .skill-intelligence .study-stats > div {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.app .skill-intelligence .study-stats small { color: var(--text-secondary); }
+.app .skill-intelligence .study-stats strong {
+  color: var(--accent);
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.app .skill-intelligence .study-stats .skill-value-text { font-size: clamp(16px, 1.5vw, 21px); }
+.app .skill-intelligence :is(.metric-grid, .learn-card, .metric-bars > div) { min-width: 0; }
+.app .skill-intelligence .learn-card {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.app .skill-intelligence .metric-bars > div > span { overflow-wrap: anywhere; }
+.app .skill-intelligence .readiness-ring strong,
+.app .skill-intelligence .category-donut::after { background: var(--surface); }
+.app .skill-intelligence .metric-chart text { fill: var(--text-secondary); }
+.app .workspace-main :is(.learn-card, .fw-card) { overflow-wrap: anywhere; }
+.app .workspace-main :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.app .workspace-main :is(.study-filters, .study-stats, .metric-grid, .fw-grid) > * { min-width: 0; }
+.app .workspace-main :is(.learn-card, .fw-card) :is(h2, h3, p) { overflow-wrap: anywhere; }
+.app .resume-upload-copy { min-width: 0; overflow-wrap: anywhere; }
+.app .resume-upload-copy :is(strong, small) { white-space: normal; text-overflow: clip; }
+@media (max-width: 700px) {
+  .app:not(.assessment-active) .workspace-layout:not(:has(.coding-workspace, .compiler-workspace)) > .workspace-main { padding: 16px 16px 24px; }
+  .app .workspace-main > .platform-workspace-bar { margin-bottom: 20px; }
+  .app .skill-intelligence .metric-grid { grid-template-columns: minmax(0, 1fr); }
+  .app .skill-intelligence .study-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .context-field .context-scene * { animation: none !important; }
+}

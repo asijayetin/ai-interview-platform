@@ -392,3 +392,7 @@ body,.app {background:var(--background);color:var(--text-primary)}
 .app .account-settings-page .account-settings-modal .account-settings-verify-submit {border:0;background:#f1f3ef;color:#101313;min-height:44px}
 .av-nav-credit {font-size:12px;color:var(--text-secondary);white-space:nowrap}
 @media(max-width:900px){.av-nav-credit{display:none}}
+.onboarding-category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
+.onboarding-category-options button{border:1px solid #bbcfc5;border-radius:10px;padding:12px;text-align:left;background:#f9fbf8;color:#244338;cursor:pointer;font:inherit;font-size:13px}
+.onboarding-category-options button[aria-pressed="true"]{background:#d2eee2;border-color:#16836e;color:#104d3c;font-weight:700}
+@media(max-width:480px){.onboarding-category-options{grid-template-columns:1fr}}

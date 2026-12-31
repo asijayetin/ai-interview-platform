@@ -30,7 +30,9 @@ const authMiddleware = async (req, res, next) => {
       return res.status(401).json({ message: "Invalid or expired token" });
     }
     if (user.onboardingStage === "email" && !user.emailVerified &&
-        !["/api/auth/send-email-otp", "/api/auth/verify-email-otp", "/api/auth/onboarding-email"].includes(req.originalUrl.split("?")[0])) {
+        !["/api/auth/send-email-otp", "/api/auth/verify-email-otp", "/api/auth/onboarding-email"].includes(req.originalUrl.split("?")[0]) &&
+        !((req.method === "DELETE" && req.originalUrl.split("?")[0] === "/api/auth/account") ||
+          (req.method === "POST" && ["/api/auth/account/deletion-code","/api/auth/account/verify-deletion"].includes(req.originalUrl.split("?")[0])))) {
       return res.status(403).json({ message: "Confirm your email to continue onboarding." });
     }
 

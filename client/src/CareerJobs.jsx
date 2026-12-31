@@ -53,27 +53,34 @@ export default function CareerJobs({page,onNavigate}) {
     {page==="applications"&&<SmartSelect aria-label="Application stage" value={x.Stage||"Saved"} disabled={ws.busy} onChange={e=>move(x.id,e.target.value)}>{stages.map(s=><option key={s}>{s}</option>)}</SmartSelect>}</div></article>;
   const month=new Date().toISOString().slice(0,7);
   const interviews=items.filter(x=>["Interview","Offer"].includes(x.Stage)).length;
-  return <main className="fw-page learning-workspace"><p className="fw-kicker">ACEVIA / OPPORTUNITIES</p>
+  return <main className="fw-page learning-workspace career-workspace"><p className="fw-kicker">ACEVIA / OPPORTUNITIES</p>
     <h1>{page==="applications"?"Application Tracker":page==="jobs"?"Explore Jobs":"Saved Jobs"}</h1>
     <p className="fw-intro">{page==="jobs"?"Organize official job links you discover and prepare for each role. No live job feed is connected.":page==="applications"?"Track your applications from discovery to offer.":"Your saved opportunities, notes and preparation links."}</p>
     <WorkspaceStatus workspace={ws}/>
-    {page==="jobs"&&<section className="learn-card"><p className="fw-kicker">EXTERNAL DISCOVERY</p><h2>Explore public sources</h2><p>Browse these portals, then add a listing using its official URL. Availability and deadlines are set by the organizer.</p>
+    {page==="jobs"&&<section className="learn-card career-sources"><p className="fw-kicker">EXTERNAL DISCOVERY</p><h2>Explore public sources</h2><p>Browse these portals, then add a listing using its official URL. Availability and deadlines are set by the organizer.</p>
       <div className="learning-grid">{discovery.map(([name,type,url,description])=><article className="learn-card" key={name}><small>{type}</small><h3>{name}</h3><p>{description}</p><a className="fw-button" href={url} target="_blank" rel="noreferrer">Visit source ↗</a></article>)}</div></section>}
     {ws.data&&<>
       {page==="applications"&&<><div className="study-stats">{[["Applications",items.length],["This month",items.filter(x=>x["Application date"]?.startsWith(month)).length],["Interviews / offers",interviews],["Offers",items.filter(x=>x.Stage==="Offer").length],["Interview share",items.length?Math.round(100*interviews/items.length)+"%":"—"]].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
         <section className="learn-card"><h2>Application stages</h2>{stages.map(s=><div className="learn-meter" key={s}><span>{s} · {items.filter(x=>(x.Stage||"Saved")===s).length}</span><i><b style={{width:(items.length?100*items.filter(x=>(x.Stage||"Saved")===s).length/items.length:0)+"%"}}/></i></div>)}</section></>}
-      <div className="study-filters"><SmartSelect aria-label="Sort jobs" value={sort} onChange={e=>setSort(e.target.value)}><option>Recent</option><option>Company</option></SmartSelect><input placeholder="Search role, company or skills" aria-label="Search jobs" value={search} onChange={e=>setSearch(e.target.value)}/>
-        <SmartSelect aria-label="Work mode" value={work} onChange={e=>setWork(e.target.value)}>{["All","Remote","Hybrid","Onsite"].map(x=><option key={x}>{x}</option>)}</SmartSelect>
-        {[["Location",location,setLocation],["Experience",experience,setExperience],["Employment type",employment,setEmployment]].map(([label,value,set])=><SmartSelect key={label} aria-label={label} value={value} onChange={e=>set(e.target.value)}>
-          <option value="All">All {label.toLowerCase()}</option>{[...new Set(items.map(x=>x[label]).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</SmartSelect>)}
-        {page==="applications"?<><SmartSelect aria-label="Stage" value={stage} onChange={e=>setStage(e.target.value)}>{["All",...stages].map(x=><option key={x}>{x}</option>)}</SmartSelect>
+      <div className="career-filter-panel"><div className="career-filter-grid">
+        <label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)}><option>Recent</option><option>Company</option></select></label>
+        <label className="career-search">Search<input placeholder="Role, company or skills" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+        <label>Work mode<select value={work} onChange={e=>setWork(e.target.value)}>{["All","Remote","Hybrid","Onsite"].map(x=><option key={x}>{x}</option>)}</select></label>
+        {[["Location",location,setLocation],["Experience",experience,setExperience],["Employment type",employment,setEmployment]].map(([label,value,set])=><label key={label}>{label}<select value={value} onChange={e=>set(e.target.value)}>
+          <option value="All">All {label.toLowerCase()}</option>{[...new Set(items.map(x=>x[label]).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</select></label>)}
+        {page==="applications"?<><label>Stage<select value={stage} onChange={e=>setStage(e.target.value)}>{["All",...stages].map(x=><option key={x}>{x}</option>)}</select></label></>:null}
+      </div><div className="career-filter-actions">
+        {page==="applications"?<>
           <button className="fw-button" onClick={()=>setMode(mode==="Board"?"List":"Board")}>{mode} view</button></>:
           <button className="fw-button" onClick={()=>onNavigate(page==="jobs"?"saved-jobs":"jobs")}>{page==="jobs"?"Saved jobs":"Explore jobs"}</button>}
-        <button className="fw-primary" onClick={()=>setEdit({})}>+ Add {page==="applications"?"application":"job link"}</button></div>
+        <button className="fw-primary" onClick={()=>setEdit({})}>+ Add {page==="applications"?"application":"job link"}</button></div></div>
       {page==="applications"&&mode==="Board"?<div className="job-board">{stages.filter(s=>stage==="All"||s===stage).map(s=><section key={s} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();move(e.dataTransfer.getData("text/plain"),s);}}>
         <h3>{s} · {filtered.filter(x=>(x.Stage||"Saved")===s).length}</h3>{filtered.filter(x=>(x.Stage||"Saved")===s).map(card)}</section>)}</div>:
         <div className="learning-grid">{filtered.map(card)}</div>}
-      {!items.length&&<section className="learn-card"><h2>Start your workspace</h2><p>Add a real job listing URL or application to keep your preparation organized.</p></section>}
+      {!items.length&&<section className="learn-card career-empty"><h2>Start your workspace</h2><p>Add a real job listing URL or application to keep your preparation organized.</p>
+        <button className="fw-primary" onClick={()=>setEdit({})}>+ Add {page==="applications"?"application":"job link"}</button></section>}
+      {!!items.length&&!filtered.length&&<section className="learn-card career-empty"><h2>No matching jobs</h2><p>Try changing your search or filters.</p>
+        <button className="fw-button" onClick={()=>{setSearch("");setSort("Recent");setStage("All");setWork("All");setLocation("All");setExperience("All");setEmployment("All");}}>Clear filters</button></section>}
     </>}
     {edit&&<JobEditor key={edit.id||"new"} initial={edit} onSave={persist} onClose={()=>setEdit(null)} disabled={ws.busy} application={page==="applications"}/>}
     {detail&&<div className="workspace-overlay" onMouseDown={()=>setDetail(null)}><section className="learn-card workspace-dialog" role="dialog" aria-modal="true" aria-label="Job details" onMouseDown={e=>e.stopPropagation()}>

@@ -67,3 +67,74 @@
 /* Keep question copy in the document flow, so the outer page is the only workspace scroll. */
 .app .workspace-main .interview-page .coding-interview-card .coding-question-content {max-height:none;overflow:visible}
 @media(max-width:760px){.app .workspace-main .interview-page .coding-interview-card{display:flex;flex-direction:column}.app .workspace-main .interview-page .coding-interview-card .coding-question-content{margin:10px 12px;padding:12px;border:0}}
+/* Coding configuration has its own layout; keep nested search controls flat. */
+.app .workspace-main .coding-setup-page:not(.assessment-page) {
+  min-height: 0; background: transparent !important; padding: 0;
+}
+.app .workspace-main .coding-setup-page:not(.assessment-page) .interview-container {
+  width: 100%; max-width: 1180px; margin: 0 auto; padding: 0;
+}
+.app .coding-setup-page:not(.assessment-page) .interview-setup:has(.coding-config-card) {
+  padding: 12px 0 28px; background: transparent !important;
+}
+.app .coding-setup-page .interview-setup .coding-config-card {
+  display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start; gap: 12px 28px; width: 100%; max-width: none; margin: 0;
+  padding: clamp(20px, 2.5vw, 34px); background: var(--surface);
+  color: var(--text-primary); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 8px 28px #0002; box-sizing: border-box; overflow: visible;
+}
+.app .coding-setup-page .coding-config-card > :not(.coding-role-section):not(.coding-language-section) {
+  grid-column: 1 / -1;
+}
+.app .coding-setup-page .coding-config-card > h2 { margin: 0; font-size: clamp(24px, 2.2vw, 32px); letter-spacing: -.045em; }
+.app .coding-setup-page .coding-config-card > p { margin: 0; line-height: 1.5; }
+.app .coding-setup-page .coding-config-card :is(.coding-role-section,.coding-language-section) {
+  min-width: 0; margin: 8px 0 0 !important; padding: 18px;
+  background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 12px;
+}
+.app .coding-setup-page .coding-config-card .role-section h2 { margin: 0 0 5px; font-size: 17px; }
+.app .coding-setup-page .coding-config-card .role-section > p { margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
+.app .coding-setup-page .coding-config-card .choice-input {
+  min-height: 44px; background: var(--background-secondary); border: 1px solid var(--border);
+  color: var(--accent-secondary); border-radius: 9px;
+}
+.app .coding-setup-page .coding-config-card .choice-input input {
+  width: 0; min-width: 0; min-height: 0; padding: 8px 0; border: 0; border-radius: 0;
+  background: transparent; color: var(--text-primary); box-shadow: none; outline: none;
+}
+.app .coding-setup-page .coding-config-card .choice-input input:focus { box-shadow: none; }
+.app .coding-setup-page .coding-config-card .choice-list { background: var(--surface); border-color: var(--border); }
+.app .coding-setup-page .coding-config-card .choice-list button { color: var(--text-primary); }
+.app .coding-setup-page .coding-config-card .choice-list button:is(.active,:hover) { background: var(--surface-elevated); color: var(--text-primary); }
+.app .coding-setup-page .coding-config-card .selection-options { gap: 7px; }
+.app .coding-setup-page .coding-config-card .selection-option { padding: 8px 12px; font-size: 14px; }
+.app .coding-setup-page .coding-config-card .coding-setup-facts { margin-top: 14px; gap: 6px; }
+.app .coding-setup-page .coding-config-card .coding-setup-facts span {
+  padding: 9px; min-width: 0; background: var(--background-secondary); border-color: var(--border);
+  color: var(--text-secondary); font-size: 11px; line-height: 1.4;
+}
+.app .coding-setup-page .coding-config-card .coding-setup-facts b { color: var(--text-primary); font-size: 12px; }
+.app .coding-setup-page .coding-config-card .start-interview-btn {
+  justify-self: end; width: auto; min-width: 170px; min-height: 44px; margin: 2px 0 0;
+}
+html[data-theme="light"] .app .coding-setup-page .coding-config-card .selection-option { background: #eef5f0; color: #233b32; border-color: #bdd1c5; }
+html[data-theme="light"] .app .coding-setup-page .coding-config-card .selection-option.selected { background: #d6eee2; color: #165942; border-color: #27896e; }
+html[data-theme="light"] .app .coding-setup-page:not(.assessment-page) {
+  --cw-text: #182b24; --cw-muted: #485f54; --cw-accent: #176f55;
+  --cw-line: #c5d6cd; --cw-panel: #f5f9f6; --cw-raised: #eaf2ed;
+}
+html[data-theme="light"] .app .coding-setup-page .coding-config-card .coding-session-note {
+  background: #e7f2eb; border-color: #bdd4c6; color: #294b3b;
+}
+html[data-theme="light"] .app .coding-setup-page .coding-config-card .start-interview-btn {
+  background: #176f55; color: #fff;
+}
+@media (max-width: 850px) {
+  .app .coding-setup-page .interview-setup .coding-config-card { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 600px) {
+  .app .coding-setup-page .interview-setup .coding-config-card { padding: 16px; }
+  .app .coding-setup-page .coding-config-card :is(.coding-role-section,.coding-language-section) { padding: 12px; }
+  .app .coding-setup-page .coding-config-card .start-interview-btn { width: 100%; }
+}

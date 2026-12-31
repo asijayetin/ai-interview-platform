@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {useMicrophone} from "./useMicrophone";
-import { applyInterviewerVoice, hasVoiceForPreference, voicePreferenceKey } from "./interviewerVoice";
+import { applyInterviewerVoice, availableInterviewerVoices, voicePreferenceKey } from "./interviewerVoice";
 
 export function ParticipantOrb({level=0,active=false}) {
   return <div className={"participant-orb"+(active?" is-active":"")} style={{"--audio-level":level}} aria-hidden="true"><i/><i/><b/></div>;
@@ -11,11 +11,11 @@ export default function AudioCheck({onStart,onCancel,onText}) {
   const {devices,level,status}=useMicrophone(enabled,device);
   const [heard,setHeard]=useState(false);
   const [voices,setVoices]=useState([]);
-  const [voice,setVoice]=useState(()=>["female","male"].includes(localStorage.getItem(voicePreferenceKey)) ? localStorage.getItem(voicePreferenceKey) : "female");
+  const [voice,setVoice]=useState(()=>localStorage.getItem(voicePreferenceKey) || "");
   useEffect(()=>{
     const synth=window.speechSynthesis;
     if(!synth)return;
-    const update=()=>setVoices(synth.getVoices().filter(item=>/^en(?:-|_)/i.test(item.lang)));
+    const update=()=>setVoices(availableInterviewerVoices(synth.getVoices()));
     update(); synth.addEventListener("voiceschanged",update);
     return ()=>synth.removeEventListener("voiceschanged",update);
   },[]);
@@ -35,14 +35,12 @@ export default function AudioCheck({onStart,onCancel,onText}) {
         {enabled && status!=="Microphone detected" && <button className="av-button" onClick={()=>{setEnabled(false);setTimeout(()=>setEnabled(true),100);}}>Retry microphone</button>}
       </div></section>
       <aside><h2>Almost ready</h2><p>Check your devices before starting the interview.</p>
-        <fieldset className="interviewer-voice-picker"><legend>Interviewer voice</legend>
-          <div>{[["female","Isha","Female voice"],["male","Rohit","Male voice"]].map(([value,name,description]) =>
-            <button key={value} type="button" aria-pressed={voice===value} onClick={()=>{window.speechSynthesis?.cancel();setVoice(value);localStorage.setItem(voicePreferenceKey,value);setHeard(false);setSpeaker(false);}}>
-              <strong>{name}</strong><small>{description}</small>
-            </button>)}
-          </div>
-        </fieldset>
-        <small>{hasVoiceForPreference(voices,voice) ? "Using the matching English voice available on this device." : "Your browser will use its closest available English voice for this choice."}</small>
+        <label>Interviewer voice<select value={voices.some(v=>v.voiceURI===voice) ? voice : ""}
+          onChange={e=>{window.speechSynthesis?.cancel();setVoice(e.target.value);localStorage.setItem(voicePreferenceKey,e.target.value);setHeard(false);setSpeaker(false);}}>
+          <option value="">Automatic English voice</option>
+          {voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}
+        </select></label>
+        <small>Indian English is preferred when available. Voice options depend on your device.</small>
         <label>Microphone<select disabled={!devices.length} value={device} onChange={e=>setDevice(e.target.value)}><option value="">System default</option>{devices.map(d=><option key={d.deviceId} value={d.deviceId}>{d.label || "Microphone"}</option>)}</select></label>
         <small>Speech recognition uses your browser’s configured microphone.</small>
         <button className="av-button" onClick={testSpeaker}>Test speaker</button>

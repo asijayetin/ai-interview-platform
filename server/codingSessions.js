@@ -51,9 +51,10 @@ function program(index,language,reference){
 }
 function fallback(language,excluded=[]){
   const pool=tasks.map((t,i)=>({t,i}));
+  const recentTitles=new Set(excluded.map(title=>String(title).trim().toLowerCase()));
   const pick=d=>{
     const unused=pool.filter(x=>x.t[1]===d);
-    const fresh=unused.filter(x=>!excluded.includes(x.t[0]));
+    const fresh=unused.filter(x=>!recentTitles.has(x.t[0].toLowerCase()));
     const available=fresh.length?fresh:unused;
     const x=available[crypto.randomInt(available.length)];
     pool.splice(pool.indexOf(x),1);
@@ -66,8 +67,8 @@ function fallback(language,excluded=[]){
       exampleInput:cases[0].input,exampleOutput:cases[0].output,testCases:cases};
   });
 }
-const publicProblems=problems=>problems.map(({id,title,difficulty,category,question,functionName,starterCode,exampleInput,exampleOutput,testCases})=>
-  ({id,title,difficulty,category,question,functionName,starterCode,exampleInput,exampleOutput,testCases}));
+const publicProblems=problems=>problems.map(({id,leetcodeId,argumentTypes,description,constraints,title,difficulty,category,question,functionName,starterCode,exampleInput,exampleOutput,testCases})=>
+  ({id,leetcodeId,argumentTypes,description,constraints,title,difficulty,category,question,functionName,starterCode,exampleInput,exampleOutput,testCases}));
 function codingValidationIssues(problems){
   if(!Array.isArray(problems))return ["not_array"];
   const issues=[];
@@ -80,7 +81,7 @@ function codingValidationIssues(problems){
     if(typeof p.question!=="string"||p.question.length<=15)issues.push("question");
     if(typeof p.category!=="string"||!p.category.trim())issues.push("category");
     if(!/^[A-Za-z_][A-Za-z0-9_]{0,49}$/.test(p.functionName||""))issues.push("functionName");
-    if(typeof p.starterCode!=="string"||!p.starterCode.includes("BEGIN SOLUTION")||!p.starterCode.includes("END SOLUTION")||p.starterCode.indexOf("BEGIN SOLUTION")>=p.starterCode.indexOf("END SOLUTION"))issues.push("starterMarkers");
+    if(typeof p.starterCode!=="string"||!hasFunctionScaffold(p.starterCode,p.functionName))issues.push("starterScaffold");
     if(typeof p.referenceCode!=="string"||p.referenceCode.length<=10)issues.push("referenceCode");
     if(!Array.isArray(p.testCases)||p.testCases.length!==3||p.testCases.some(t=>!t||typeof t.input!=="string"||t.input.length>10000||typeof t.output!=="string"||t.output.length>2000))issues.push("testCases");
     else {
@@ -89,6 +90,20 @@ function codingValidationIssues(problems){
     }
   }
   return [...new Set(issues)];
+}
+// Markers alone are insufficient. A malformed template can hide the entire
+// function when the editor removes the locked driver.
+function hasFunctionScaffold(source,name){
+  if(typeof source!=="string"||!/^[A-Za-z_][A-Za-z0-9_]{0,49}$/.test(name||""))return false;
+  const begin=/^[ \t]*(?:\/\/|#)[ \t]*BEGIN SOLUTION[ \t]*\r?$/m.exec(source);
+  const end=/^[ \t]*(?:\/\/|#)[ \t]*END SOLUTION[ \t]*\r?$/m.exec(source);
+  if(!begin||!end||end.index<=begin.index)return false;
+  const before=source.slice(0,begin.index);
+  const declaration=new RegExp(`(?:\\bdef\\s+|`+
+    `(?:[A-Za-z_$][\\w.$<>?,\\[\\]*&]*[ \\t]+)+)${name}\\s*\\([^)]*\\)[^\\n{;]*[:{]`,"m");
+  if(!declaration.test(before))return false;
+  const driver=/^[ \t]*(?:\/\/|#)[ \t]*BEGIN DRIVER[ \t]*\r?$/m.exec(source);
+  return !driver || driver.index>end.index;
 }
 function validateProblems(problems){
   return codingValidationIssues(problems).length===0;
@@ -133,4 +148,4 @@ function normalizeGeneratedProblems(problems,language){
     return {...p,difficulty,starterCode:markEditableFunction(p.starterCode,p.functionName,language),testCases:tests,exampleInput:tests?.[0]?.input,exampleOutput:tests?.[0]?.output};
   });
 }
-module.exports={fallback,publicProblems,program,tasks,validateProblems,codingValidationIssues,normalizeGeneratedProblems};
+module.exports={fallback,publicProblems,program,tasks,validateProblems,codingValidationIssues,normalizeGeneratedProblems,hasFunctionScaffold};

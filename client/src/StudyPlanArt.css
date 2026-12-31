@@ -1,0 +1,9 @@
+.study-plan-art{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.9;border-radius:13px;margin-bottom:20px;background:radial-gradient(ellipse at 50% 55%,#19483e,#101d1b 72%);border:1px solid #305148}
+.study-plan-art svg{display:block;width:100%;height:100%}
+.study-art-window{animation:study-art-hover 5s ease-in-out infinite;transform-origin:center}
+.study-art-float{animation:study-art-hover 4s ease-in-out infinite;transform-origin:center}
+.study-art-float.second{animation-delay:-2s}
+.study-art-caret{animation:study-art-blink 1.3s steps(2,end) infinite}
+@keyframes study-art-hover{50%{transform:translateY(-5px)}}
+@keyframes study-art-blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.study-plan-art *{animation:none!important}}

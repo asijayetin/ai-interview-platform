@@ -92,6 +92,20 @@ html[data-theme="light"] .coding-dashboard{color:#182824;--text-primary:#182824;
 html[data-theme="light"] :is(.coding-hero,.coding-panel,.coding-cards article,.coding-metrics>div){background:#f7faf8;border-color:#d4dfd9}
 html[data-theme="light"] .coding-dashboard :is(button,select,input){background:#e8f0eb;color:#183229;border-color:#c3d5cb}
 html[data-theme="light"] .coding-dashboard :is(.coding-meter,.coding-row span){color:#43584e}
+
+.coding-dashboard .analytics-filters {display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:16px;align-items:start}
+.coding-dashboard .analytics-filters .selection-group {margin:0;min-width:0;padding:0;border:0}
+.coding-dashboard .analytics-filters legend {font-size:14px;font-weight:650;margin-bottom:9px}
+.coding-dashboard .analytics-filters .selection-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.coding-dashboard .analytics-filters .selection-option {justify-content:center;border-radius:12px;padding:9px 8px;min-height:42px;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+.coding-dashboard .analytics-filters .selection-option:hover {border-color:#48cdb4;box-shadow:0 3px 14px #2dd4bf20;transform:translateY(-1px)}
+.coding-dashboard .analytics-filters .selection-check {display:none}
+.coding-dashboard .dashboard-heading>button {background:#163b34;color:#a7f3df;border-color:#388b78;border-radius:24px;transition:background .2s,box-shadow .2s,transform .2s}
+.coding-dashboard .dashboard-heading>button:hover {background:#205449;box-shadow:0 4px 16px #2dd4bf25;transform:translateY(-1px)}
+html[data-theme="light"] .coding-dashboard .dashboard-heading>button {background:#d9f3e6;color:#174c3d;border-color:#82b7a4}
+html[data-theme="light"] .coding-dashboard .analytics-filters .selection-option.selected {background:#d9f3e6;color:#174c3d;border-color:#27896e}
+@media(max-width:580px){.coding-dashboard .analytics-filters{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.coding-dashboard .analytics-filters .selection-option,.coding-dashboard .dashboard-heading>button{transition:none;transform:none!important}}
 @media(max-width:600px){.coding-setup-page .coding-setup-facts{grid-template-columns:1fr}.coding-setup-page .start-interview-btn{width:100%}}
 .status-chart{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .status-donut{width:116px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}

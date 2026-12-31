@@ -5,7 +5,7 @@ const icons = {
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2",
   logout: "M10 17v4H4V3h6v4 M9 12h12 M17 8l4 4-4 4"
 };
-export default function AccountMenu({ onNavigate, onLogout }) {
+export default function AccountMenu({ onNavigate, onLogout, onSupport }) {
   const [open,setOpen] = useState(false);
   const ref = useRef(null), trigger = useRef(null);
   let user = {};
@@ -29,6 +29,7 @@ export default function AccountMenu({ onNavigate, onLogout }) {
       <div><strong>{user.name || "Your account"}</strong><small>{user.email}</small></div>
       <button onClick={()=>go("profile")}>{icon("profile")} Profile</button>
       <button onClick={()=>go("settings")}>{icon("settings")} Settings</button>
+      <button onClick={()=>{setOpen(false);onSupport();}}>Help & support</button>
       <button className="av-account-logout" onClick={()=>{setOpen(false);onLogout();}}>{icon("logout")} Sign out</button>
     </div>}
   </div>;

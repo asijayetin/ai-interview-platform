@@ -6,7 +6,7 @@ import Signup from "./Signup";
 import Login from "./Login";
 import PasswordRecovery from "./PasswordRecovery";
 import BrandMark from "./BrandMark";
-import AnimatedFlowBackground from "./AnimatedFlowBackground";
+import RouteBackground from "./RouteBackground";
 import ScrollProgress from "./ScrollProgress";
 import PublicHome, { PublicNavigation } from "./PublicHome";
 import Dashboard from "./Dashboard";
@@ -42,6 +42,7 @@ import PracticeLibrary from "./PracticeLibrary";
 import { pageFor, pathFor, routeEntries } from "./workspaceRoutes";
 import FeatureWorkspace from "./FeatureWorkspace";
 import AccountMenu from "./AccountMenu";
+import AviSupport from "./AviSupport";
 import CommunicationPractice from "./CommunicationPractice";
 import ActivityInsights from "./ActivityInsights";
 import CodingAnalytics from "./CodingAnalytics";
@@ -58,6 +59,7 @@ import CodingLanding from "./CodingLanding";
 import InterviewHistory from "./InterviewHistory";
 import Submissions from "./Submissions";
 import AuthJourney from "./AuthJourney";
+import "./WorkspaceAudit.css";
 
 document.documentElement.dataset.theme = localStorage.getItem("acevia-theme") === "light" ? "light" : "dark";
 
@@ -128,16 +130,19 @@ function App() {
   const [, setProfileMenuOpen] =
     useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
-  const [authIntent,setAuthIntent] = useState("");
+  const [authIntent, setAuthIntent] = useState("");
+  const [supportMode, setSupportMode] = useState("");
+  const [assessmentActive, setAssessmentActive] = useState(false);
   const [interviewFile, setInterviewFile] = useState(null);
   const [codingActive, setCodingActive] = useState(() => new URLSearchParams(location.search).get("assessment") === "1");
-  const beginCoding = () => {
-    sessionStorage.removeItem("activeInterviewSession:" + (page === "practice" ? "practice" : "coding"));
+  const beginCoding = (resume = false, selection = null) => {
+    if (resume !== true) sessionStorage.removeItem("activeInterviewSession:" + (page === "practice" ? "practice" : "coding"));
+    if (selection) sessionStorage.setItem("acevia-coding-selection", JSON.stringify(selection));
     const url = new URL(location.href);
     url.searchParams.set("assessment", "1");
     window.history.replaceState(history.state, "", url);
     setCodingActive(true);
-    if (page !== "practice") document.documentElement.requestFullscreen?.().catch(() => {});
+    document.documentElement.requestFullscreen?.().catch(() => {});
   };
 
   const isWorkspacePage = workspacePages.includes(page);
@@ -370,7 +375,7 @@ function App() {
   return (
 
     <div className={`app${codingActive ? " assessment-active" : ""}`}>
-      {!codingActive && <AnimatedFlowBackground/>}
+      <RouteBackground page={page} workspace={isWorkspacePage} active={codingActive}/>
         {!codingActive && !["interview","voice-interview","text-interview","assessments"].includes(page) && <ScrollProgress/>}
 
 
@@ -409,7 +414,7 @@ function App() {
           <div className="nav-buttons">
 
             {getToken() ? (
-              <AccountMenu onNavigate={setPage} onLogout={handleLogout}/>
+              <AccountMenu onNavigate={setPage} onLogout={handleLogout} onSupport={()=>setSupportMode("home")}/>
             ) : (
               <>
                 <button
@@ -536,10 +541,10 @@ function App() {
             )}
             {page === "text-interview" && <Interview configured initialFile={interviewFile} onReport={()=>{setInterviewFile(null);setPage("interview-report");}} onBackToDashboard={() => { setInterviewFile(null); setPage("dashboard"); }} />}
             {page === "coding" && <CodingLanding onNavigate={setPage}/>}
-            {page === "coding-interview" && <Interview key="coding-interview" codingMode active={codingActive} onBegin={beginCoding} onReport={()=>setPage("interview-report")} onBackToDashboard={() => setPage("coding")} />}
+            {page === "coding-interview" && <Interview key={`coding-interview-${codingActive}`} codingMode active={codingActive} onBegin={beginCoding} onReport={()=>setPage("interview-report")} onBackToDashboard={() => setPage("coding")} />}
             {page === "voice-interview" && <VoiceInterview configured initialFile={interviewFile} onNavigate={setPage} />}
             {page === "compiler" && <CodingPractice />}
-            {page === "practice" && <Interview key="coding-practice" codingMode practiceMode active={codingActive} onBegin={beginCoding} onReport={()=>setPage("interview-report")} onBackToDashboard={()=>setPage("coding")} />}
+            {page === "practice" && <Interview key={`coding-practice-${codingActive}`} codingMode practiceMode active={codingActive} onBegin={beginCoding} onReport={()=>setPage("interview-report")} onBackToDashboard={()=>setPage("coding")} />}
             {page === "tutor" && <AITutor />}
             {page === "interview-report" && <InterviewReport onNavigate={setPage} />}
             {page === "study-plan" && <StudyPlan onNavigate={setPage} />}
@@ -547,7 +552,7 @@ function App() {
             {page === "organizer" && <Organizer />}
             {page === "upgrade" && <UpgradePage onNavigate={setPage} />}
             {page === "communication" && <CommunicationPractice />}
-            {page === "assessments" && <AssessmentStudio />}
+            {page === "assessments" && <AssessmentStudio onActiveChange={setAssessmentActive}/>}
             {page === "daily-practice" && <StudyLibrary key="daily" mode="daily" onNavigate={setPage} />}
             {page === "aptitude" && <PlacementPractice onNavigate={setPage} />}
             {page === "flashcards" && <FlashcardDecks />}
@@ -566,7 +571,7 @@ function App() {
             {["resume-builder","notifications"].includes(page) && <FeatureWorkspace key={page} page={page} onNavigate={setPage} />}
             {page === "profile" && <Profile onBackToDashboard={() => setPage("dashboard")} onManageSettings={() => setPage("settings")} onEditProfile={() => setPage("edit-profile")} onLogout={handleLogout} />}
             {page === "edit-profile" && <EditProfile onDone={() => setPage("profile")} />}
-            {(page === "settings" || page === "privacy") && <Settings key={page} initialSection={page === "privacy" ? "data" : "account"} onNavigate={setPage} onLogout={handleLogout} onBackToProfile={() => setPage("profile")} />}
+            {(page === "settings" || page === "privacy") && <Settings key={page} initialSection={page === "privacy" ? "data" : "account"} onNavigate={setPage} onLogout={handleLogout} onSupport={()=>setSupportMode("home")} onBackToProfile={() => setPage("profile")} />}
             </Suspense>
           </div>
         </div>
@@ -577,8 +582,10 @@ function App() {
           HOME
       ==================================== */}
 
-      {page === "home" && <PublicHome onSection={goToSection} onStart={() => getToken() ? setPage("dashboard") : setAuthIntent("signup")} />}
-      {authIntent && <AuthJourney intent={authIntent} onClose={()=>setAuthIntent("")} onNavigate={destination=>{setAuthIntent("");setPage(destination);}}/>}
+      {page === "home" && <PublicHome onSupport={()=>setSupportMode("home")} onSection={goToSection} onStart={() => getToken() ? setPage("dashboard") : setAuthIntent("signup")} onExplore={destination => getToken() ? setPage(destination) : setAuthIntent("signup")} />}
+      {authIntent && <AuthJourney intent={authIntent} onClose={() => setAuthIntent("")} onNavigate={destination => {setAuthIntent(""); setPage(destination);}}/>}
+      <AviSupport key={getToken() || "guest"} page={page} navigationBlocked={Boolean(codingActive || assessmentActive)} restricted={Boolean(codingActive || assessmentActive)} disabled={Boolean(authIntent || ["interview","text-interview","voice-interview"].includes(page))}
+        onNavigate={setPage} supportMode={supportMode} setSupportMode={setSupportMode}/>
 
     </div>
 

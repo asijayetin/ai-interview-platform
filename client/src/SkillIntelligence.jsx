@@ -1,4 +1,4 @@
-import {SmartSelect} from "./SelectionControls";
+import {EnhancedSelect} from "./SelectionControls";
 import { useEffect, useState } from "react";
 import { request } from "./workspaceApi";
 import { skills, validScore, evaluated, average, bucket } from "./skillMetrics";
@@ -38,24 +38,24 @@ export default function SkillIntelligence({onNavigate}){
   const heat=Array.from({length:28},(_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);return {date:day(d),count:visible.filter(r=>day(r.createdAt)===day(d)).length};});
   let running=0;for(let i=27;i>=0&&heat[i].count;i--)running++;
   const chart=(title,content)=> <section className="learn-card"><h2>{title}</h2>{content}</section>;
-  const select=(label,value,set,opts)=><label className="workspace-label">{label}<SmartSelect value={value} onChange={e=>set(e.target.value)}>{opts.map(x=><option key={x}>{x}</option>)}</SmartSelect></label>;
+  const select=(label,value,set,opts)=><EnhancedSelect key={label} label={label} value={value} onChange={set} options={opts.map(x=>({value:x,label:label==="Period"&&x!=="All"?x+" days":x}))}/>;
   const openReport=r=>{sessionStorage.setItem("reportSessionId",r._id);onNavigate("interview-report");};
-  return <main className="fw-page learning-workspace"><p className="fw-kicker">ACEVIA / INSIGHTS</p><h1>Skill Intelligence</h1>
+  return <main className="fw-page learning-workspace skill-intelligence"><p className="fw-kicker">ACEVIA / INSIGHTS</p><h1>Skill Intelligence</h1>
     <p className="fw-intro">Understand your evaluated interviews and choose your next practice activity.</p>
     {error&&<p className="fw-status" role="alert">{error} <button className="fw-button" onClick={()=>setRetry(n=>n+1)}>Retry</button></p>}
-    {rows===null?<p>Loading interview analytics…</p>:<>
+    {rows===null?(error?null:<p role="status">Loading interview analytics…</p>):<>
     <div className="study-filters">{select("Period",period,setPeriod,["7","30","90","All"])}{select("Role",role,setRole,options("role"))}
       {select("Category",category,setCategory,options("interviewType"))}{select("Difficulty",difficulty,setDifficulty,options("difficulty"))}
       {select("Skill",skill,setSkill,["All",...skills.map(s=>s[0])])}</div>
     <div className="study-stats">{[["Readiness",avg==null?"—":Math.round(avg*10)+"/100"],["Average score",fmt(avg)],["Evaluated",visible.length],["Assessed skills",proficiency.length],
-      ["Strongest",ranked[0]?.label||"—"],["Weakest",ranked.at(-1)?.label||"—"],["Recent change",recent.length<2?"—":(recent.at(-1).score-recent[0].score).toFixed(1)],["Current streak",running+" days"]].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
+      ["Strongest",ranked[0]?.label||"—"],["Weakest",ranked.at(-1)?.label||"—"],["Recent change",recent.length<2?"—":(recent.at(-1).score-recent[0].score).toFixed(1)],["Current streak",`${running} ${running===1?"day":"days"}`]].map(([k,v])=><div key={k}><small>{k}</small><strong className={k==="Strongest"||k==="Weakest"?"skill-value-text":undefined}>{v}</strong></div>)}</div>
     <div className="metric-grid">
       {chart("Overall readiness",<div className="readiness-ring" style={{background:`conic-gradient(#2dd4bf ${(avg||0)*10}%, #344343 0)`}}><strong>{avg==null?"—":Math.round(avg*10)+"%"}</strong></div>)}
       {chart("Interview performance",<Trend series={[{label:"Overall",values:recent.map(r=>r.score)}]}/>)}
-      {chart("Skill radar",proficiency.length===3?<svg viewBox="0 0 240 160" className="metric-chart" role="img" aria-label="Three skill scores">
+      {chart("Skill radar",proficiency.length===3?<svg viewBox="0 0 260 170" className="metric-chart skill-radar-chart" role="img" aria-label="Three skill scores">
         {[.33,.66,1].map(f=><polygon key={f} points={[[120,80-65*f],[120+65*f,80+38*f],[120-65*f,80+38*f]].map(p=>p.join(",")).join(" ")} stroke="#435353" fill="none"/>)}
         <polygon points={[[120,80-65*proficiency[0].score/10],[120+65*proficiency[1].score/10,80+38*proficiency[1].score/10],[120-65*proficiency[2].score/10,80+38*proficiency[2].score/10]].map(p=>p.join(",")).join(" ")} fill="#2dd4bf44" stroke="#2dd4bf"/>
-        <text x="120" y="12" textAnchor="middle">Communication</text><text x="180" y="140">Relevance</text><text x="12" y="140">Clarity</text></svg>:<p>All three skill scores are required.</p>)}
+        <text x="120" y="12" textAnchor="middle">Communication</text><text x="184" y="140" textAnchor="middle">Relevance</text><text x="55" y="140" textAnchor="middle">Clarity</text></svg>:<p>All three skill scores are required.</p>)}
       {chart("Skill proficiency",<Bars rows={proficiency}/>)}
       {chart("Skill improvement",<><Trend series={skills.map(([label,key])=>({label,values:recent.map(r=>validScore(r[key])?r[key]:null)}))}/><small>Teal · Communication / Violet · Relevance / Gold · Clarity</small></>)}
       {chart("Category distribution",<><div className="category-donut" style={{background:donut(cats)}} aria-label="Interview category distribution"/><Bars rows={cats.map(x=>({...x,score:null}))} max={Math.max(1,...cats.map(x=>x.count))}/></>)}

@@ -13,16 +13,21 @@ export function interviewGreeting() {
 
 export function applyInterviewerVoice(utterance) {
   const voices = window.speechSynthesis?.getVoices() || [];
-  const selected = localStorage.getItem(voicePreferenceKey) || "female";
+  const selected = localStorage.getItem(voicePreferenceKey) || "";
   const english = voices.filter(item => /^en(?:-|_)/i.test(item.lang));
   const matching = english.filter(item => voiceHints[selected]?.test(item.name));
-  const requestedVoice = matching.find(item => /^en-IN$/i.test(item.lang)) || matching[0];
-  const voice = voices.find(item => item.voiceURI === selected) ||
-    requestedVoice ||
-    english.find(item => /^en-IN$/i.test(item.lang)) || english[0];
+  const requestedVoice = matching.find(item => /^en[-_]IN$/i.test(item.lang)) || matching[0];
+  const voice = english.find(item => item.voiceURI === selected) ||
+    (selected && requestedVoice) ||
+    english.find(item => /^en[-_]IN$/i.test(item.lang)) || english[0];
   if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
   else utterance.lang = "en-IN";
-  utterance.pitch = requestedVoice || !["female", "male"].includes(selected) ? 1 : selected === "female" ? 1.12 : 0.86;
+  utterance.pitch = 1;
+}
+
+export function availableInterviewerVoices(voices) {
+  return voices.filter(v => /^en(?:-|_)/i.test(v.lang)).sort((a,b) =>
+    Number(/^en[-_]IN$/i.test(b.lang)) - Number(/^en[-_]IN$/i.test(a.lang)) || a.name.localeCompare(b.name));
 }
 
 export function hasVoiceForPreference(voices, preference) {

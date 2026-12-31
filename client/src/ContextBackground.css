@@ -1,0 +1,63 @@
+.app .ambient-field { z-index: -1; }
+.app:has(.workspace-layout) .ambient-field:is(.dashboard-flow,.context-field) { opacity: 1; }
+.dashboard-flow .flow-label { opacity: calc(.4 + var(--flow-active,0)*.32); font-size: 10px; }
+.dashboard-flow .flow-path { stroke-width: 1.15; }
+.dashboard-flow .flow-highlight { fill: none; stroke: var(--flow-dot); stroke-width: 1.7; opacity: 0; vector-effect: non-scaling-stroke; }
+.dashboard-flow:not(.dashboard-workspace-flow) svg {
+  mask-image: radial-gradient(ellipse 42% 20% at 30% 24%, transparent 12%, #000 100%);
+}
+html[data-theme="light"] .app:has(.workspace-layout) .dashboard-flow {
+  --flow-line: #398e7d; --flow-dot: #247f6d; --flow-label: #346f62;
+}
+.context-field {
+  color: var(--flow-line); background: #0b0e0e;
+  --flow-line: #55a998;
+  --scene-x: 0px; --scene-y: 0px;
+}
+.context-field .context-scene {
+  position: absolute; width: clamp(130px, 13vw, 220px); height: auto;
+  opacity: .43; overflow: visible; color: var(--flow-line);
+  transform: translate(var(--scene-x),var(--scene-y));
+}
+.scene-position-0 { right: 5%; top: 17%; }
+.scene-position-1 { left: 2%; bottom: 12%; }
+.scene-position-2 { right: 5%; bottom: 6%; width: clamp(110px, 10vw, 170px); }
+.context-scene .scene-type { fill: currentColor; stroke: none; font: 12px ui-monospace,Consolas,monospace; }
+.context-scene .scene-syntax { fill: var(--flow-dot); }
+.context-scene .scene-node { fill: var(--flow-dot); stroke: none; animation: scene-pulse 4s ease-in-out infinite alternate; }
+.context-scene .scene-travel { stroke-dasharray: 5 5; animation: scene-travel 8s linear infinite; }
+.context-scene .scene-rotate { transform-origin: 90px 65px; animation: scene-rotate 35s linear infinite; }
+.context-scene .scene-wave { transform-origin: 90px 65px; animation: scene-wave 3s ease-in-out infinite alternate; }
+.context-scene .scene-scan { animation: scene-scan 5s ease-in-out infinite alternate; }
+.context-scene .scene-blink { animation: scene-blink 1.2s steps(2) infinite; }
+.context-code .scene-type text, .context-terminal .scene-type text {
+  animation: scene-type 9s steps(25,end) infinite; clip-path: inset(0 0 0 0);
+}
+.context-code .scene-type text:nth-child(2), .context-terminal .scene-type text:nth-child(2) { animation-delay: -3s; }
+.context-code .scene-type text:nth-child(3), .context-terminal .scene-type text:nth-child(3) { animation-delay: -6s; }
+.context-flashcards .scene-position-0, .context-learning .scene-position-0 { transform: translate(var(--scene-x),var(--scene-y)) rotate(-9deg); }
+.context-card-face { transform-box: fill-box; transform-origin: center; animation: scene-card-flip 10s ease-in-out infinite; }
+@keyframes scene-card-flip { 0%, 36%, 64%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.08); } }
+@keyframes scene-pulse { to { opacity: .45; } }
+@keyframes scene-travel { to { stroke-dashoffset: -100; } }
+@keyframes scene-rotate { to { transform: rotate(360deg); } }
+@keyframes scene-wave { from { transform: scaleY(.72); } to { transform: scaleY(1.15); } }
+@keyframes scene-scan { from { transform: translateY(0); } to { transform: translateY(83px); } }
+@keyframes scene-blink { 50% { opacity: .15; } }
+@keyframes scene-type { 0%, 12% { clip-path: inset(0 100% 0 0); } 55%, 90% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 100% 0 0); } }
+/* Let the field show through page shells while keeping cards opaque. */
+.app .workspace-layout { background: transparent; }
+.app .workspace-main > :is(main, .interview-page, .dashboard, .coding-dashboard) { background-color: transparent; }
+.app .workspace-layout:has(.coding-workspace),
+.app.assessment-active .workspace-layout { background: var(--background); }
+html[data-theme="light"] .app .context-field { background: #f1f5f2; }
+html[data-theme="light"] .app .context-field { --flow-line: #337e6e; }
+html[data-theme="light"] .app:has(.workspace-layout) .ambient-field:is(.dashboard-flow,.context-field) { opacity: .8; }
+@media(max-width: 700px) {
+  .context-field .context-scene { width: 105px; opacity: .34; }
+  .context-scene.scene-position-2 { display: none; }
+  .dashboard-flow .flow-label { display: none; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .context-scene * { animation: none !important; }
+}

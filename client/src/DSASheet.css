@@ -11,3 +11,13 @@
 .dsa-run-actions{display:flex;align-items:center;gap:8px}.dsa-editor-toolbar .dsa-submit-next{background:#168350}.dsa-sheet-complete{display:grid;gap:5px;margin:0 0 14px;padding:15px 17px;border:1px solid #ccebd8;border-radius:11px;background:#f0faf4;color:#176b42}.dsa-sheet-complete strong{font-size:15px}.dsa-sheet-complete span{color:#5d7868;font-size:13px}@media(max-width:520px){.dsa-run-actions{flex-wrap:wrap;justify-content:flex-end}.dsa-run-actions button{font-size:11px;padding:8px 10px}}
 .dsa-run-actions>button{padding:9px 14px;border:0;border-radius:8px;color:#fff;background:#6256c8;font-weight:800;cursor:pointer}.dsa-run-actions>button:disabled{opacity:.55;cursor:wait}
 .dsa-sheet-complete{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin:18px 0;padding:18px 20px}.dsa-sheet-complete>div{display:grid;gap:5px}.dsa-sheet-complete>div strong{font-size:16px}.dsa-sheet-complete>div span{color:#526c5e;font-size:13px;line-height:1.5}.dsa-sheet-complete>button{padding:11px 15px;border:0;border-radius:9px;background:#168350;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.dsa-sheet-complete>button:hover{background:#116b40}@media(max-width:700px){.dsa-sheet-complete{grid-template-columns:1fr}.dsa-sheet-complete>button{width:100%}}
+.dsa-custom-test {display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border,#304044)}
+.dsa-custom-test label {display:grid;gap:5px;flex:1;min-width:150px;font-size:13px}
+.dsa-custom-test textarea {width:100%;min-height:42px;resize:vertical;background:#141c1d;color:#e0eee9;border:1px solid #40534e;border-radius:8px;padding:8px;font:13px ui-monospace,monospace}
+.dsa-custom-test button {border:1px solid #388b78;border-radius:10px;background:#19372e;color:#a7f3df;padding:10px 14px;cursor:pointer}
+.dsa-custom-test button:hover {background:#205449}
+.dsa-custom-test pre {flex-basis:100%;margin:0;white-space:pre-wrap}
+html[data-theme="light"] .dsa-custom-test textarea {background:#f3f7f3;color:#233b32;border-color:#c4d6cb}
+.coding-workspace .dsa-case.is-fail,.coding-workspace .dsa-case.is-runner-unavailable{background:#222a29;border-color:#43504c;color:#ffb4a9}
+.coding-workspace .dsa-results button,.coding-workspace .coding-output-panel button,.coding-workspace .dsa-custom-test>button:first-child{border:1px solid #36534b;border-radius:9px;padding:9px 13px;color:#8cebd5;background:#192b26;cursor:pointer}
+.coding-workspace .dsa-results button:hover,.coding-workspace .coding-output-panel button:hover{background:#244137;border-color:#5eead4}

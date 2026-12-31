@@ -83,6 +83,7 @@ const csStub = (stub) => stub
   .replace(/\btrue\b/g, "true");
 
 export function buildCsharpTemplate(question) {
+  if (question.generated) return extendedTemplate(question, "csharp");
   const typed = TYPED_FUNCTIONS[question.id];
   if (!typed) throw new Error(`No typed DSA specification for ${question.id}`);
   const signatureMatch = /^(?:static\s+)?(.+?)\s+\w+\s*\((.*)\)$/.exec(typed.signature);
@@ -95,3 +96,4 @@ export function buildCsharpTemplate(question) {
   return `using System;\nusing System.Collections.Generic;\nusing System.Linq;\n${nodeClass}class Solution {\n    public static ${returnType} ${methodName}(${parameters.join(", ")}) {\n        // BEGIN SOLUTION\n        // TODO: Write your solution here.\n        ${stub}\n        // END SOLUTION\n    }\n\n    // BEGIN HELPERS\n    // Add helper methods here if needed.\n    // END HELPERS\n}\n\n// BEGIN DRIVER\nclass Program {\n    ${csHelpers(typed.nodeType)}\n    static void Main(){\n        var sc = new FastScanner();\n        ${driver.replace(/\n/g, "\n        ")}\n    }\n}\n// END DRIVER`;
 }
 
+import { extendedTemplate } from "./dsaExtendedTemplates.js";

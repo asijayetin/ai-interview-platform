@@ -71,6 +71,12 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    deletionOtpHash: { type: String, default: "", select: false },
+    deletionOtpExpires: { type: Date, default: null, select: false },
+    deletionOtpSentAt: { type: Date, default: null, select: false },
+    deletionOtpAttempts: { type: Number, default: 0, select: false },
+    deletionProofHash: { type: String, default: "", select: false },
+    deletionProofExpires: { type: Date, default: null, select: false },
 
     phoneOtpHash: {
       type: String,

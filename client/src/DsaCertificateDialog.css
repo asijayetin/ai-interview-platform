@@ -1,0 +1,27 @@
+.dsa-cert-overlay{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:16px;background:#071310a8;backdrop-filter:blur(5px)}
+.app .dsa-cert-dialog{box-sizing:border-box;width:min(780px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(18px,3vw,30px);border:1px solid var(--border,#39544a);border-radius:20px;background:var(--surface,#18231f);color:var(--text-primary,#eaf4ee);box-shadow:0 20px 70px #0005}
+.dsa-cert-dialog header,.dsa-cert-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dsa-cert-dialog header p{font-size:11px;letter-spacing:.15em;font-weight:800;color:#3da98d;margin:0 0 5px}
+.dsa-cert-dialog h2{color:inherit;margin:0;font-size:clamp(22px,3vw,30px)}
+.dsa-cert-close,.dsa-cert-dismiss{border:1px solid #5d786d;border-radius:10px;background:transparent;color:inherit;padding:9px;cursor:pointer}
+.dsa-cert-intro{font-size:14px;line-height:1.6;margin:12px 0 18px}
+.dsa-cert-paper{padding:10px;border:2px solid #397b69;border-radius:5px;background:#f6fbf7;color:#183b30;box-shadow:0 8px 25px #0002}
+.dsa-cert-frame{display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;min-height:285px;padding:clamp(15px,3vw,30px);border:1px solid #a3cdbb;background:#fff}
+.dsa-cert-brand,.dsa-cert-frame small,.dsa-cert-frame b,.dsa-cert-frame em{color:#286b55;font:700 11px/1.5 Arial,sans-serif;letter-spacing:.14em}
+.dsa-cert-medal{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #9dcbb6;background:#e2f3e9;color:#287958;margin:10px 0}
+.app .dsa-cert-frame h3{font:700 clamp(22px,3.4vw,36px)/1.15 Georgia,serif;color:#174835;margin:8px 0}
+.app .dsa-cert-frame strong{font:700 clamp(23px,3vw,32px)/1.2 Georgia,serif;color:#20583f;border-bottom:1px solid #9dcbb6;padding:0 12px 4px;overflow-wrap:anywhere}
+.app .dsa-cert-frame p{color:#496457;font-size:14px;margin:8px 0}
+.dsa-cert-description{max-width:520px;line-height:1.5}
+.dsa-cert-frame em{margin-top:7px;font-size:9px;font-style:normal}
+.dsa-cert-dialog footer{margin-top:18px;flex-wrap:wrap}
+.dsa-cert-dialog footer span,.dsa-cert-download{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.dsa-cert-download{border:0;border-radius:10px;padding:11px 15px;background:#5eead4;color:#10352c;font-weight:700;cursor:pointer}
+.dsa-certificate-link{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0;padding:16px 19px;border:1px solid #39816b66;border-radius:14px;background:#1a594324}
+.dsa-certificate-link>div,.dsa-certificate-link>button,.dsa-cert-dialog footer span{display:flex;align-items:center;gap:10px}
+.dsa-certificate-link>div>svg{color:#43bc99;flex-shrink:0}
+.dsa-certificate-link span{display:grid;gap:4px}
+.dsa-certificate-link small{font-size:13px;color:var(--text-secondary,#81998d)}
+.app .dsa-certificate-link>button{padding:11px 15px;border:1px solid #3b9679;border-radius:10px;background:#1e7258;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.app .dsa-certificate-link>button:hover,.dsa-cert-download:hover{filter:brightness(1.12)}
+.certificate-code-mark{display:block;width:145px;height:auto;color:#287958;margin:6px auto}

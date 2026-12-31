@@ -1,0 +1,21 @@
+.problem-details { min-width: 0; color: var(--cw-text); }
+.problem-details-heading h2 { margin: 12px 0 18px; font-size: clamp(26px, 2vw, 30px); line-height: 1.22; }
+.problem-details-meta { display: flex; flex-wrap: wrap; gap: 7px; }
+.problem-details-meta span { border: 1px solid var(--cw-line); border-radius: 20px; padding: 5px 10px; color: var(--cw-muted); font-size: 12px; }
+.problem-details-meta .problem-level { color: var(--cw-accent); }
+.problem-tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--cw-line); overflow-x: auto; }
+.problem-tabs button { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--cw-muted); padding: 10px 0; font: inherit; font-size: 14px; cursor: pointer; }
+.problem-tabs button[aria-selected="true"] { color: var(--cw-accent); border-bottom-color: var(--cw-accent); }
+.problem-tab-content { padding: 4px 0 16px; }
+.problem-tab-content section { margin: 18px 0; }
+.problem-tab-content h3 { font-size: 16px; margin: 0 0 8px; }
+.problem-tab-content p, .problem-tab-content li { font-size: 16px; line-height: 1.65; color: var(--cw-muted); white-space: pre-line; }
+.problem-tab-content pre { padding: 12px; border: 1px solid var(--cw-line); border-radius: 8px; background: var(--cw-bg); color: var(--cw-text); font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.problem-tab-content .problem-example-card { padding: 14px; border: 1px solid var(--cw-line); border-radius: 10px; }
+.problem-example-card span { font-size: 12px; color: var(--cw-muted); }
+.problem-see-examples { border: 1px solid var(--cw-line); background: var(--cw-bg); color: var(--cw-accent); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.problem-tab-content .problem-example-card { background:var(--cw-panel); padding:18px; }
+.problem-example-card h3 { color:var(--cw-accent); margin-bottom:14px; }
+.problem-example-explanation { border-top:1px solid var(--cw-line); margin-top:14px; padding-top:12px; }
+.problem-example-explanation strong { color:var(--cw-text); font-size:14px; }
+.problem-example-explanation p { margin:5px 0 0; font-size:15px; }

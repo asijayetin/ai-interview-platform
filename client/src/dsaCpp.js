@@ -143,6 +143,7 @@ const cppHelpers = (nodeType) => [
 ].join("\n");
 
 export function buildCppTemplate(question) {
+  if (question.generated) return extendedTemplate(question, "cpp");
   const typed = TYPED_FUNCTIONS[question.id];
   if (!typed) throw new Error(`No typed DSA specification for ${question.id}`);
   const name = getJavaFunctionName(question);
@@ -157,3 +158,4 @@ export function buildCppTemplate(question) {
   const prefix = `#include <bits/stdc++.h>\nusing namespace std;\n${nodeTypes}\nclass Solution {\npublic:\n    static ${signature} {\n        // BEGIN SOLUTION\n        ${body.replace(/\n/g, "\n        ")}\n        // END SOLUTION\n    }\n\n    // BEGIN HELPERS\n    // Add helper methods here if you need them.\n    // END HELPERS\n};\n\n// BEGIN DRIVER\n${helpers}\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cout << boolalpha;\n    ${driver.replace(/\n/g, "\n    ")}\n}\n// END DRIVER`;
   return prefix;
 }
+import { extendedTemplate } from "./dsaExtendedTemplates.js";

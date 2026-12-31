@@ -36,3 +36,20 @@
 .category-donut:after{content:"";width:82px;height:82px;border-radius:50%;background:#172020}
 .histogram{display:flex;gap:12px;align-items:end;justify-content:space-around;padding:16px 0}
 .histogram div{display:grid;justify-items:center;gap:6px;flex:1}.histogram i{display:block;width:75%;background:#2a9d88;border-radius:5px 5px 0 0}
+
+.career-workspace .career-filter-panel {margin:22px 0;padding:clamp(14px,2vw,22px);border:1px solid var(--border,#314343);border-radius:16px;background:var(--surface,#172020)}
+.career-filter-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.career-filter-grid label {display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--text-secondary,#a4b4b4);min-width:0}
+.career-workspace .career-filter-grid :is(input,select) {width:100%;min-width:0;min-height:42px;border:1px solid #40534e;border-radius:10px;padding:8px 12px;background:#18221f;color:#e2ede7;font:inherit}
+.career-filter-actions {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border,#314343)}
+.career-workspace :is(.fw-button,.fw-primary) {display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;text-decoration:none}
+.career-workspace :is(.fw-button,.fw-primary):not(:disabled):hover {border-color:#43bfa5;box-shadow:0 4px 15px #2dd4bf25;transform:translateY(-2px);text-decoration:none}
+.career-sources .learn-card {display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.career-sources .learn-card p {flex:1;margin:3px 0 10px}
+.career-sources .fw-button {margin-top:auto;padding:0 14px}
+.career-workspace .job-card:hover {border-color:#438b78}
+.career-empty .fw-primary,.career-empty .fw-button {margin-top:12px;padding:0 16px}
+html[data-theme="light"] .career-workspace .career-filter-grid :is(input,select) {background:#f3f7f3;color:#233b32;border-color:#c4d6cb}
+@media(max-width:850px){.career-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.career-filter-grid{grid-template-columns:1fr}.career-filter-actions>*{flex:1}}
+@media(prefers-reduced-motion:reduce){.career-workspace :is(.fw-button,.fw-primary){transition:none;transform:none!important}}

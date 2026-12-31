@@ -1,0 +1,18 @@
+.custom-test-panel{border:1px solid #344b43;border-radius:12px;background:#17231f;color:#e2eee8;overflow:hidden;margin:0 0 12px}
+.custom-test-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;border:0;background:transparent;color:inherit;padding:14px 16px;cursor:pointer}
+.custom-test-toggle strong,.custom-test-toggle small{display:block}
+.custom-test-toggle small{color:#a2b7ad;font-size:12px;margin-top:3px}
+.custom-test-toggle>span:last-child{font-size:21px;color:#74dfc3}
+.custom-test-body{display:grid;gap:12px;padding:14px 16px;border-top:1px solid #344b43}
+.custom-test-label{display:grid;gap:7px;color:#b6cbc0;font-size:12px;font-weight:650}
+.custom-test-label textarea,.custom-test-output pre{width:100%;box-sizing:border-box;border:1px solid #3a5147;border-radius:8px;background:#101a16;color:#e1efe8;padding:11px;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.custom-test-label textarea{min-height:84px;resize:vertical}
+.custom-test-samples{display:flex;gap:7px;flex-wrap:wrap}
+.custom-test-samples button,.custom-test-run{border:1px solid #406254;border-radius:8px;background:#20362c;color:#bce9d5;padding:8px 12px;cursor:pointer}
+.custom-test-samples button.active,.custom-test-run{background:#245843;border-color:#439b78;color:#c5ffe1}
+.custom-test-run{justify-self:start;font-weight:700}
+.custom-test-output strong{font-size:12px;color:#b6cbc0}
+.custom-test-output pre{margin:5px 0 0;overflow-wrap:anywhere}
+html[data-theme="light"] .custom-test-panel{background:#edf6f0;color:#203c2e;border-color:#bfd3c5}
+html[data-theme="light"] :is(.custom-test-label,.custom-test-toggle small,.custom-test-output strong){color:#436454}
+html[data-theme="light"] :is(.custom-test-label textarea,.custom-test-output pre){background:#fff;color:#203c2e;border-color:#bfd3c5}

@@ -1,0 +1,14 @@
+.test-results-screen{position:fixed;inset:0;z-index:10000;overflow:auto;background:#101718;color:#e3eeeb;padding:clamp(18px,4vw,60px);font-family:inherit}
+.test-results-screen header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #344442}
+.test-results-screen h2{margin:5px 0 0;font-size:clamp(25px,3vw,38px);color:#edf7f4}
+.test-results-screen small{color:#8ca7a1;letter-spacing:.08em}
+.test-results-screen button{border:1px solid #38534e;background:#1b2b28;color:#c9e8df;border-radius:10px;padding:10px 15px;font:inherit;cursor:pointer}
+.test-results-screen button:hover,.test-results-screen button.active{border-color:#5eead4;color:#8ff5df;background:#173a33}
+.test-results-screen main{max-width:900px;margin:28px auto}
+.test-results-summary,.test-results-screen article{display:grid;gap:10px;background:#182322;border:1px solid #344744;border-radius:14px;padding:22px}
+.test-results-summary strong{font-size:24px;color:#83e8d4}
+.test-results-summary span,.test-results-screen label,.test-results-screen p{color:#a4b7b1}
+.test-results-screen nav{display:flex;gap:8px;margin:20px 0 12px;flex-wrap:wrap}
+.test-results-screen pre{margin:0;background:#101817;color:#d7e7e1;border:1px solid #2e403c;border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Consolas,monospace}
+.test-results-screen .fail,.test-results-screen .test-error-text{color:#ffb4a9}
+.test-results-screen .pass{color:#72dfb1}

@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {EditorState} from "@codemirror/state";
+import {protectEditorBoundaries} from "./src/solutionProtection.js";
+const doc="import java.util.*;\nclass Solution {\n // BEGIN SOLUTION\n return 0;\n // END SOLUTION\n}\n";
+let state=EditorState.create({doc,extensions:[protectEditorBoundaries]});
+const change=changes=>{state=state.update({changes}).state;};
+change({from:doc.indexOf("class Solution"),insert:"import java.io.*;\n"});
+assert.match(state.doc.toString(),/import java.io/);
+change({from:state.doc.toString().indexOf("class Solution {")+"class Solution {".length,insert:"\n static int[] dp;"});
+assert.match(state.doc.toString(),/static int\[\] dp/);
+const before=state.doc.toString();
+change({from:before.indexOf("// END SOLUTION"),to:before.indexOf("// END SOLUTION")+15,insert:""});
+assert.equal(state.doc.toString(),before);
+console.log("Free imports and class fields editable; driver boundary markers protected.");

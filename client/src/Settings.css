@@ -123,3 +123,37 @@
   .account-settings-verified, .account-settings-verify { padding: 6px 7px; font-size: 12px; }
   .account-settings-modal { padding: 27px 22px; }
 }
+.account-delete-section{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:24px;padding:20px;border:1px solid #784348;border-radius:14px;background:rgba(181,55,69,.08)}
+.account-delete-section h2{margin:0 0 5px}.account-delete-section p{margin:0}
+.app .account-delete-trigger{border:1px solid #ba4654!important;background:#ad3042!important;color:#fff!important;border-radius:10px!important;padding:11px 16px!important;font-weight:700;cursor:pointer}
+.app .account-delete-trigger:hover{background:#902337!important}
+.account-delete-modal{color:var(--text-primary,#e9f2ef);background:#17201f;border-color:#394a46;width:min(450px,100%)}
+.account-delete-modal h2{color:inherit;margin:10px 0}
+.account-delete-kicker{font-size:11px;letter-spacing:.12em;font-weight:800;color:#74d7bd}
+.account-settings-modal .account-delete-description{color:#adbbb6;font-size:14px;font-weight:400;letter-spacing:normal;line-height:1.6;margin:8px 0 18px}
+.account-delete-modal label{display:grid;gap:7px;font-size:13px;color:inherit}
+.account-delete-modal input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #50635c;background:#101917;color:#eef7f2;border-radius:9px;font:inherit;letter-spacing:.15em}
+.account-delete-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:20px}
+.account-delete-actions button{padding:10px 13px;border:1px solid #52635e;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.account-delete-actions .account-delete-primary{background:#5eead4;border-color:#5eead4;color:#10352c;font-weight:700}
+.account-delete-actions button:disabled{opacity:.5;cursor:not-allowed}
+.account-settings-modal .account-delete-error{color:#ff9da8;font-size:13px;letter-spacing:normal}
+[data-theme="light"] .account-delete-modal,.light .account-delete-modal{background:#fff;color:#19312a;border-color:#c8d7d0}
+[data-theme="light"] .account-delete-description,.light .account-delete-description{color:#4f665d!important}
+[data-theme="light"] .account-delete-modal input,.light .account-delete-modal input{background:#f4f8f5;color:#19312a}
+@media(max-width:600px){.account-delete-section{align-items:flex-start;flex-direction:column}}
+.app .account-settings-page .account-delete-modal{background:#17201f;color:#e9f2ef;border-color:#394a46}
+.app .account-settings-page .account-delete-actions .account-delete-primary{background:#5eead4;border-color:#5eead4;color:#10352c}
+.app .account-settings-page .account-delete-actions button:hover:not(:disabled){filter:brightness(1.12)}
+[data-theme="light"] .app .account-settings-page .account-delete-modal{background:#fff;color:#19312a;border-color:#c8d7d0}
+.account-privacy-heading{display:flex;align-items:flex-start;gap:14px}
+.account-privacy-heading>span{display:grid;place-items:center;flex:0 0 44px;height:44px;border:1px solid #319d8660;border-radius:13px;background:#1b79652b;color:#52cfb4}
+.account-privacy-heading h2{margin:0 0 5px}
+.account-privacy-heading p{margin:0;line-height:1.6}
+.app .account-settings-page .privacy-policy-action{display:inline-flex;align-items:center;gap:9px;margin:17px 0 5px;padding:11px 15px;border:1px solid #318c78;border-radius:10px;background:#167a6626;color:#70ddc3;text-decoration:none;font-size:14px;font-weight:700;transition:background .18s,transform .18s}
+.app .account-settings-page .privacy-policy-action:hover{background:#208c763d;transform:translateY(-2px)}
+.privacy-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:5px}
+.app .account-settings-page .privacy-actions button{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 15px;border:1px solid var(--border,#42534e);border-radius:10px;background:var(--surface-elevated,#20312c);color:var(--text-primary,#e5f4ed);cursor:pointer;transition:transform .18s,border-color .18s}
+.app .account-settings-page .privacy-actions button:hover{transform:translateY(-2px);border-color:#399c85}
+[data-theme=light] .app .account-settings-page .privacy-policy-action{color:#176b58;background:#e5f4ed;border-color:#a6cfbe}
+@media(prefers-reduced-motion:reduce){.privacy-policy-action,.privacy-actions button{transition:none!important;transform:none!important}}

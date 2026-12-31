@@ -15,7 +15,7 @@ function loadCheckout(){
   }).catch(e=>{checkoutScript=null;throw e;});
   return checkoutScript;
 }
-export default function RazorpayCheckout({onComplete,onStatus,children}){
+export default function RazorpayCheckout({onComplete,onStatus,children,className}){
   const [busy,setBusy]=useState(false);
   const pay=async()=>{
     if(busy)return;
@@ -52,5 +52,5 @@ export default function RazorpayCheckout({onComplete,onStatus,children}){
       widget.open();
     }catch(e){setBusy(false);onStatus?.(e.message||"Checkout unavailable.");}
   };
-  return <button type="button" disabled={busy} onClick={pay}>{busy?"Opening checkout…":children||"Purchase with Razorpay →"}</button>;
+  return <button type="button" className={className} disabled={busy} onClick={pay}>{busy?"Opening checkout…":children||"Pay ₹259 →"}</button>;
 }

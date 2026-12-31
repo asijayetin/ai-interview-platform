@@ -1,6 +1,8 @@
 import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
 import RazorpayCheckout from "./RazorpayCheckout";
+import { openPaidStudyPlan, PAID_STUDY_INTENT } from "./paidStudyFlow";
+import StudyPlanArt from "./StudyPlanArt";
 import { downloadLanguageNotes, getLanguageNotes, STUDY_LANGUAGES } from "./studyNotes";
 import { DSA_QUESTION_COUNT, printDsaCertificate } from "./dsaCertificate";
 import "./StudyPlan.css";
@@ -8,6 +10,20 @@ import "./StudyPlan.css";
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
   .trim().replace(/\/+$/, "").replace(/\/api$/i, "");
 const QR_IMAGE_URL = import.meta.env.VITE_UPI_QR_IMAGE_URL || "/study-plan-upi-qr.png";
+
+function StudyPlanHighlights() {
+  return <section className="study-plan-highlights" aria-label="Study Plan Plus specifications">
+    <div className="study-plan-highlight-heading"><span>ACEVIA · STUDY LIBRARY</span><h1>Study Plan Plus</h1>
+      <p>A focused coding library for interview preparation.</p></div>
+    <div className="study-plan-highlight-grid">
+      {[["⌘","DSA problem bank","Topic-wise challenges across easy, medium and hard levels."],
+        ["{ }","Coding workspace","Practice with a language-specific editor, test cases and saved drafts."],
+        ["▤","Language notes","Download revision notes for your selected programming language."],
+        ["✓","Completion certificate","Earn a certificate after completing the full DSA sheet."]].map(([icon,title,description])=>
+        <article key={title}><span aria-hidden="true">{icon}</span><div><h2>{title}</h2><p>{description}</p></div></article>)}
+    </div>
+  </section>;
+}
 
 function StudyPlan({ onNavigate }) {
   const [selectedLanguage, setSelectedLanguage] = useState("");
@@ -185,6 +201,10 @@ function StudyPlan({ onNavigate }) {
       setSelectedLanguage(savedLanguage);
       setLanguageLocked(true);
       setActiveTab("home");
+      if (sessionStorage.getItem(PAID_STUDY_INTENT)) {
+        sessionStorage.removeItem(PAID_STUDY_INTENT);
+        onNavigate?.("dsa-sheet");
+      }
     } catch (languageError) {
       setError(languageError.message || "Could not save your language choice.");
     } finally {
@@ -204,6 +224,7 @@ function StudyPlan({ onNavigate }) {
 
   return (
     <main className="study-plan-page">
+      {!access.isActive && <StudyPlanHighlights/>}
       {access.isActive ? (
         <>
           <header className="study-plan-hero study-plan-library-hero">
@@ -285,7 +306,7 @@ function StudyPlan({ onNavigate }) {
               {activeTab === "certificate" && <section className="study-plan-certificate-page">
                 <div className="study-plan-certificate-page-heading"><div><p className="study-plan-eyebrow">YOUR ACHIEVEMENT</p><h2>{dsaComplete ? "Your DSA certificate" : "Certificate preview"}</h2><p>{dsaComplete ? "You completed the full DSA sheet. Your personalized certificate is ready." : `Complete all ${DSA_QUESTION_COUNT} ${notes.name} DSA questions and pass every compiler test to earn the real certificate.`}</p></div><span className={`study-plan-certificate-status${dsaComplete ? " is-earned" : ""}`}>{dsaComplete ? "✓ CERTIFICATE EARNED" : "🔒 LOCKED UNTIL COMPLETION"}</span></div>
                 <div className={`study-plan-certificate-stage${dsaComplete ? " is-earned" : " is-preview"}`}>
-                  <div className="study-plan-certificate-paper"><div className="study-plan-certificate-inner"><strong className="study-plan-certificate-brand">AI INTERVIEW ARENA</strong><span className="study-plan-certificate-check">✓</span><small>CERTIFICATE OF COMPLETION</small><h4>DSA Practice Sheet</h4><span className="study-plan-certificate-presented">This certificate is presented to</span><strong className="study-plan-certificate-name">{dsaComplete ? (accountName || "Student") : "Your Name"}</strong><p>For successfully completing the {notes.name} DSA Practice Sheet and passing all compiler test cases.</p><b>COURSE COMPLETED SUCCESSFULLY</b>{!dsaComplete && <em>PREVIEW · NOT EARNED YET</em>}</div>{!dsaComplete && <span className="study-plan-certificate-watermark" aria-hidden="true">PREVIEW</span>}</div>
+                  <div className="study-plan-certificate-paper"><div className="study-plan-certificate-inner"><strong className="study-plan-certificate-brand">ACEVIA</strong><span className="study-plan-certificate-check">✓</span><small>CERTIFICATE OF COMPLETION</small><h4>DSA Practice Sheet</h4><span className="study-plan-certificate-presented">This certificate is presented to</span><strong className="study-plan-certificate-name">{dsaComplete ? (accountName || "Student") : "Your Name"}</strong><p>In recognition of completing the {notes.name} DSA Practice Sheet and demonstrating proficiency in algorithmic problem-solving.</p><b>COURSE COMPLETED SUCCESSFULLY</b>{!dsaComplete && <em>PREVIEW · NOT EARNED YET</em>}</div>{!dsaComplete && <span className="study-plan-certificate-watermark" aria-hidden="true">PREVIEW</span>}</div>
                 </div>
                 <div className="study-plan-certificate-actions">{dsaComplete ? <button type="button" className="study-plan-primary-action" onClick={() => printDsaCertificate({ studentName: accountName, language: selectedLanguage, questionCount: DSA_QUESTION_COUNT, completedOn: localStorage.getItem(`dsaCertificateDate:${accountId}:${selectedLanguage}`) })}>↓ Download certificate · Save as PDF</button> : <><p>Your name stays as a sample in this preview. The real certificate with your registered name becomes available only after the full sheet is completed.</p><button type="button" className="study-plan-primary-action" onClick={() => setActiveTab("dsa")}>Open DSA Sheet →</button></>}</div>
               </section>}
@@ -319,9 +340,10 @@ function StudyPlan({ onNavigate }) {
         </section>
 
         <aside className="study-plan-purchase">
+          <StudyPlanArt/>
           <div className="study-plan-plan-label"><span>✦</span> STUDY PLAN PLUS</div>
-          <div className="study-plan-price"><strong>₹259</strong><span>/ month</span></div>
-          <p className="study-plan-billing-note">{checkout?.enabled ? "Razorpay test payment · no auto-renewal" : "Manual UPI payment · no auto-renewal"}</p>
+          <h2 className="study-plan-purchase-title">Study Plan Plus</h2>
+          <p className="study-plan-billing-note">30 days of access · no automatic renewal</p>
           {access.isActive && (
             <div className="study-plan-active-banner">
               <span>✓</span>
@@ -331,7 +353,7 @@ function StudyPlan({ onNavigate }) {
           )}
 
           {!access.isActive && checkout?.enabled && <>
-            <RazorpayCheckout onStatus={setCheckoutNotice} onComplete={refreshCheckout}>Purchase with Razorpay →</RazorpayCheckout>
+            <div className="study-plan-pay-button"><RazorpayCheckout onStatus={setCheckoutNotice} onComplete={()=>openPaidStudyPlan(onNavigate)}>Pay ₹259 →</RazorpayCheckout></div>
             {checkoutNotice && <p role="status">{checkoutNotice}</p>}
           </>}
           {!access.isActive && !checkout?.enabled && <>

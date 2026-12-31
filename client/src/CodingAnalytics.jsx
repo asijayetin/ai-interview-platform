@@ -1,4 +1,4 @@
-import {SmartSelect} from "./SelectionControls";
+import {SelectionGroup} from "./SelectionControls";
 import {useState} from "react";
 import {useCodingData,codingStats,Metrics,Heatmap} from "./codingData";
 import "./CodingDashboard.css";
@@ -23,8 +23,10 @@ export default function CodingAnalytics({onNavigate}) {
   });
   const peak=Math.max(1,...days.map(d=>d.count));
   return <main className="coding-dashboard"><header className="dashboard-heading"><div><h1>Coding Analytics</h1><p>Explore submission activity and acceptance across your coding workspaces.</p></div><button onClick={()=>onNavigate("submissions")}>View submissions →</button></header>
-    <div className="coding-actions"><label>Period <SmartSelect value={period} onChange={e=>setPeriod(e.target.value)}>{["7","30","90","All"].map(n=><option key={n} value={n}>{n==="All"?"All time":n+" days"}</option>)}</SmartSelect></label>
-      <label>Source <SmartSelect value={source} onChange={e=>setSource(e.target.value)}>{["All","DSA Sheet","Coding Practice","Coding Interview"].map(n=><option key={n}>{n}</option>)}</SmartSelect></label></div>
+    <div className="analytics-filters">
+      <SelectionGroup label="Period" value={period} onChange={setPeriod} options={[{value:"7",label:"7 days"},{value:"30",label:"30 days"},{value:"90",label:"90 days"},{value:"All",label:"All time"}]}/>
+      <SelectionGroup label="Source" value={source} onChange={setSource} options={["All","DSA Sheet","Coding Practice","Coding Interview"]}/>
+    </div>
     {error?<p role="alert">{error} <button onClick={retry}>Retry</button></p>:!rows?<p>Loading analytics…</p>:<>
       <Metrics items={[["Submissions",selected.length,"▦"],["Accepted",stats.accepted.length,"✓"],["Acceptance rate",stats.rate==null?null:stats.rate+"%","◎"],["Problems solved",stats.solved.length,"◇"]]}/>
       <div className="coding-columns"><section className="coding-panel"><h2>Daily submissions</h2><p>Last 14 days within the selected period</p>

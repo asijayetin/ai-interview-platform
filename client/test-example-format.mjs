@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {formatExampleInput} from "./src/exampleInputFormat.js";
+import {explainExample} from "./src/exampleExplanations.js";
+const p={title:"Count values below threshold · K=18",question:"Count values strictly less than K."};
+const t={input:"5 -3 0 2 5 8 18\n",output:"5"};
+assert.equal(formatExampleInput(p,t.input),"n = 5\na = [-3, 0, 2, 5, 8]\nK = 18");
+assert.match(explainExample(p,t,0),/Count = 5/);
+assert.equal(formatExampleInput(p,"0 18\n"),"n = 0\na = []\nK = 18");
+assert.equal(formatExampleInput(p,"6 -3 0 2 5 8 18"),"6 -3 0 2 5 8 18");
+console.log("Example formatting checks passed.");

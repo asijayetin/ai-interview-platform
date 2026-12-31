@@ -70,19 +70,25 @@ const jsHelpers = (nodeType) => [
 ].join("\n");
 
 const jsStub = (stub) => stub
+  .replace(/return\s+new\s+(?:ArrayList|LinkedList)\s*<[^>]*>\s*\(\)\s*;/g, "return [];")
+  .replace(/return\s+new\s+int\[\]\s*\{([^}]*)\}\s*;/g, "return [$1];")
+  .replace(/new\s+(?:int|long|boolean)\s*\[\s*([^\]]*)\s*\]/g, "Array($1).fill(0)")
+  .replace(/\b(\d+)L\b/g, "$1")
   .replace(/new\s+(?:ArrayList|LinkedList)<[^>]+>\(\)/g, "[]")
   .replace(/new\s+int\[\s*[^\]]*\s*\]/g, "[]")
   .replace(/\bfalse\b/g, "false")
   .replace(/\bnull\b/g, "null");
 
 export function buildJavaScriptTemplate(question) {
+  if (question.generated) return extendedTemplate(question, "javascript");
   const typed = TYPED_FUNCTIONS[question.id];
   if (!typed) throw new Error(`No typed DSA specification for ${question.id}`);
   const signature = /^(?:static\s+)?(.+?)\s+\w+\s*\((.*)\)$/.exec(typed.signature);
   const methodName = /^(?:static\s+)?(.+?)\s+(\w+)\s*\((.*)\)$/.exec(typed.signature)?.[2] || getJavaFunctionName(question);
   const params = (signature?.[2] || "").split(/,\s*/).filter(Boolean).map((part) => part.trim().split(/\s+/).at(-1));
   const stub = jsStub(typed.stub);
-  const nodeClass = typed.nodeType === "ListNode" ? "class ListNode { constructor(val){ this.val=val; this.next=null; } }\n" : typed.nodeType === "TreeNode" ? "class TreeNode { constructor(val){ this.val=val; this.left=null; this.right=null; } }\n" : "";
+  const nodeClass = ""; // Node types are already supplied by jsHelpers.
   return `${jsHelpers(typed.nodeType)}\n\n${nodeClass}class Solution {\n    static ${methodName}(${params.join(", ")}) {\n        // BEGIN SOLUTION\n        // TODO: Write your solution here.\n        ${stub}\n        // END SOLUTION\n    }\n\n    // BEGIN HELPERS\n    // Add helper methods here if needed.\n    // END HELPERS\n}\n\n// BEGIN DRIVER\nconst sc = new FastScanner();\n${jsDriver(typed.driver)}\n// END DRIVER`;
 }
 
+import { extendedTemplate } from "./dsaExtendedTemplates.js";

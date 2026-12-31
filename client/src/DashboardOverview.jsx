@@ -4,6 +4,7 @@ import {getToken} from "./authStorage";
 import DashboardCharts from "./DashboardCharts";
 import "./DashboardCharts.css";
 import { timeGreeting, useLocalTime } from "./localTime";
+import FooterWordmark from "./FooterWordmark";
 
 export default function DashboardOverview({user, interviews, loading, error, onNavigate}) {
   const [plan,setPlan]=useState(null);
@@ -92,6 +93,6 @@ export default function DashboardOverview({user, interviews, loading, error, onN
     <section className="av-next"><div><p className="av-label">PLAN ACCESS</p><h2>{plan ? (plan.isActive?"Active study plan":"Standard access") : "Plan status unavailable"}</h2>
       <p>{plan?.isActive && plan.accessUntil ? "Access until "+new Date(plan.accessUntil).toLocaleDateString()+" · "+(plan.testCredits||0)+" test credits" : "Review your available plans and access options."}</p></div>
       <button className="av-button" onClick={()=>onNavigate("upgrade")}>View plans →</button></section>
-    <footer className="av-workspace-footer"><div className="av-footer-links"><button onClick={()=>onNavigate("settings")}>Settings</button><button onClick={()=>onNavigate("privacy")}>Privacy</button><button onClick={()=>onNavigate("upgrade")}>Plans</button><a href="mailto:acevia.support@gmail.com">Contact support</a></div><span aria-label="Acevia">Acevia</span></footer>
+    <footer className="av-workspace-footer"><div className="av-footer-links"><button onClick={()=>onNavigate("settings")}>Settings</button><button onClick={()=>onNavigate("privacy")}>Privacy</button><button onClick={()=>onNavigate("upgrade")}>Plans</button><a href="mailto:acevia.support@gmail.com">Contact support</a></div><FooterWordmark/></footer>
   </main>;
 }

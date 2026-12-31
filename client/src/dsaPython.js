@@ -185,6 +185,7 @@ const pythonStub = (stub, result, functionName) => {
 };
 
 export function buildPythonTemplate(question) {
+  if (question.generated) return extendedTemplate(question, "python");
   const typed = TYPED_FUNCTIONS[question.id];
   if (!typed) throw new Error(`No typed DSA specification for ${question.id}`);
   const { result, name, args } = signatureParts(typed.signature);
@@ -193,3 +194,4 @@ export function buildPythonTemplate(question) {
   const driver = translateDriver(typed.driver);
   return `${pythonHelpers(typed.nodeType)}\n\nclass Solution:\n    @staticmethod\n    def ${name}(${params}):\n        # BEGIN SOLUTION\n        # TODO: Write your solution here.\n        ${stub}\n        # END SOLUTION\n\n    # BEGIN HELPERS\n    # Add helper methods here if needed.\n    # END HELPERS\n\n# BEGIN DRIVER\n${driver}\n# END DRIVER`;
 }
+import { extendedTemplate } from "./dsaExtendedTemplates.js";

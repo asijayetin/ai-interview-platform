@@ -122,7 +122,10 @@ export const formatJava = (source) => {
     .trim();
 };
 
+import extended from "./dsa-extended.json" with { type: "json" };
+import { extendedTemplate } from "./dsaExtendedTemplates.js";
 export const TYPED_FUNCTIONS = {
+  ...Object.fromEntries(extended.map(q=>[q.id,q.typed])),
   "two-sum": {
     signature: "static int[] twoSum(int[] nums, int target)",
     stub: "return new int[0];",
@@ -697,6 +700,7 @@ export const isJavaDraftForQuestion = (question, source) => {
 };
 
 export const buildJavaTemplate = (question, { answer = false } = {}) => {
+  if (question.generated) return extendedTemplate(question, "java", answer);
   const name = getJavaFunctionName(question);
   const typed = TYPED_FUNCTIONS[question.id];
   if (typed) {

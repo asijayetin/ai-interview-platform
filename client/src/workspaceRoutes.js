@@ -50,6 +50,7 @@ export const routeEntries = [
   ["dashboard","Dashboard","grid","/dashboard"],
   ...Object.values(workspaceGroups).flat(),
   ["notifications","Notifications","file","/notifications"],
+  ["study-plan","Study Plan","book","/study-plan"],
   ["settings","Settings","settings","/settings"],
   ["upgrade","Plans","card","/plans"],
   ["profile","Profile","user","/profile"],

@@ -1,0 +1,34 @@
+.app .av-workspace-footer { padding-bottom: clamp(12px, 2vw, 28px); }
+.app .av-workspace-footer .footer-wordmark { margin: clamp(8px, 1.5vw, 20px) 0 0; }
+.app .av-workspace-footer .footer-wordmark {
+  position: relative; justify-self: center; display: block; width: fit-content;
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+  font-family: inherit; font-size: clamp(65px, 14vw, 190px); font-weight: 650;
+  letter-spacing: -.08em; line-height: .9; isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.app .av-workspace-footer .footer-wordmark:hover { text-decoration: none; }
+.app .av-workspace-footer .footer-wordmark :is(.footer-wordmark-text, .footer-wordmark-echo, .footer-wordmark-echoes) {
+  font: inherit; letter-spacing: inherit; line-height: inherit; opacity: 1;
+}
+.app .av-workspace-footer .footer-wordmark-text {
+  display: block; color: #80b9aa; opacity: .72; transition: color .25s, opacity .25s;
+}
+.app .av-workspace-footer .footer-wordmark:hover .footer-wordmark-text { color: #64d8c0; opacity: .95; }
+.app .av-workspace-footer .footer-wordmark-echoes { position: absolute; inset: 0; pointer-events: none; }
+.app .av-workspace-footer .footer-wordmark-echo {
+  position: absolute; inset: 0; display: block; color: transparent;
+  -webkit-text-stroke: 1px #2dd4bf; text-shadow: 0 0 8px #2dd4bf33;
+  transform-origin: center; opacity: 0;
+  animation: footer-outline-ripple 1.35s cubic-bezier(.2,.65,.3,1) calc(var(--echo-index) * .14s) both;
+}
+@keyframes footer-outline-ripple {
+  0% { transform: scale(1); opacity: 0; }
+  14% { opacity: .68; }
+  100% { transform: scale(1.14); opacity: 0; }
+}
+html[data-theme="light"] .app .av-workspace-footer .footer-wordmark-text { color: #376e5d; }
+@media (prefers-reduced-motion: reduce) {
+  .app .av-workspace-footer .footer-wordmark-echoes { display: none; }
+  .app .av-workspace-footer .footer-wordmark-text { transition: none; }
+}

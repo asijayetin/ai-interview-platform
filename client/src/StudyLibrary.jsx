@@ -46,7 +46,7 @@ export default function StudyLibrary({ mode="library", onNavigate }) {
     const c=new AbortController();
     Promise.all(["/facets","/progress"].map(path=>fetch(api+"/api/study-content"+path,{headers:{Authorization:"Bearer "+getToken()},signal:c.signal})
       .then(r=>{if(!r.ok)throw Error("Could not load study resources or progress.");return r.json();})))
-      .then(([f,p])=>{setFacets(f.facets);setProgress({...empty(),...p.data});setProgressReady(true);})
+      .then(([f,p])=>{setFacets(Array.isArray(f.facets)?f.facets:[]);setProgress({...empty(),...p.data});setProgressReady(true);})
       .catch(e=>{if(!c.signal.aborted)setError(e.message);});
     return ()=>c.abort();
   },[retry]);
@@ -55,7 +55,7 @@ export default function StudyLibrary({ mode="library", onNavigate }) {
     const params=new URLSearchParams({type,category,difficulty,search,page:String(page),progress:filter});
     fetch(api+"/api/study-content"+(mode==="daily"?"/daily":"?"+params),{headers:{Authorization:"Bearer "+getToken()},signal:c.signal})
       .then(r=>{if(!r.ok)throw Error("Could not load study content. Check the backend connection.");return r.json();})
-      .then(d=>{setItems(d.items);setTotal(d.total);setLoading(false);setError("");})
+      .then(d=>{setItems(Array.isArray(d.items)?d.items:[]);setTotal(d.total||0);setLoading(false);setError("");})
       .catch(e=>{if(!c.signal.aborted){setLoading(false);setError(e.message);}});
     return ()=>c.abort();
   },[type,category,difficulty,search,page,retry,mode,filter]);

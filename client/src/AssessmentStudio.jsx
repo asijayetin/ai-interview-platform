@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import { getToken } from "./authStorage";
 import "./ActivityInsights.css";
 import "./LearningWorkspace.css";
+import "./StudyLibrary.css";
 const api=(import.meta.env.VITE_API_URL||(import.meta.env.DEV?"http://localhost:5000":"")).replace(/\/+$/,"").replace(/\/api$/i,"");
 async function request(path,method="GET",body) {
   const r=await fetch(api+"/api/assessments"+path,{method,headers:{Authorization:"Bearer "+getToken(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
   const d=await r.json(); if(!r.ok)throw Error(d.message||"Request failed."); return d;
 }
-export default function AssessmentStudio(){
+export default function AssessmentStudio({onActiveChange}){
   const [library,setLibrary]=useState(null),[attempt,setAttempt]=useState(null),[error,setError]=useState("");
   const [busy,setBusy]=useState(false),[retry,setRetry]=useState(0),[now,setNow]=useState(()=>Date.now()),[confirm,setConfirm]=useState(false);
   const [filter,setFilter]=useState("All"),[palette,setPalette]=useState(true);
+  const active=attempt?.status==="active";
+  useEffect(()=>{onActiveChange?.(active);return ()=>onActiveChange?.(false);},[active,onActiveChange]);
   useEffect(()=>{let live=true;request("").then(d=>{if(live){setLibrary(d);setError("");}}).catch(e=>{if(live)setError(e.message);});return ()=>{live=false;};},[retry]);
   useEffect(()=>{if(!attempt||attempt.status!=="active")return;const t=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(t);},[attempt]);
   const run=async fn=>{if(busy)return;setBusy(true);setError("");try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);}};
@@ -32,12 +35,12 @@ export default function AssessmentStudio(){
     {error&&<div className="fw-status" role="alert">{error} <button className="fw-button" onClick={()=>attempt?resume(attempt.id):setRetry(n=>n+1)}>Retry</button></div>}
     {!attempt?<><p className="fw-kicker">ACEVIA / LEARNING</p><h1>Assessment Center</h1><p className="fw-intro">Timed practice, saved attempts and detailed answer reviews.</p>
       <div className="study-tabs">{["All","Active","Completed"].map(x=><button key={x} className={filter===x?"active":""} onClick={()=>setFilter(x)}>{x}</button>)}</div>
-      {!library?<p role="status">Loading assessments…</p>:<>
-      {filter==="All"?<div className="learning-grid">{library.configs.map(c=><article className="learn-card" key={c.id}>
+      {!library?(!error&&<p role="status">Loading assessments…</p>):<>
+      {filter==="All"?<div className="learning-grid">{(library.configs||[]).map(c=><article className="learn-card" key={c.id}>
         <small>{c.difficulty} · {c.minutes} min</small><h2>{c.title}</h2><p>{c.topics.join(" · ")}</p>
         <div className="learn-card-footer"><span>{c.count} questions {best(c.id)>=0?" · Best "+best(c.id)+"/"+c.count:""}</span>
         <button className="fw-primary" disabled={busy} onClick={()=>start(c.id)}>Start / resume →</button></div></article>)}</div>:
-      <div className="learning-grid">{library.attempts.filter(a=>a.status===(filter==="Active"?"active":"submitted")).map(a=><article className="learn-card" key={a.id}>
+      <div className="learning-grid">{(library.attempts||[]).filter(a=>a.status===(filter==="Active"?"active":"submitted")).map(a=><article className="learn-card" key={a.id}>
         <h2>{a.title}</h2><p>{new Date(a.createdAt).toLocaleDateString()} · {a.score==null?"In progress":a.score+"/"+a.total}</p>
         <button className="fw-button" disabled={busy} onClick={()=>resume(a.id)}>{a.status==="active"?"Resume":"View report"}</button></article>)}
         {!library.attempts.some(a=>a.status===(filter==="Active"?"active":"submitted"))&&<p>No attempts in this category yet.</p>}</div>}

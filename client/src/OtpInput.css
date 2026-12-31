@@ -1,0 +1,4 @@
+.otp-input{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1vw,12px);margin:12px 0 20px}
+.app .otp-input input{box-sizing:border-box;width:100%;min-width:0;height:clamp(48px,7vw,64px);padding:0;text-align:center;font:700 25px/1 ui-monospace,monospace;letter-spacing:0;border:1px solid #3c5851;border-radius:12px;background:#152420;color:#e5fff4;transition:border-color .18s,box-shadow .18s,transform .18s}
+.app .otp-input input:focus{outline:none;border-color:#5eead4;box-shadow:0 0 0 3px #5eead426;transform:translateY(-2px)}
+[data-theme="light"] .app .otp-input input,.light .app .otp-input input{background:#f3f8f5;color:#193b30;border-color:#b7cfc3}

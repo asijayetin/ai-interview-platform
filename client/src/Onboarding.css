@@ -1,0 +1,32 @@
+.app .onboarding-profile.signup-theme{position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:100dvh;padding:clamp(20px,5vw,72px);background:radial-gradient(ellipse at 10% 15%,#16463b55,transparent 36%),radial-gradient(ellipse at 90% 80%,#14534b55,transparent 36%),#0d1513;color:#edf6f1;color-scheme:dark}
+.app .onboarding-profile::before{content:"";position:absolute;z-index:-1;inset:-25%;pointer-events:none;background:repeating-radial-gradient(ellipse at 12% 60%,transparent 0 47px,#48bca31c 48px 49px,transparent 50px 83px);animation:onboarding-flow 24s ease-in-out infinite alternate}
+.app .onboarding-profile .registration-inner{box-sizing:border-box;width:min(100%,780px);max-width:780px;padding:clamp(22px,4vw,46px);border:1px solid #345048;border-radius:22px;background:#15201d;box-shadow:0 24px 70px #0004;color:#edf6f1}
+.app .onboarding-profile :is(h1,h2,label,.onboarding-field-label){color:#e7f3ed}
+.app .onboarding-profile .auth-brand-lockup,.app .onboarding-profile .auth-brand-lockup span{color:#e7f3ed}
+.app .onboarding-profile :is(input:not(.otp-input input),select){background:#101b17;color:#e7f3ed;border:1px solid #3d554a;border-radius:10px;transition:border-color .18s,box-shadow .18s}
+.app .onboarding-profile :is(input,select):focus-visible{border-color:#5eead4;outline:2px solid #5eead455;outline-offset:2px}
+.app .onboarding-profile .registration-primary{background:#5eead4!important;color:#10352c!important;border:0;border-radius:12px;min-height:46px;font-weight:750;transition:transform .18s,background .18s}
+.app .onboarding-profile .registration-primary:hover:not(:disabled){background:#8cf2df!important;transform:translateY(-2px)}
+.app .onboarding-profile .registration-primary:disabled{opacity:.55;cursor:not-allowed}
+.app .onboarding-profile .onboarding-role-hint{font-size:13px;color:#a6bdb0;margin:8px 0 22px}
+.app .onboarding-profile .registration-inner>p:not(.auth-step-label){line-height:1.55}
+.app .onboarding-profile .auth-steps{color:#a4b9ad;gap:10px;margin:25px 0 18px}
+.app .onboarding-profile .auth-steps span{border-color:#385248}
+.app .onboarding-profile .auth-steps .is-done{border-color:#4dcbb0}
+.app .onboarding-profile .auth-actions button{background:#244439;color:#d7f5e7;border:1px solid #3b6354;border-radius:10px;padding:11px 15px;transition:background .18s,transform .18s}
+.app .onboarding-profile .auth-actions button:hover:not(:disabled){background:#315b4b;transform:translateY(-2px)}
+.app .onboarding-profile .auth-text-link{display:inline-block;margin:12px 14px 0 0;color:#70dbc1;background:transparent;border:0}
+.app .onboarding-profile .onboarding-category-options button{background:#1b2e26;border-color:#38584b;color:#d9eee2;transition:background .18s,transform .18s,border-color .18s}
+.app .onboarding-profile .onboarding-category-options button:hover{transform:translateY(-2px);border-color:#5eead4}
+.app .onboarding-profile .onboarding-category-options button[aria-pressed=true]{background:#254d3e;border-color:#5eead4;color:#a3f5d7}
+.app .onboarding-profile .onboarding-question-preview{padding:14px;border:1px solid #365749;border-radius:10px;background:#1b3026;color:#b9d4c5}
+[data-theme=light] .app .onboarding-profile.signup-theme{background:#eaf2ed;color:#193b2e;color-scheme:light}
+[data-theme=light] .app .onboarding-profile .registration-inner{background:#fff;color:#193b2e;border-color:#bed4c8}
+[data-theme=light] .app .onboarding-profile :is(h1,h2,label,.onboarding-field-label,.auth-brand){color:#193b2e}
+[data-theme=light] .app .onboarding-profile :is(input:not(.otp-input input),select){background:#f3f8f5;color:#193b2e;border-color:#b8cec1}
+[data-theme=light] .app .onboarding-profile .auth-brand-lockup,[data-theme=light] .app .onboarding-profile .auth-brand-lockup span,[data-theme=light] .app .onboarding-profile .onboarding-role-hint{color:#365c4a}
+[data-theme=light] .app .onboarding-profile .onboarding-category-options button{background:#eff6f1;color:#234c39;border-color:#b5d1c1}
+[data-theme=light] .app .onboarding-profile .onboarding-category-options button[aria-pressed=true]{background:#d1eee0;border-color:#16836e}
+[data-theme=light] .app .onboarding-profile .onboarding-question-preview{background:#edf7f0;color:#345846;border-color:#bad6c5}
+@keyframes onboarding-flow{to{transform:translate3d(3%,2%,0) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.app .onboarding-profile::before{animation:none}}

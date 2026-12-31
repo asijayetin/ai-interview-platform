@@ -1,0 +1,4590 @@
+[
+  {
+    "id": "adjacent-distance",
+    "title": "Total Adjacent Distance",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the sum of absolute differences between consecutive values.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 2 5 1 8\n",
+        "output": "14"
+      },
+      {
+        "input": "1 7\n",
+        "output": "0"
+      },
+      {
+        "input": "3 -3 0 3\n",
+        "output": "6"
+      }
+    ],
+    "typed": {
+      "signature": "static long adjacentDistance(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int i=1;i<a.length;i++){s+=Math.abs((long)a[i]-a[i-1]);} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.adjacentDistance(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "array-partition",
+    "title": "Array Partition",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Pair the values of an even-length array to maximize the sum of the smaller value in each pair.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 4 3 2\n",
+        "output": "4"
+      },
+      {
+        "input": "2 9 1\n",
+        "output": "1"
+      },
+      {
+        "input": "4 -3 -2 -1 0\n",
+        "output": "-4"
+      }
+    ],
+    "typed": {
+      "signature": "static long arrayPartition(int[] a)",
+      "stub": "return 0L;",
+      "solution": "sort(a); int s=0; for(int i=0;i<a.length;i+=2){s+=a[i];} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.arrayPartition(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "intersection-unique",
+    "title": "Intersection of Two Arrays",
+    "topic": "Hashing",
+    "difficulty": "Easy",
+    "description": "Separate two arrays with -9999. Count distinct values present in both arrays.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 1 2 2 3 -9999 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "5 0 0 1 -9999 0\n",
+        "output": "1"
+      },
+      {
+        "input": "5 -2 4 4 -9999 5\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long intersectionUnique(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int split=0;while(split<a.length&&a[split]!=-9999){split++;}int count=0;for(int i=0;i<split;i++){boolean seen=false;for(int j=0;j<i;j++){if(a[j]==a[i]){seen=true;}}if(seen){continue;}for(int j=split+1;j<a.length;j++){if(a[j]==a[i]){count++;break;}}}return count;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.intersectionUnique(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "height-checker",
+    "title": "Height Checker",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Compare the array with its sorted version and count positions whose values differ.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 1 4 2 1 3\n",
+        "output": "3"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "3 3 2 1\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long heightChecker(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone(); sort(b); int c=0; for(int i=0;i<a.length;i++){if(a[i]!=b[i]){c++;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.heightChecker(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "lucky-integer",
+    "title": "Lucky Integer",
+    "topic": "Hashing",
+    "difficulty": "Easy",
+    "description": "Return the largest value whose frequency equals that value, or -1 if none exists.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 2 2 3 4\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 2 2\n",
+        "output": "2"
+      },
+      {
+        "input": "2 2 2\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long luckyInteger(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int best=-1; for(int i=0;i<a.length;i++){int c=0;for(int j=0;j<a.length;j++){if(a[j]==a[i]){c++;}} if(c==a[i]){best=Math.max(best,a[i]);}} return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.luckyInteger(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-ones-one-flip",
+    "title": "Max Consecutive Ones II",
+    "topic": "Sliding Window",
+    "difficulty": "Easy",
+    "description": "Given a binary array, return the longest contiguous run of ones after changing at most one zero to one.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 0 1 1 0 1\n",
+        "output": "4"
+      },
+      {
+        "input": "3 1 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "3 0 0 0\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxOnesOneFlip(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int l=0,z=0,b=0; for(int r=0;r<a.length;r++){if(a[r]==0){z++;} while(z>1){if(a[l++]==0){z--;}} b=Math.max(b,r-l+1);} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxOnesOneFlip(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "count-target",
+    "title": "Count Target Occurrences",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Count the elements equal to k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 2 3 3\n",
+        "output": "1"
+      },
+      {
+        "input": "3 0 0 0 3\n",
+        "output": "0"
+      },
+      {
+        "input": "2 -1 4 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long countTarget(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int c=0; for(int x:a){if(x==k){c++;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.countTarget(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "reverse-vowel-mask",
+    "title": "Count Even Digits",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "description": "Count integers whose decimal representation has an even number of digits. Ignore the sign.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 12 3 456 78\n",
+        "output": "2"
+      },
+      {
+        "input": "1 0\n",
+        "output": "0"
+      },
+      {
+        "input": "2 -1000 9\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long reverseVowelMask(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0; for(int x:a){int d=1; x=Math.abs(x); while(x>=10){d++;x/=10;} if(d%2==0){c++;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.reverseVowelMask(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "binary-gap",
+    "title": "Binary Gap",
+    "topic": "Bit Manipulation",
+    "difficulty": "Easy",
+    "description": "Given nonnegative k, find the greatest distance between consecutive set bits.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "0 22\n",
+        "output": "2"
+      },
+      {
+        "input": "0 8\n",
+        "output": "0"
+      },
+      {
+        "input": "0 5\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long binaryGap(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int last=-1,b=0; for(int i=0;k>0;i++){if(k%2==1){if(last>=0){b=Math.max(b,i-last);}last=i;} k/=2;} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.binaryGap(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "add-digits",
+    "title": "Add Digits",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "description": "Repeatedly sum the digits of nonnegative k until one digit remains.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "0 38\n",
+        "output": "2"
+      },
+      {
+        "input": "0 0\n",
+        "output": "0"
+      },
+      {
+        "input": "0 99\n",
+        "output": "9"
+      }
+    ],
+    "typed": {
+      "signature": "static long addDigits(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "return k==0?0:1+(k-1)%9;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.addDigits(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "ugly-number",
+    "title": "Ugly Number",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "description": "Return 1 if positive k has no prime factors except 2, 3 and 5, otherwise 0.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "0 6\n",
+        "output": "1"
+      },
+      {
+        "input": "0 14\n",
+        "output": "0"
+      },
+      {
+        "input": "0 1\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long uglyNumber(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "if(k<=0){return 0;} for(int p=2;p<=5;p++){if(p==4){continue;} while(k%p==0){k/=p;}} return k==1?1:0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.uglyNumber(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "arrange-coins",
+    "title": "Arranging Coins",
+    "topic": "Binary Search",
+    "difficulty": "Easy",
+    "description": "Find the number of complete staircase rows possible with k coins.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "0 5\n",
+        "output": "2"
+      },
+      {
+        "input": "0 8\n",
+        "output": "3"
+      },
+      {
+        "input": "0 1\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long arrangeCoins(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int l=0,r=k; while(l<r){int m=l+(r-l+1)/2; if((long)m*(m+1)/2<=k){l=m;}else{r=m-1;}} return l;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.arrangeCoins(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "perfect-square",
+    "title": "Valid Perfect Square",
+    "topic": "Binary Search",
+    "difficulty": "Easy",
+    "description": "Return 1 if nonnegative k is a perfect square, otherwise 0.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "0 16\n",
+        "output": "1"
+      },
+      {
+        "input": "0 14\n",
+        "output": "0"
+      },
+      {
+        "input": "0 1\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long perfectSquare(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int l=0,r=k; while(l<=r){int m=l+(r-l)/2; long v=(long)m*m; if(v==k){return 1;} if(v<k){l=m+1;}else{r=m-1;}} return 0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.perfectSquare(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "digit-product-difference",
+    "title": "Subtract Product and Sum of Digits",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "description": "Subtract the sum of decimal digits from their product for nonnegative k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "0 234\n",
+        "output": "15"
+      },
+      {
+        "input": "0 4421\n",
+        "output": "21"
+      },
+      {
+        "input": "0 5\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long digitProductDifference(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int s=0,p=1; do{int d=k%10;s+=d;p*=d;k/=10;}while(k>0); return p-s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.digitProductDifference(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "town-judge",
+    "title": "Find Town Judge",
+    "topic": "Graphs",
+    "difficulty": "Easy",
+    "description": "For k people numbered 1..k, the array contains trust pairs. Return the judge or -1.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "2 1 2 2\n",
+        "output": "2"
+      },
+      {
+        "input": "4 1 3 2 3 3\n",
+        "output": "3"
+      },
+      {
+        "input": "4 1 2 2 3 3\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long townJudge(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int[] score=new int[k+1]; for(int i=0;i+1<a.length;i+=2){score[a[i]]--;score[a[i+1]]++;} for(int i=1;i<=k;i++){if(score[i]==k-1){return i;}} return -1;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.townJudge(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "distinct-count",
+    "title": "Number of Distinct Values",
+    "topic": "Hashing",
+    "difficulty": "Easy",
+    "description": "Return the number of distinct values in the array.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 2 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 0 0\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long distinctCount(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0; for(int i=0;i<a.length;i++){boolean first=true;for(int j=0;j<i;j++){if(a[i]==a[j]){first=false;}} if(first){c++;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.distinctCount(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-equal-run",
+    "title": "Longest Equal Value Run",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the length of the longest contiguous run of equal values.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 1 2 2 2\n",
+        "output": "3"
+      },
+      {
+        "input": "1 3\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestEqualRun(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0,b=0; for(int i=0;i<a.length;i++){c=i>0&&a[i]==a[i-1]?c+1:1; b=Math.max(b,c);} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.longestEqualRun(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "count-increases",
+    "title": "Count Adjacent Increases",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Count positions whose value is greater than the previous value.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 3 2 5\n",
+        "output": "2"
+      },
+      {
+        "input": "2 5 4\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long countIncreases(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0; for(int i=1;i<a.length;i++){if(a[i]>a[i-1]){c++;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.countIncreases(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "sum-positive",
+    "title": "Sum of Positive Values",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the sum of strictly positive values.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 -2 3 4\n",
+        "output": "7"
+      },
+      {
+        "input": "1 0\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long sumPositive(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int x:a){if(x>0){s+=x;}} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.sumPositive(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "dominant-index",
+    "title": "Dominant Index",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the index of the largest nonnegative value if it is at least twice every other value, otherwise -1.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 6 1 0\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "-1"
+      },
+      {
+        "input": "1 4\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long dominantIndex(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int m=-1,b=-1; for(int i=0;i<a.length;i++){if(m<0||a[i]>a[m]){m=i;}} if(m<0){return -1;} for(int i=0;i<a.length;i++){if(i!=m&&(long)a[i]*2>a[m]){return -1;}} return m;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.dominantIndex(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "third-max-distinct",
+    "title": "Third Maximum Distinct Value",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the third largest distinct value of a nonempty array, or the maximum if fewer than three distinct values exist.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 3 2 1\n",
+        "output": "1"
+      },
+      {
+        "input": "2 1 2\n",
+        "output": "2"
+      },
+      {
+        "input": "3 2 2 3\n",
+        "output": "3"
+      }
+    ],
+    "typed": {
+      "signature": "static long thirdMaxDistinct(int[] a)",
+      "stub": "return 0L;",
+      "solution": "sort(a); int count=0,b=a[a.length-1]; for(int i=a.length-1;i>=0;i--){if(i==a.length-1||a[i]!=a[i+1]){count++;if(count==3){return a[i];}}} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.thirdMaxDistinct(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "min-operations-target",
+    "title": "Minimum Unit Moves to Target",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Each element can be incremented or decremented by one. Count moves to make every element equal k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 5 5 2\n",
+        "output": "6"
+      },
+      {
+        "input": "2 -2 0 2\n",
+        "output": "6"
+      }
+    ],
+    "typed": {
+      "signature": "static long minOperationsTarget(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int x:a){s+=Math.abs((long)x-k);} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.minOperationsTarget(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "absolute-sum",
+    "title": "Sum of Absolute Values",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the sum of the absolute values of all elements.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "2 -2 3\n",
+        "output": "5"
+      },
+      {
+        "input": "1 0\n",
+        "output": "0"
+      },
+      {
+        "input": "2 -9 -1\n",
+        "output": "10"
+      }
+    ],
+    "typed": {
+      "signature": "static long absoluteSum(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int x:a){s+=Math.abs((long)x);} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.absoluteSum(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "range-width",
+    "title": "Array Range Width",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the maximum minus the minimum, or zero for an empty array.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 5 3\n",
+        "output": "4"
+      },
+      {
+        "input": "1 7\n",
+        "output": "0"
+      },
+      {
+        "input": "2 -8 -2\n",
+        "output": "6"
+      }
+    ],
+    "typed": {
+      "signature": "static long rangeWidth(int[] a)",
+      "stub": "return 0L;",
+      "solution": "if(a.length==0){return 0;} int l=a[0],r=a[0]; for(int x:a){l=Math.min(l,x);r=Math.max(r,x);} return (long)r-l;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.rangeWidth(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "adjacent-alternation",
+    "title": "Count Alternating Parity Boundaries",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Count adjacent pairs whose values have different parity.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "2 2 4\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long adjacentAlternation(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0; for(int i=1;i<a.length;i++){if((a[i]&1)!=(a[i-1]&1)){c++;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.adjacentAlternation(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "prefix-maximum-count",
+    "title": "Count Prefix Record Highs",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Count values strictly greater than every earlier value, including the first value.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 3 2 5\n",
+        "output": "3"
+      },
+      {
+        "input": "2 4 4\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long prefixMaximumCount(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0,b=Integer.MIN_VALUE; for(int x:a){if(x>b){c++;b=x;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.prefixMaximumCount(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "equal-pair-count",
+    "title": "Count Equal Pairs",
+    "topic": "Hashing",
+    "difficulty": "Easy",
+    "description": "Count index pairs i < j with equal values.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "2 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long equalPairCount(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long c=0; for(int i=0;i<a.length;i++){for(int j=0;j<i;j++){if(a[i]==a[j]){c++;}}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.equalPairCount(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "parity-balance",
+    "title": "Parity Balance",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the number of even values minus the number of odd values.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 4\n",
+        "output": "1"
+      },
+      {
+        "input": "2 1 3\n",
+        "output": "-2"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long parityBalance(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0; for(int x:a){s+=(x&1)==0?1:-1;} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.parityBalance(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "multiples-three",
+    "title": "Sum Multiples of K",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "description": "Return the sum of values divisible by nonzero k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 3 6 3\n",
+        "output": "9"
+      },
+      {
+        "input": "2 4 8 4\n",
+        "output": "12"
+      },
+      {
+        "input": "0 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long multiplesThree(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int x:a){if(x%k==0){s+=x;}} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.multiplesThree(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "count-above-average",
+    "title": "Count Above Average",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Count values strictly greater than the arithmetic mean of the array.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3\n",
+        "output": "1"
+      },
+      {
+        "input": "2 2 2\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long countAboveAverage(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int x:a){s+=x;} int c=0; for(int x:a){if((long)x*a.length>s){c++;}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.countAboveAverage(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "last-index-target",
+    "title": "Last Target Index",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the last zero-based index containing k, or -1 if absent.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 1 3\n",
+        "output": "-1"
+      },
+      {
+        "input": "2 3 4 2\n",
+        "output": "-1"
+      },
+      {
+        "input": "0 1\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long lastIndexTarget(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "for(int i=a.length-1;i>=0;i--){if(a[i]==k){return i;}} return -1;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.lastIndexTarget(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "first-descent",
+    "title": "First Descending Boundary",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the first index i > 0 with a[i] < a[i-1], or -1 if none exists.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 3 2\n",
+        "output": "2"
+      },
+      {
+        "input": "2 1 2\n",
+        "output": "-1"
+      },
+      {
+        "input": "0\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long firstDescent(int[] a)",
+      "stub": "return 0L;",
+      "solution": "for(int i=1;i<a.length;i++){if(a[i]<a[i-1]){return i;}} return -1;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.firstDescent(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "sum-at-even-indices",
+    "title": "Sum at Even Indices",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the sum of elements at zero-based even indices.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3\n",
+        "output": "4"
+      },
+      {
+        "input": "1 4\n",
+        "output": "4"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long sumAtEvenIndices(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int i=0;i<a.length;i+=2){s+=a[i];} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.sumAtEvenIndices(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "rotate-sum-prefix",
+    "title": "Sum of First K Elements",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "description": "Return the sum of the first min(k, n) values, where k is nonnegative.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3 3\n",
+        "output": "6"
+      },
+      {
+        "input": "2 4 5 2\n",
+        "output": "9"
+      },
+      {
+        "input": "0 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long rotateSumPrefix(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int i=0;i<Math.min(k,a.length);i++){s+=a[i];} return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.rotateSumPrefix(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-subarray-one-deletion",
+    "title": "Maximum Subarray with One Deletion",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Find the maximum sum of a nonempty contiguous subarray after deleting at most one element.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 -2 0 3\n",
+        "output": "4"
+      },
+      {
+        "input": "4 1 -2 -2 3\n",
+        "output": "3"
+      },
+      {
+        "input": "1 5\n",
+        "output": "5"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxSubarrayOneDeletion(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int keep=a[0],del=0,b=a[0]; for(int i=1;i<a.length;i++){del=Math.max(keep,del+a[i]);keep=Math.max(a[i],keep+a[i]);b=Math.max(b,Math.max(keep,del));} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxSubarrayOneDeletion(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-circular-subarray",
+    "title": "Maximum Circular Subarray",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Find the maximum sum of a nonempty contiguous subarray, allowing the array to wrap around.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 -2 3 -2\n",
+        "output": "3"
+      },
+      {
+        "input": "3 5 -3 5\n",
+        "output": "10"
+      },
+      {
+        "input": "2 -3 -2\n",
+        "output": "-2"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxCircularSubarray(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int hi=a[0],lo=a[0],best=a[0],worst=a[0],sum=a[0]; for(int i=1;i<a.length;i++){hi=Math.max(a[i],hi+a[i]);lo=Math.min(a[i],lo+a[i]);best=Math.max(best,hi);worst=Math.min(worst,lo);sum+=a[i];} return best<0?best:Math.max(best,sum-worst);",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxCircularSubarray(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-subarray-k",
+    "title": "Maximum Subarray of Length K",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Return the maximum sum of a contiguous window of length k, where 1 <= k <= array length.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 4 2 8 3 2\n",
+        "output": "11"
+      },
+      {
+        "input": "3 0 0 0 2\n",
+        "output": "0"
+      },
+      {
+        "input": "3 -5 -2 -3 1\n",
+        "output": "-2"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxSubarrayK(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int i=0;i<k;i++){s+=a[i];} long b=s; for(int i=k;i<a.length;i++){s+=a[i]-a[i-k];b=Math.max(b,s);} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.maxSubarrayK(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-bounded-window",
+    "title": "Longest Bounded Window",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Find the longest contiguous window whose maximum minus minimum is at most k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 8 2 4 7 3\n",
+        "output": "2"
+      },
+      {
+        "input": "6 10 1 2 4 7 2 3\n",
+        "output": "3"
+      },
+      {
+        "input": "0 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestBoundedWindow(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int b=0; for(int l=0;l<a.length;l++){int lo=a[l],hi=a[l];for(int r=l;r<a.length;r++){lo=Math.min(lo,a[r]);hi=Math.max(hi,a[r]);if((long)hi-lo<=k){b=Math.max(b,r-l+1);}else{break;}}} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.longestBoundedWindow(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "subarray-divisible",
+    "title": "Subarrays Divisible by K",
+    "topic": "Prefix Sums",
+    "difficulty": "Medium",
+    "description": "Count nonempty contiguous subarrays whose sum is divisible by positive k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 4 5 0 -2 -3 1 3\n",
+        "output": "6"
+      },
+      {
+        "input": "3 1 2 3 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 -1 1 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long subarrayDivisible(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long c=0; for(int i=0;i<a.length;i++){long s=0;for(int j=i;j<a.length;j++){s+=a[j];if(s%k==0){c++;}}} return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.subarrayDivisible(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-sum-k",
+    "title": "Longest Subarray Sum K",
+    "topic": "Prefix Sums",
+    "difficulty": "Medium",
+    "description": "Return the maximum length of a contiguous subarray summing to k, or zero.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 -1 5 -2 3 3\n",
+        "output": "4"
+      },
+      {
+        "input": "3 1 2 3 3\n",
+        "output": "2"
+      },
+      {
+        "input": "0 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestSumK(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int b=0; for(int i=0;i<a.length;i++){long s=0;for(int j=i;j<a.length;j++){s+=a[j];if(s==k){b=Math.max(b,j-i+1);}}} return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.longestSumK(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-card-score",
+    "title": "Maximum Card Score",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Pick exactly k cards from either end of an array and maximize their sum.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 1 2 3 4 5 6 1 3\n",
+        "output": "12"
+      },
+      {
+        "input": "5 5 2 3 1 2 2\n",
+        "output": "7"
+      },
+      {
+        "input": "3 -1 -2 -3 1\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxCardScore(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long s=0; for(int i=0;i<k;i++){s+=a[i];} long b=s;for(int i=1;i<=k;i++){s-=a[k-i];s+=a[a.length-i];b=Math.max(b,s);}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.maxCardScore(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-window-sum",
+    "title": "Minimum Window Sum",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Find the minimum sum among contiguous windows of size k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 3 1 4 1 5 2\n",
+        "output": "4"
+      },
+      {
+        "input": "3 2 2 2 2\n",
+        "output": "4"
+      },
+      {
+        "input": "3 -3 1 -2 2\n",
+        "output": "-2"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumWindowSum(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long s=0;for(int i=0;i<k;i++){s+=a[i];}long b=s;for(int i=k;i<a.length;i++){s+=a[i]-a[i-k];b=Math.min(b,s);}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.minimumWindowSum(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-customer-satisfaction",
+    "title": "Maximum Nonoverlapping Pair Sum",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Partition a contiguous even-length segment into adjacent pairs. Return the largest segment sum over all nonempty such segments.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3\n",
+        "output": "8"
+      },
+      {
+        "input": "3 4 -2 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 -1 -2\n",
+        "output": "-3"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxCustomerSatisfaction(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long b=Long.MIN_VALUE;for(int i=0;i+1<a.length;i++){long s=0;for(int j=i+1;j<a.length;j++){s+=(long)a[j-1]+a[j];b=Math.max(b,s);}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxCustomerSatisfaction(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-rotated-duplicates",
+    "title": "Minimum in Rotated Array II",
+    "topic": "Binary Search",
+    "difficulty": "Medium",
+    "description": "A nonempty sorted array was rotated and may contain duplicates. Return its minimum value.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 2 2 2 0 1\n",
+        "output": "0"
+      },
+      {
+        "input": "3 1 1 1\n",
+        "output": "1"
+      },
+      {
+        "input": "4 3 4 1 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumRotatedDuplicates(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int l=0,r=a.length-1;while(l<r){int m=l+(r-l)/2;if(a[m]<a[r]){r=m;}else if(a[m]>a[r]){l=m+1;}else{r--;}}return a[l];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minimumRotatedDuplicates(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "search-rotated-duplicates",
+    "title": "Search Rotated Array II",
+    "topic": "Binary Search",
+    "difficulty": "Medium",
+    "description": "Return 1 if target k occurs in a rotated sorted array with duplicates, otherwise 0.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 2 5 6 0 0 1 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "4 1 0 1 1 3\n",
+        "output": "0"
+      },
+      {
+        "input": "3 3 1 1 3\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long searchRotatedDuplicates(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "for(int x:a){if(x==k){return 1;}}return 0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.searchRotatedDuplicates(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "find-closest-elements-sum",
+    "title": "Sum of K Closest Values",
+    "topic": "Binary Search",
+    "difficulty": "Medium",
+    "description": "Given a sorted array, sum the k elements closest to zero. Break ties by smaller value.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 -5 -2 1 4 8 2\n",
+        "output": "-7"
+      },
+      {
+        "input": "3 -3 0 2 2\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 2 3 1\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long findClosestElementsSum(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long s=0;int l=0,r=a.length-1;for(int i=0;i<k;i++){if(Math.abs((long)a[l])<=Math.abs((long)a[r])){s+=a[l++];}else{s+=a[r--];}}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.findClosestElementsSum(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "maximum-gap",
+    "title": "Maximum Sorted Gap",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Sort the values conceptually and return the largest difference between neighboring values, or zero for fewer than two.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 6 9 1\n",
+        "output": "3"
+      },
+      {
+        "input": "1 1\n",
+        "output": "0"
+      },
+      {
+        "input": "3 5 5 5\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long maximumGap(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);long g=0;for(int i=1;i<b.length;i++){g=Math.max(g,(long)b[i]-b[i-1]);}return g;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maximumGap(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "divide-players",
+    "title": "Divide Players Chemistry",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Pair all players so each pair has the same skill sum. Return total pair products or -1 if impossible.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 2 1 3 4\n",
+        "output": "10"
+      },
+      {
+        "input": "4 3 2 5 1\n",
+        "output": "-1"
+      },
+      {
+        "input": "4 1 1 2 2\n",
+        "output": "4"
+      }
+    ],
+    "typed": {
+      "signature": "static long dividePlayers(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);int n=b.length;long target=(long)b[0]+b[n-1],s=0;for(int i=0;i<n/2;i++){if((long)b[i]+b[n-1-i]!=target){return -1;}s+=(long)b[i]*b[n-1-i];}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.dividePlayers(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-frequency-after-increments",
+    "title": "Maximum Frequency After Increments",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "With at most k unit increments, maximize the frequency of a value.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 4 3\n",
+        "output": "2"
+      },
+      {
+        "input": "4 1 4 8 13 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 3 3 3 3\n",
+        "output": "3"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxFrequencyAfterIncrements(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);long s=0;int l=0,best=0;for(int r=0;r<b.length;r++){s+=b[r];while((long)b[r]*(r-l+1)-s>k){s-=b[l++];}best=Math.max(best,r-l+1);}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.maxFrequencyAfterIncrements(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "equal-rows-pairs",
+    "title": "Equal Pair Count After Sorting",
+    "topic": "Hashing",
+    "difficulty": "Medium",
+    "description": "Count index pairs with equal values, including repeated occurrences.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 1 2\n",
+        "output": "2"
+      },
+      {
+        "input": "3 3 3 3\n",
+        "output": "3"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long equalRowsPairs(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);long c=0;for(int i=0;i<b.length;i++){int j=i+1;while(j<b.length&&b[j]==b[i]){j++;}c+=(long)(j-i)*(j-i-1)/2;i=j-1;}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.equalRowsPairs(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "maximum-sum-distinct-window",
+    "title": "Maximum Sum Distinct Window",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "For nonnegative values, find the largest sum of a distinct window of length k, or zero.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 1 5 4 2 9 9 9 3\n",
+        "output": "15"
+      },
+      {
+        "input": "3 4 4 4 3\n",
+        "output": "0"
+      },
+      {
+        "input": "3 2 1 3 3\n",
+        "output": "6"
+      }
+    ],
+    "typed": {
+      "signature": "static long maximumSumDistinctWindow(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long best=0;for(int i=0;i+k<=a.length;i++){long s=0;boolean ok=true;for(int j=i;j<i+k;j++){s+=a[j];for(int t=i;t<j;t++){if(a[t]==a[j]){ok=false;}}}if(ok){best=Math.max(best,s);}}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.maximumSumDistinctWindow(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-two-windows",
+    "title": "Maximum Two Disjoint Windows",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Choose two disjoint contiguous windows of length k. Return their maximum combined sum.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 3 4 2\n",
+        "output": "10"
+      },
+      {
+        "input": "5 4 1 2 5 6 2\n",
+        "output": "16"
+      },
+      {
+        "input": "4 -1 -2 -3 -4 1\n",
+        "output": "-3"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxTwoWindows(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long best=Long.MIN_VALUE;for(int i=0;i+k<=a.length;i++){long s=0;for(int t=i;t<i+k;t++){s+=a[t];}for(int j=i+k;j+k<=a.length;j++){long v=s;for(int t=j;t<j+k;t++){v+=a[t];}best=Math.max(best,v);}}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.maxTwoWindows(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-alternating-sum",
+    "title": "Maximum Alternating Subsequence Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Choose a subsequence and alternately add and subtract its values, starting with addition. Maximize the result.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 4 2 5 3\n",
+        "output": "7"
+      },
+      {
+        "input": "4 1 2 3 4\n",
+        "output": "4"
+      },
+      {
+        "input": "3 5 1 2\n",
+        "output": "6"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxAlternatingSum(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long plus=0,minus=0;for(int x:a){long p=Math.max(plus,minus+x);long m=Math.max(minus,plus-x);plus=p;minus=m;}return plus;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxAlternatingSum(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-arithmetic",
+    "title": "Longest Arithmetic Slice",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Count contiguous arithmetic slices of length at least three.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 3 4\n",
+        "output": "3"
+      },
+      {
+        "input": "5 1 3 5 7 9\n",
+        "output": "6"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestArithmetic(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0,b=0;for(int i=2;i<a.length;i++){if((long)a[i]-a[i-1]==(long)a[i-1]-a[i-2]){c++;b+=c;}else{c=0;}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.longestArithmetic(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "arithmetic-progression",
+    "title": "Can Rearrange to Arithmetic Progression",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Return 1 if the values can be rearranged into an arithmetic progression, otherwise 0.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 3 5 1\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 2 4\n",
+        "output": "0"
+      },
+      {
+        "input": "3 2 2 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long arithmeticProgression(int[] a)",
+      "stub": "return 0L;",
+      "solution": "if(a.length<3){return 1;}int[] b=a.clone();sort(b);long d=(long)b[1]-b[0];for(int i=2;i<b.length;i++){if((long)b[i]-b[i-1]!=d){return 0;}}return 1;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.arithmeticProgression(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-removals-range",
+    "title": "Minimum Removals for Bounded Range",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Remove the fewest elements so the remaining maximum minus minimum is at most k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 2 3 4 5 3\n",
+        "output": "1"
+      },
+      {
+        "input": "4 1 1 8 9 3\n",
+        "output": "2"
+      },
+      {
+        "input": "1 4 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumRemovalsRange(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);int l=0,best=0;for(int r=0;r<b.length;r++){while((long)b[r]-b[l]>k){l++;}best=Math.max(best,r-l+1);}return b.length-best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.minimumRemovalsRange(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "min-swaps-ones",
+    "title": "Minimum Swaps to Group Ones",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Given a binary array, find the minimum swaps needed to group all ones into one contiguous block.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 0 1 0 1\n",
+        "output": "1"
+      },
+      {
+        "input": "3 0 0 0\n",
+        "output": "0"
+      },
+      {
+        "input": "4 1 1 0 0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minSwapsOnes(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=0;for(int x:a){n+=x;}if(n==0){return 0;}int s=0;for(int i=0;i<n;i++){s+=a[i];}int b=s;for(int i=n;i<a.length;i++){s+=a[i]-a[i-n];b=Math.max(b,s);}return n-b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minSwapsOnes(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "min-size-sum",
+    "title": "Minimum Size Subarray Sum",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "For positive array values and positive k, find the shortest contiguous subarray with sum at least k, or zero.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 2 3 1 2 4 3 7\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 1 1 4\n",
+        "output": "0"
+      },
+      {
+        "input": "1 5 5\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long minSizeSum(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int l=0,b=a.length+1;long s=0;for(int r=0;r<a.length;r++){s+=a[r];while(s>=k&&l<=r){b=Math.min(b,r-l+1);s-=a[l++];}}return b>a.length?0:b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.minSizeSum(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-at-most-k-distinct",
+    "title": "Longest Window with K Distinct Values",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Find the longest contiguous window containing at most k distinct values.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 2 1 2 3 3\n",
+        "output": "5"
+      },
+      {
+        "input": "3 1 2 3 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 0 0 2\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestAtMostKDistinct(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int b=0;for(int l=0;l<a.length;l++){int distinct=0;for(int r=l;r<a.length;r++){boolean first=true;for(int j=l;j<r;j++){if(a[j]==a[r]){first=false;}}if(first){distinct++;}if(distinct>k){break;}b=Math.max(b,r-l+1);}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.longestAtMostKDistinct(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-ones-k-flips",
+    "title": "Max Consecutive Ones III",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "For a binary array, find the longest run of ones after at most k flips.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 0 1 1 0 1 3\n",
+        "output": "6"
+      },
+      {
+        "input": "3 0 0 1 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 1 1 2\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestOnesKFlips(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int l=0,z=0,b=0;for(int r=0;r<a.length;r++){if(a[r]==0){z++;}while(z>k){if(a[l++]==0){z--;}}b=Math.max(b,r-l+1);}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.longestOnesKFlips(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "maximum-turbulence",
+    "title": "Longest Turbulent Subarray",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Return the longest contiguous run whose adjacent comparisons alternate between strictly greater and strictly smaller.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "9 9 4 2 10 7 8 8 1 9\n",
+        "output": "5"
+      },
+      {
+        "input": "2 4 4\n",
+        "output": "1"
+      },
+      {
+        "input": "4 1 2 1 2\n",
+        "output": "4"
+      }
+    ],
+    "typed": {
+      "signature": "static long maximumTurbulence(int[] a)",
+      "stub": "return 0L;",
+      "solution": "if(a.length==0){return 0;}int up=1,down=1,b=1;for(int i=1;i<a.length;i++){int u=a[i]>a[i-1]?down+1:1;int d=a[i]<a[i-1]?up+1:1;up=u;down=d;b=Math.max(b,Math.max(up,down));}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maximumTurbulence(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-stock-two-transactions",
+    "title": "Stock Profit with Two Transactions",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Given daily prices, maximize profit using at most two buy-and-sell transactions. Sell before buying again.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "8 3 3 5 0 0 3 1 4\n",
+        "output": "6"
+      },
+      {
+        "input": "5 1 2 3 4 5\n",
+        "output": "4"
+      },
+      {
+        "input": "3 7 6 4\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxStockTwoTransactions(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long buy1=Long.MIN_VALUE/2,buy2=Long.MIN_VALUE/2,sell1=0,sell2=0;for(int x:a){buy1=Math.max(buy1,-(long)x);sell1=Math.max(sell1,buy1+x);buy2=Math.max(buy2,sell1-x);sell2=Math.max(sell2,buy2+x);}return sell2;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxStockTwoTransactions(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "stock-unlimited",
+    "title": "Unlimited Stock Transactions",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Given daily prices, maximize profit using any number of buy-and-sell transactions. Sell before buying again.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 7 1 5 3 6 4\n",
+        "output": "7"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 7 6 4\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long stockUnlimited(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0;for(int i=1;i<a.length;i++){if(a[i]>a[i-1]){s+=(long)a[i]-a[i-1];}}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.stockUnlimited(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "stock-cooldown",
+    "title": "Stock Profit with Cooldown",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Maximize stock profit with unlimited transactions. After selling, wait one day before buying again.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 2 3 0 2\n",
+        "output": "3"
+      },
+      {
+        "input": "1 1\n",
+        "output": "0"
+      },
+      {
+        "input": "3 5 4 3\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long stockCooldown(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long hold=Long.MIN_VALUE/2,sold=0,rest=0;for(int x:a){long h=Math.max(hold,rest-x);long s=hold+x;rest=Math.max(rest,sold);hold=h;sold=s;}return Math.max(rest,sold);",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.stockCooldown(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "delete-and-earn",
+    "title": "Delete and Earn",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "For nonnegative values, choosing a value earns its sum across the array and removes all values one smaller or larger. Maximize points.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 3 4 2\n",
+        "output": "6"
+      },
+      {
+        "input": "6 2 2 3 3 3 4\n",
+        "output": "9"
+      },
+      {
+        "input": "1 0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long deleteAndEarn(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int max=0;for(int x:a){max=Math.max(max,x);}long[] count=new long[max+1];for(int x:a){count[x]+=x;}long p=0,q=0;for(long v:count){long n=Math.max(q,p+v);p=q;q=n;}return q;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.deleteAndEarn(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "min-cost-path-linear",
+    "title": "Minimum Cost Jump Up To K",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Reach the end by landing on a cell one to k positions ahead. Pay each landed cell's cost; minimize total cost.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 2 4 1 3\n",
+        "output": "3"
+      },
+      {
+        "input": "3 1 9 1 3\n",
+        "output": "1"
+      },
+      {
+        "input": "0 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minCostPathLinear(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] d=new long[a.length+1];for(int i=1;i<=a.length;i++){d[i]=Long.MAX_VALUE/2;for(int j=1;j<=k&&j<=i;j++){d[i]=Math.min(d[i],d[i-j]+a[i-1]);}}return d[a.length];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.minCostPathLinear(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "partition-equal-subset",
+    "title": "Partition Equal Subset Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "For nonnegative values, return 1 if the array can be partitioned into two subsets with equal sums, otherwise 0.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 5 11 5\n",
+        "output": "1"
+      },
+      {
+        "input": "4 1 2 3 5\n",
+        "output": "0"
+      },
+      {
+        "input": "2 2 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long partitionEqualSubset(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;for(int x:a){s+=x;}if(s%2!=0){return 0;}boolean[] d=new boolean[s/2+1];d[0]=true;for(int x:a){for(int j=s/2;j>=x;j--){d[j]=d[j]||d[j-x];}}return d[s/2]?1:0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.partitionEqualSubset(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "target-sum-ways",
+    "title": "Target Sum Ways",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Assign + or - to each nonnegative value. Count assignments with sum k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 1 1 1 1 3\n",
+        "output": "5"
+      },
+      {
+        "input": "3 0 0 1 3\n",
+        "output": "0"
+      },
+      {
+        "input": "2 2 3 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long targetSumWays(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int s=0;for(int x:a){s+=x;}if(Math.abs(k)>s||(s+k)%2!=0){return 0;}int t=(s+k)/2;long[] d=new long[t+1];d[0]=1;for(int x:a){for(int j=t;j>=x;j--){d[j]+=d[j-x];}}return d[t];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.targetSumWays(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-alternating-run",
+    "title": "Longest Alternating Parity Run",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "description": "Return the longest contiguous run in which adjacent values have different parity.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 3 4\n",
+        "output": "4"
+      },
+      {
+        "input": "2 2 4\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestAlternatingRun(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0,b=0;for(int i=0;i<a.length;i++){c=i>0&&((a[i]^a[i-1])&1)!=0?c+1:1;b=Math.max(b,c);}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.longestAlternatingRun(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-consecutive-run",
+    "title": "Longest Consecutive Sequence Length",
+    "topic": "Hashing",
+    "difficulty": "Medium",
+    "description": "Return the length of the longest sequence of consecutive integers in the array, regardless of order.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 100 4 200 1 3 2\n",
+        "output": "4"
+      },
+      {
+        "input": "3 0 0 1\n",
+        "output": "2"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestConsecutiveRun(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);int c=0,best=0;for(int i=0;i<b.length;i++){if(i>0&&b[i]==b[i-1]){continue;}c=i>0&&(long)b[i]==(long)b[i-1]+1?c+1:1;best=Math.max(best,c);}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.longestConsecutiveRun(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "kth-smallest",
+    "title": "Kth Smallest Value",
+    "topic": "Heaps",
+    "difficulty": "Medium",
+    "description": "Return the k-th smallest value, counting duplicates. k is one-based.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 7 2 4 1 2\n",
+        "output": "2"
+      },
+      {
+        "input": "3 3 3 1 2\n",
+        "output": "3"
+      },
+      {
+        "input": "1 8 1\n",
+        "output": "8"
+      }
+    ],
+    "typed": {
+      "signature": "static long kthSmallest(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);return b[k-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.kthSmallest(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "kth-largest-distinct",
+    "title": "Kth Largest Distinct Value",
+    "topic": "Heaps",
+    "difficulty": "Medium",
+    "description": "Return the k-th largest distinct value or -1 if there are fewer than k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 4 1 4 2 3 2\n",
+        "output": "3"
+      },
+      {
+        "input": "3 5 5 2 2\n",
+        "output": "2"
+      },
+      {
+        "input": "1 1 1\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long kthLargestDistinct(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);int c=0;for(int i=b.length-1;i>=0;i--){if(i==b.length-1||b[i]!=b[i+1]){c++;if(c==k){return b[i];}}}return -1;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.kthLargestDistinct(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "count-inversions",
+    "title": "Count Inversions",
+    "topic": "Divide and Conquer",
+    "difficulty": "Medium",
+    "description": "Count index pairs i < j for which a[i] > a[j].",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 2 4 1 3 5\n",
+        "output": "3"
+      },
+      {
+        "input": "3 3 2 1\n",
+        "output": "3"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long countInversions(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long c=0;for(int i=0;i<a.length;i++){for(int j=i+1;j<a.length;j++){if(a[i]>a[j]){c++;}}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.countInversions(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "pair-sum-equal-target",
+    "title": "Count Pairs with Target Sum",
+    "topic": "Hashing",
+    "difficulty": "Medium",
+    "description": "Count index pairs i < j whose values sum to k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 3 4 3\n",
+        "output": "1"
+      },
+      {
+        "input": "3 2 2 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "0 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long pairSumEqualTarget(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long c=0;for(int i=0;i<a.length;i++){for(int j=0;j<i;j++){if((long)a[i]+a[j]==k){c++;}}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.pairSumEqualTarget(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-product-pair",
+    "title": "Maximum Product of Two Values",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Return the maximum product of two distinct indices. At least two values are provided.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 -5 -4 1 2\n",
+        "output": "20"
+      },
+      {
+        "input": "2 2 3\n",
+        "output": "6"
+      },
+      {
+        "input": "3 -3 1 2\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxProductPair(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long b=Long.MIN_VALUE;for(int i=0;i<a.length;i++){for(int j=0;j<i;j++){b=Math.max(b,(long)a[i]*a[j]);}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxProductPair(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "count-smaller-right",
+    "title": "Count Smaller Values to Right",
+    "topic": "Divide and Conquer",
+    "difficulty": "Medium",
+    "description": "Return the total number of pairs where a later value is smaller than an earlier value.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 5 2 6 1\n",
+        "output": "4"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long countSmallerRight(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long c=0;for(int i=0;i<a.length;i++){for(int j=i+1;j<a.length;j++){if(a[j]<a[i]){c++;}}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.countSmallerRight(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "reverse-pairs-count",
+    "title": "Reverse Pairs",
+    "topic": "Divide and Conquer",
+    "difficulty": "Medium",
+    "description": "Count index pairs i < j for which a[i] is greater than twice a[j].",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 3 2 3 1\n",
+        "output": "2"
+      },
+      {
+        "input": "5 2 4 3 5 1\n",
+        "output": "3"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long reversePairsCount(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long c=0;for(int i=0;i<a.length;i++){for(int j=i+1;j<a.length;j++){if(a[i]>2L*a[j]){c++;}}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.reversePairsCount(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-distance-same",
+    "title": "Maximum Distance Between Equal Values",
+    "topic": "Hashing",
+    "difficulty": "Medium",
+    "description": "Return the greatest distance between indices containing the same value, or zero if none repeat.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 2 1 3 1\n",
+        "output": "4"
+      },
+      {
+        "input": "2 2 2\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxDistanceSame(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int b=0;for(int i=0;i<a.length;i++){for(int j=i+1;j<a.length;j++){if(a[i]==a[j]){b=Math.max(b,j-i);}}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxDistanceSame(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-operations-increasing",
+    "title": "Minimum Increments to Make Increasing",
+    "topic": "Greedy",
+    "difficulty": "Medium",
+    "description": "Return the minimum total unit increments needed to make the array strictly increasing.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "3 3 2 1\n",
+        "output": "6"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumOperationsIncreasing(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long prev=a.length>0?a[0]:0,s=0;for(int i=1;i<a.length;i++){long v=Math.max((long)a[i],prev+1);s+=v-a[i];prev=v;}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minimumOperationsIncreasing(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-absolute-sum-difference",
+    "title": "Minimum Absolute Sum Difference",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Input is a sequence of (source,target) pairs. Replace at most one source with any source value and minimize total absolute difference.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 5 7 3\n",
+        "output": "4"
+      },
+      {
+        "input": "4 2 2 2 4\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumAbsoluteSumDifference(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0,b=0;for(int i=0;i<a.length/2;i++){int x=a[2*i],y=a[2*i+1];long d=Math.abs((long)x-y);s+=d;for(int v:a){b=Math.max(b,d-Math.abs((long)v-y));}}return s-b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minimumAbsoluteSumDifference(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-distance-index",
+    "title": "Maximum Index Distance With Ordered Values",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Find the largest j-i for indices i <= j with a[i] <= a[j].",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 3 5 4 2 3\n",
+        "output": "4"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 3 2 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxDistanceIndex(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int b=0;for(int i=0;i<a.length;i++){for(int j=i;j<a.length;j++){if(a[i]<=a[j]){b=Math.max(b,j-i);}}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxDistanceIndex(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-swaps-sorted",
+    "title": "Minimum Adjacent Swaps to Sort",
+    "topic": "Greedy",
+    "difficulty": "Medium",
+    "description": "Find the minimum number of adjacent swaps needed to sort the array in ascending order.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 3 2 1\n",
+        "output": "3"
+      },
+      {
+        "input": "3 1 1 2\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumSwapsSorted(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long c=0;for(int i=0;i<a.length;i++){for(int j=i+1;j<a.length;j++){if(a[i]>a[j]){c++;}}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minimumSwapsSorted(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-ones-after-deletion",
+    "title": "Longest Equal Run After One Deletion",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Delete one element and return the longest contiguous run of equal values in the remaining array.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 1 2 1\n",
+        "output": "3"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "1"
+      },
+      {
+        "input": "3 2 2 2\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxOnesAfterDeletion(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int b=0;for(int i=0;i<a.length;i++){int c=0,miss=0;for(int j=i;j<a.length;j++){if(a[j]==a[i]){c++;}else{miss++;}if(miss>1){break;}b=Math.max(b,c);}}return Math.min(b,Math.max(0,a.length-1));",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxOnesAfterDeletion(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "count-fixed-bound-subarrays",
+    "title": "Count Fixed Boundary Subarrays",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Count subarrays with minimum 0 and maximum k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 0 2 0 1 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "2 0 0 2\n",
+        "output": "0"
+      },
+      {
+        "input": "2 2 2 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long countFixedBoundSubarrays(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long c=0;int lo=-1,hi=-1,bad=-1;for(int i=0;i<a.length;i++){if(a[i]<0||a[i]>k){bad=i;}if(a[i]==0){lo=i;}if(a[i]==k){hi=i;}c+=Math.max(0,Math.min(lo,hi)-bad);}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.countFixedBoundSubarrays(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "sum-subarray-minimums",
+    "title": "Sum of Subarray Minimums",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "description": "Return the sum of the minimum value of every nonempty contiguous subarray.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 1 2 4\n",
+        "output": "17"
+      },
+      {
+        "input": "2 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long sumSubarrayMinimums(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0;for(int i=0;i<a.length;i++){int m=a[i];for(int j=i;j<a.length;j++){m=Math.min(m,a[j]);s+=m;}}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.sumSubarrayMinimums(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "sum-subarray-maximums",
+    "title": "Sum of Subarray Maximums",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "description": "Return the sum of the maximum value of every nonempty contiguous subarray.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 1 2 4\n",
+        "output": "30"
+      },
+      {
+        "input": "2 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long sumSubarrayMaximums(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0;for(int i=0;i<a.length;i++){int m=a[i];for(int j=i;j<a.length;j++){m=Math.max(m,a[j]);s+=m;}}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.sumSubarrayMaximums(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-penalty-split",
+    "title": "Minimum Prefix Split Penalty",
+    "topic": "Prefix Sums",
+    "difficulty": "Medium",
+    "description": "Split into two nonempty parts minimizing the absolute difference of sums.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 3 4\n",
+        "output": "2"
+      },
+      {
+        "input": "3 5 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "2 2 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumPenaltySplit(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long total=0,left=0,b=Long.MAX_VALUE;for(int x:a){total+=x;}for(int i=0;i+1<a.length;i++){left+=a[i];b=Math.min(b,Math.abs(total-2*left));}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minimumPenaltySplit(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-sum-at-most-k",
+    "title": "Maximum Subarray Sum at Most K",
+    "topic": "Prefix Sums",
+    "difficulty": "Medium",
+    "description": "Find the largest nonempty subarray sum at most k, or zero when none exists.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 0 1 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 2 -1 3 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 -2 -1 2\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxSumAtMostK(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long b=Long.MIN_VALUE;for(int i=0;i<a.length;i++){long s=0;for(int j=i;j<a.length;j++){s+=a[j];if(s<=k){b=Math.max(b,s);}}}return b==Long.MIN_VALUE?0:b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.maxSumAtMostK(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-swaps-group-k",
+    "title": "Minimum Swaps to Group Small Values",
+    "topic": "Sliding Window",
+    "difficulty": "Medium",
+    "description": "Group all values at most k into a contiguous block. Return the minimum number of swaps between any two positions.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 2 1 4 3 2 3\n",
+        "output": "1"
+      },
+      {
+        "input": "3 5 6 7 3\n",
+        "output": "0"
+      },
+      {
+        "input": "2 1 1 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumSwapsGroupK(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int n=0;for(int x:a){if(x<=k){n++;}}if(n==0){return 0;}int s=0;for(int i=0;i<n;i++){if(a[i]>k){s++;}}int b=s;for(int i=n;i<a.length;i++){if(a[i]>k){s++;}if(a[i-n]>k){s--;}b=Math.min(b,s);}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.minimumSwapsGroupK(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "longest-mountain",
+    "title": "Longest Mountain Array",
+    "topic": "Two Pointers",
+    "difficulty": "Medium",
+    "description": "Find the longest contiguous run that strictly increases and then strictly decreases, with at least one step in each direction.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 2 1 4 7 3 2 5\n",
+        "output": "5"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long longestMountain(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int b=0;for(int i=1;i+1<a.length;i++){if(a[i]>a[i-1]&&a[i]>a[i+1]){int l=i,r=i;while(l>0&&a[l]>a[l-1]){l--;}while(r+1<a.length&&a[r]>a[r+1]){r++;}b=Math.max(b,r-l+1);}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.longestMountain(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "peak-count",
+    "title": "Count Strict Peaks",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Count interior positions whose value is strictly greater than both neighbors.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 3 1 4 1\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long peakCount(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int c=0;for(int i=1;i+1<a.length;i++){if(a[i]>a[i-1]&&a[i]>a[i+1]){c++;}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.peakCount(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "topic": "Two Pointers",
+    "difficulty": "Medium",
+    "description": "Given nonnegative bar heights of width one, return the total trapped rainwater.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "12 0 1 0 2 1 0 1 3 2 1 2 1\n",
+        "output": "6"
+      },
+      {
+        "input": "6 4 2 0 3 2 5\n",
+        "output": "9"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long trappingRainWater(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long s=0;int l=0,r=a.length-1,lo=0,hi=0;while(l<=r){if(lo<=hi){lo=Math.max(lo,a[l]);s+=lo-a[l++];}else{hi=Math.max(hi,a[r]);s+=hi-a[r--];}}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.trappingRainWater(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "largest-rectangle-histogram",
+    "title": "Largest Rectangle in Histogram",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "description": "Given nonnegative bar heights of width one, return the largest rectangle area in the histogram.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 2 1 5 6 2 3\n",
+        "output": "10"
+      },
+      {
+        "input": "2 2 4\n",
+        "output": "4"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long largestRectangleHistogram(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long b=0;for(int i=0;i<a.length;i++){int h=a[i];for(int j=i;j<a.length;j++){h=Math.min(h,a[j]);b=Math.max(b,(long)h*(j-i+1));}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.largestRectangleHistogram(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "min-arrows-intervals",
+    "title": "Minimum Arrows for Intervals",
+    "topic": "Greedy",
+    "difficulty": "Medium",
+    "description": "Each pair is a closed interval. Find the minimum number of points needed to hit every interval.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 3 2 4 5 6\n",
+        "output": "2"
+      },
+      {
+        "input": "4 1 2 2 3\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minArrowsIntervals(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length/2;int[] end=new int[n];for(int i=0;i<n;i++){end[i]=a[2*i+1];}sort(end);int c=0;long p=Long.MIN_VALUE;for(int e:end){boolean covered=false;for(int i=0;i<n;i++){if(a[2*i+1]==e&&a[2*i]<=p){covered=true;}}if(!covered){c++;p=e;}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minArrowsIntervals(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "interval-overlap-count",
+    "title": "Count Overlapping Interval Pairs",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "description": "Read consecutive values as inclusive interval endpoints [start,end]. Count pairs of intervals that overlap.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 3 2 4 5 6\n",
+        "output": "1"
+      },
+      {
+        "input": "4 1 2 2 3\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long intervalOverlapCount(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long c=0;for(int i=0;i+1<a.length;i+=2){for(int j=0;j<i;j+=2){if(a[i]<=a[j+1]&&a[j]<=a[i+1]){c++;}}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.intervalOverlapCount(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "minimum-absolute-moves-median",
+    "title": "Minimum Moves to Equal Array",
+    "topic": "Greedy",
+    "difficulty": "Medium",
+    "description": "Find the minimum total unit increments or decrements needed to make all values equal.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 10 2\n",
+        "output": "9"
+      },
+      {
+        "input": "1 4\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long minimumAbsoluteMovesMedian(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);long s=0;for(int x:b){s+=Math.abs((long)x-b[b.length/2]);}return s;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.minimumAbsoluteMovesMedian(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "max-subsequence-score",
+    "title": "Maximum Prefix Score",
+    "topic": "Greedy",
+    "difficulty": "Medium",
+    "description": "Choose a prefix of the descending sorted array. Maximize prefix sum times prefix length, allowing the empty prefix.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 3 4 2\n",
+        "output": "40"
+      },
+      {
+        "input": "2 5 5\n",
+        "output": "20"
+      },
+      {
+        "input": "2 -2 -1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long maxSubsequenceScore(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);long s=0,best=0;for(int i=b.length-1;i>=0;i--){s+=b[i];best=Math.max(best,s*(b.length-i));}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.maxSubsequenceScore(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "count-smaller-than-k",
+    "title": "Count Pairs Less Than K",
+    "topic": "Two Pointers",
+    "difficulty": "Medium",
+    "description": "Count index pairs i < j whose sum is strictly less than k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 3 4 3\n",
+        "output": "0"
+      },
+      {
+        "input": "3 0 0 0 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 -3 2 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long countSmallerThanK(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);int l=0,r=b.length-1;long c=0;while(l<r){if((long)b[l]+b[r]<k){c+=r-l;l++;}else{r--;}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.countSmallerThanK(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-median-two-arrays",
+    "title": "Median of Two Sorted Arrays",
+    "topic": "Binary Search",
+    "difficulty": "Hard",
+    "description": "Input starts with the length of the first sorted array, followed by that array and a second sorted array. Return twice the median as an integer. At least one value exists.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 2 1 3 2 4\n",
+        "output": "5"
+      },
+      {
+        "input": "4 1 2 1 3\n",
+        "output": "4"
+      },
+      {
+        "input": "3 0 1 7\n",
+        "output": "8"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMedianTwoArrays(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a[0],m=a.length-n-1,i=1,j=n+1;int x=0,y=0;for(int t=0;t<=(n+m)/2;t++){x=y;if(j>=a.length||(i<=n&&a[i]<=a[j])){y=a[i++];}else{y=a[j++];}}if((n+m)%2==1){return 2L*y;}return (long)x+y;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMedianTwoArrays(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-shortest-subarray",
+    "title": "Shortest Subarray at Least K",
+    "topic": "Prefix Sums",
+    "difficulty": "Hard",
+    "description": "Find the shortest nonempty subarray with sum at least k, or -1. Aim for O(n).",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 2 -1 2 3\n",
+        "output": "3"
+      },
+      {
+        "input": "2 1 2 2\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 -2 3 3\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardShortestSubarray(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int b=a.length+1;for(int i=0;i<a.length;i++){long s=0;for(int j=i;j<a.length;j++){s+=a[j];if(s>=k){b=Math.min(b,j-i+1);}}}return b>a.length?-1:b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardShortestSubarray(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-longest-valid-parentheses",
+    "title": "Longest Valid Parentheses",
+    "topic": "Stacks",
+    "difficulty": "Hard",
+    "description": "Encode '(' as 0 and ')' as 1. Find the longest contiguous valid parentheses substring.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 0 1 0\n",
+        "output": "2"
+      },
+      {
+        "input": "4 0 0 1 1\n",
+        "output": "4"
+      },
+      {
+        "input": "3 1 0 1\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardLongestValidParentheses(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length,b=0;int[] d=new int[n];for(int i=1;i<n;i++){if(a[i]==1){int j=i-d[i-1]-1;if(j>=0&&a[j]==0){d[i]=d[i-1]+2+(j>0?d[j-1]:0);b=Math.max(b,d[i]);}}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardLongestValidParentheses(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-first-missing-positive",
+    "title": "First Missing Positive",
+    "topic": "Arrays",
+    "difficulty": "Hard",
+    "description": "Return the smallest positive integer absent from the array.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 4 -1 1\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 2 0\n",
+        "output": "3"
+      },
+      {
+        "input": "2 7 8\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardFirstMissingPositive(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int[] b=a.clone();sort(b);int v=1;for(int x:b){if(x==v){v++;}}return v;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardFirstMissingPositive(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-maximum-rectangle",
+    "title": "Maximum Rectangle of Ones",
+    "topic": "Matrices",
+    "difficulty": "Hard",
+    "description": "The flat array encodes a binary matrix in row-major order with k columns. Find the largest all-ones rectangle area.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 0 1 1 1 1 3\n",
+        "output": "3"
+      },
+      {
+        "input": "4 1 1 1 1 2\n",
+        "output": "4"
+      },
+      {
+        "input": "2 0 0 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaximumRectangle(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int w=k,n=a.length/w,b=0;for(int top=0;top<n;top++){int[] h=new int[w];for(int bot=top;bot<n;bot++){for(int c=0;c<w;c++){h[c]+=a[bot*w+c];}int run=0;for(int c=0;c<w;c++){run=h[c]==bot-top+1?run+1:0;b=Math.max(b,run*(bot-top+1));}}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMaximumRectangle(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-sliding-median",
+    "title": "Sliding Window Median Doubled",
+    "topic": "Heaps",
+    "difficulty": "Hard",
+    "description": "For each window of length k, double its median and sum those doubled medians.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "8 1 3 -1 -3 5 3 6 7 3\n",
+        "output": "26"
+      },
+      {
+        "input": "3 2 2 2 2\n",
+        "output": "8"
+      },
+      {
+        "input": "1 5 1\n",
+        "output": "10"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardSlidingMedian(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] b=new long[a.length-k+1];int[] w=new int[k];long sum=0;for(int i=0;i+k<=a.length;i++){for(int j=0;j<k;j++){w[j]=a[i+j];}sort(w);sum+=(long)w[(k-1)/2]+w[k/2];}return sum;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardSlidingMedian(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-max-sum-three-windows",
+    "title": "Maximum Three Windows",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Choose three nonoverlapping windows of length k and maximize their combined sum. At least 3k elements exist.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "8 1 2 1 2 6 7 5 1 2\n",
+        "output": "23"
+      },
+      {
+        "input": "3 1 1 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "3 -1 -2 -3 1\n",
+        "output": "-6"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaxSumThreeWindows(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] p=new long[a.length+1];for(int i=0;i<a.length;i++){p[i+1]=p[i]+a[i];}long best=Long.MIN_VALUE;for(int i=0;i+3*k<=a.length;i++){for(int j=i+k;j+2*k<=a.length;j++){for(int t=j+k;t+k<=a.length;t++){best=Math.max(best,p[i+k]-p[i]+p[j+k]-p[j]+p[t+k]-p[t]);}}}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMaxSumThreeWindows(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-split-largest",
+    "title": "Split Array Minimax",
+    "topic": "Binary Search",
+    "difficulty": "Hard",
+    "description": "Split nonnegative values into k nonempty contiguous parts, minimizing the largest part sum.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 7 2 5 10 8 2\n",
+        "output": "18"
+      },
+      {
+        "input": "5 1 2 3 4 5 3\n",
+        "output": "6"
+      },
+      {
+        "input": "2 0 0 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardSplitLargest(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long lo=0,hi=0;for(int x:a){lo=Math.max(lo,x);hi+=x;}while(lo<hi){long m=lo+(hi-lo)/2,s=0;int parts=1;for(int x:a){if(s+x>m){parts++;s=0;}s+=x;}if(parts<=k){hi=m;}else{lo=m+1;}}return lo;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardSplitLargest(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-kth-subarray-sum",
+    "title": "Kth Smallest Subarray Sum",
+    "topic": "Binary Search",
+    "difficulty": "Hard",
+    "description": "Return the k-th smallest nonempty subarray sum of nonnegative values, counting duplicates.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3 5\n",
+        "output": "5"
+      },
+      {
+        "input": "3 2 1 4 4\n",
+        "output": "4"
+      },
+      {
+        "input": "2 1 1 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardKthSubarraySum(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long lo=0,hi=0;for(int x:a){lo=Math.max(lo,x);hi+=x;}lo=0;while(lo<hi){long m=lo+(hi-lo)/2,c=0,s=0;int l=0;for(int r=0;r<a.length;r++){s+=a[r];while(s>m){s-=a[l++];}c+=r-l+1;}if(c>=k){hi=m;}else{lo=m+1;}}return lo;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardKthSubarraySum(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-max-sum-no-overlap",
+    "title": "Maximum Nonoverlapping Subarray Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Choose any number of disjoint windows of length k. Maximize their total sum, allowing no windows.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 2 3 4 5 2\n",
+        "output": "14"
+      },
+      {
+        "input": "4 5 -2 4 4 2\n",
+        "output": "11"
+      },
+      {
+        "input": "2 -1 -2 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaxSumNoOverlap(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] d=new long[a.length+1];for(int i=k;i<=a.length;i++){long s=0;for(int j=i-k;j<i;j++){s+=a[j];}d[i]=Math.max(d[i-1],d[i-k]+s);}return d[a.length];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMaxSumNoOverlap(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-count-range-sums",
+    "title": "Count Range Sum",
+    "topic": "Divide and Conquer",
+    "difficulty": "Hard",
+    "description": "Count nonempty subarrays whose sum lies in [0,k].",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 -2 5 -1 3\n",
+        "output": "2"
+      },
+      {
+        "input": "2 0 0 2\n",
+        "output": "3"
+      },
+      {
+        "input": "3 1 -1 2 3\n",
+        "output": "5"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardCountRangeSums(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long c=0;for(int i=0;i<a.length;i++){long s=0;for(int j=i;j<a.length;j++){s+=a[j];if(s>=0&&s<=k){c++;}}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardCountRangeSums(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-maximum-xor",
+    "title": "Maximum XOR Pair",
+    "topic": "Bit Manipulation",
+    "difficulty": "Hard",
+    "description": "Find the maximum XOR of two distinct nonnegative array elements, or zero if fewer than two.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 3 10 5 25 2 8\n",
+        "output": "28"
+      },
+      {
+        "input": "2 0 0\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaximumXor(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int best=0;for(int i=0;i<a.length;i++){for(int j=0;j<i;j++){best=Math.max(best,a[i]^a[j]);}}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMaximumXor(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-kth-xor",
+    "title": "Kth Largest Subarray XOR",
+    "topic": "Bit Manipulation",
+    "difficulty": "Hard",
+    "description": "List XOR values of all nonempty subarrays. Return the k-th largest, counting duplicates.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 2 3 1 3\n",
+        "output": "2"
+      },
+      {
+        "input": "2 1 2 2\n",
+        "output": "2"
+      },
+      {
+        "input": "1 4 1\n",
+        "output": "4"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardKthXor(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;int[] v=new int[n*(n+1)/2];int p=0;for(int i=0;i<n;i++){int x=0;for(int j=i;j<n;j++){x^=a[j];v[p++]=x;}}sort(v);return v[p-k];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardKthXor(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-maximum-rectangle-sum",
+    "title": "Maximum Submatrix Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "The array is a row-major matrix with k columns. Find the maximum sum of a nonempty rectangular submatrix.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 -2 3 4 2\n",
+        "output": "7"
+      },
+      {
+        "input": "6 1 2 3 4 5 6 3\n",
+        "output": "21"
+      },
+      {
+        "input": "2 -2 -1 1\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaximumRectangleSum(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int w=k,n=a.length/w;long best=Long.MIN_VALUE;for(int top=0;top<n;top++){long[] col=new long[w];for(int bot=top;bot<n;bot++){for(int c=0;c<w;c++){col[c]+=a[bot*w+c];}long s=0;for(long x:col){s=Math.max(x,s+x);best=Math.max(best,s);}}}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMaximumRectangleSum(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-burst-balloons",
+    "title": "Burst Balloons",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Burst nonnegative balloons. Each earns left neighbor times value times right neighbor, with virtual 1 at both ends. Maximize coins.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 1 5 8\n",
+        "output": "167"
+      },
+      {
+        "input": "2 1 5\n",
+        "output": "10"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardBurstBalloons(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;long[][] d=new long[n+2][n+2];for(int len=1;len<=n;len++){for(int l=1;l+len-1<=n;l++){int r=l+len-1;long left=l==1?1:a[l-2],right=r==n?1:a[r];for(int t=l;t<=r;t++){d[l][r]=Math.max(d[l][r],d[l][t-1]+d[t+1][r]+left*a[t-1]*right);}}}return d[1][n];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardBurstBalloons(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-chessboard-paths",
+    "title": "Obstacle Grid Paths",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "A row-major binary grid has k columns; 1 is blocked. Count paths from top-left to bottom-right moving right or down.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 0 0 0 1 0 0 3\n",
+        "output": "2"
+      },
+      {
+        "input": "4 0 0 0 0 2\n",
+        "output": "2"
+      },
+      {
+        "input": "1 1 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardChessboardPaths(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int w=k,n=a.length/w;long[] d=new long[w];d[0]=1;for(int r=0;r<n;r++){for(int c=0;c<w;c++){if(a[r*w+c]!=0){d[c]=0;}else if(c>0){d[c]+=d[c-1];}}}return d[w-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardChessboardPaths(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-largest-square",
+    "title": "Largest Square in Binary Matrix",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "The flat binary matrix has k columns. Return the area of the largest all-ones square.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 0 1 1 1 1 3\n",
+        "output": "1"
+      },
+      {
+        "input": "4 1 1 1 1 2\n",
+        "output": "4"
+      },
+      {
+        "input": "1 0 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardLargestSquare(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int w=k,n=a.length/w,b=0;int[] d=new int[w+1];for(int r=0;r<n;r++){int prev=0;for(int c=1;c<=w;c++){int old=d[c];d[c]=a[r*w+c-1]==1?1+Math.min(prev,Math.min(d[c],d[c-1])):0;prev=old;b=Math.max(b,d[c]*d[c]);}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardLargestSquare(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-min-path-grid",
+    "title": "Minimum Grid Path Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Find minimum cost from top-left to bottom-right of a row-major grid with k columns, moving right or down.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "9 1 3 1 1 5 1 4 2 1 3\n",
+        "output": "7"
+      },
+      {
+        "input": "4 1 2 3 4 2\n",
+        "output": "7"
+      },
+      {
+        "input": "1 5 1\n",
+        "output": "5"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMinPathGrid(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int w=k,n=a.length/w;long[] d=new long[w];for(int r=0;r<n;r++){for(int c=0;c<w;c++){long top=r==0?Long.MAX_VALUE/2:d[c],left=c==0?Long.MAX_VALUE/2:d[c-1];d[c]=a[r*w+c]+(r==0&&c==0?0:Math.min(top,left));}}return d[w-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMinPathGrid(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-max-submatrix-no-larger",
+    "title": "Maximum Rectangle Sum at Most K",
+    "topic": "Matrices",
+    "difficulty": "Hard",
+    "description": "For a square matrix encoded row-major, find the maximum nonempty rectangle sum no greater than k. Return zero if none.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "9 1 0 1 0 1 0 1 0 1 2\n",
+        "output": "2"
+      },
+      {
+        "input": "4 2 2 2 2 4\n",
+        "output": "4"
+      },
+      {
+        "input": "1 1 0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaxSubmatrixNoLarger(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int w=(int)Math.sqrt(a.length),b=Integer.MIN_VALUE;for(int t=0;t<w;t++){for(int l=0;l<w;l++){for(int r=l;r<w;r++){int s=0;for(int bot=t;bot<w;bot++){for(int c=l;c<=r;c++){s+=a[bot*w+c];}if(s<=k){b=Math.max(b,s);}}}}}return b==Integer.MIN_VALUE?0:b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMaxSubmatrixNoLarger(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-minimum-cuts",
+    "title": "Minimum Palindrome Partition Cuts",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Treat integers as symbols. Partition the sequence into palindromes with the fewest cuts.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 2 1\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMinimumCuts(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;int[] d=new int[n+1];for(int i=1;i<=n;i++){d[i]=i-1;for(int j=0;j<i;j++){boolean ok=true;for(int l=j,r=i-1;l<r;l++,r--){if(a[l]!=a[r]){ok=false;}}if(ok){d[i]=Math.min(d[i],j==0?0:d[j]+1);}}}return d[n];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMinimumCuts(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-regular-expression",
+    "title": "Regex Match with Dot and Star",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Symbols are nonnegative integers. Separate text and pattern with -9; -1 matches one symbol and -2 repeats the previous pattern symbol zero or more times. Return 1 for a full match.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 1 -9 1 -2\n",
+        "output": "1"
+      },
+      {
+        "input": "5 1 2 -9 -1 -1\n",
+        "output": "1"
+      },
+      {
+        "input": "5 1 2 -9 1 -2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardRegularExpression(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int split=0;while(split<a.length&&a[split]!=-9){split++;}int n=split,m=a.length-split-1;boolean[][] d=new boolean[n+1][m+1];d[0][0]=true;for(int j=2;j<=m;j++){int p=a[split+j];if(p==-2){d[0][j]=d[0][j-2];}}for(int i=1;i<=n;i++){for(int j=1;j<=m;j++){int p=a[split+j];if(p==-2&&j>=2){int q=a[split+j-1];d[i][j]=d[i][j-2]||((q==-1||q==a[i-1])&&d[i-1][j]);}else{d[i][j]=(p==-1||p==a[i-1])&&d[i-1][j-1];}}}return d[n][m]?1:0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardRegularExpression(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-wildcard-match",
+    "title": "Wildcard Sequence Match",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Separate text and pattern with -9. In the pattern -1 matches one symbol and -2 matches any sequence. Return 1 for a full match.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 2 -9 1 -2\n",
+        "output": "1"
+      },
+      {
+        "input": "5 1 2 -9 -1 -1\n",
+        "output": "1"
+      },
+      {
+        "input": "4 1 2 -9 3\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardWildcardMatch(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int split=0;while(split<a.length&&a[split]!=-9){split++;}int n=split,m=a.length-split-1;boolean[][] d=new boolean[n+1][m+1];d[0][0]=true;for(int j=1;j<=m;j++){d[0][j]=a[split+j]==-2&&d[0][j-1];}for(int i=1;i<=n;i++){for(int j=1;j<=m;j++){int p=a[split+j];d[i][j]=p==-2?(d[i][j-1]||d[i-1][j]):((p==-1||p==a[i-1])&&d[i-1][j-1]);}}return d[n][m]?1:0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardWildcardMatch(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-interleaving",
+    "title": "Interleaving Sequences",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Three sequences of nonnegative symbols are separated by -9. Return 1 if the third is an interleaving of the first two.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "8 1 2 -9 3 -9 1 3 2\n",
+        "output": "1"
+      },
+      {
+        "input": "6 1 -9 2 -9 2 1\n",
+        "output": "1"
+      },
+      {
+        "input": "8 1 2 -9 3 -9 3 2 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardInterleaving(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;while(s<a.length&&a[s]!=-9){s++;}int t=s+1;while(t<a.length&&a[t]!=-9){t++;}int n=s,m=t-s-1;if(a.length-t-1!=n+m){return 0;}boolean[][] d=new boolean[n+1][m+1];d[0][0]=true;for(int i=0;i<=n;i++){for(int j=0;j<=m;j++){if(i+j==0){continue;}int v=a[t+i+j];d[i][j]=(i>0&&d[i-1][j]&&a[i-1]==v)||(j>0&&d[i][j-1]&&a[s+j]==v);}}return d[n][m]?1:0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardInterleaving(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-distinct-subsequence",
+    "title": "Count Distinct Subsequence Matches",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Separate source and target symbols with -9. Count subsequences of the source equal to the target.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 1 2 1 2 -9 1 2\n",
+        "output": "3"
+      },
+      {
+        "input": "6 1 1 1 -9 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "3 1 -9 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardDistinctSubsequence(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;while(s<a.length&&a[s]!=-9){s++;}int m=a.length-s-1;long[] d=new long[m+1];d[0]=1;for(int i=0;i<s;i++){for(int j=m;j>=1;j--){if(a[i]==a[s+j]){d[j]+=d[j-1];}}}return d[m];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardDistinctSubsequence(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-scramble",
+    "title": "Longest Common Subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Separate two symbol sequences with -9. Return their longest common subsequence length.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 1 2 3 -9 2 1 3\n",
+        "output": "2"
+      },
+      {
+        "input": "4 1 1 -9 1\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 -9 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardScramble(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;while(s<a.length&&a[s]!=-9){s++;}int m=a.length-s-1;int[] d=new int[m+1];for(int i=0;i<s;i++){int p=0;for(int j=1;j<=m;j++){int old=d[j];d[j]=a[i]==a[s+j]?p+1:Math.max(d[j],d[j-1]);p=old;}}return d[m];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardScramble(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-edit-distance",
+    "title": "Edit Distance Between Sequences",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Separate two symbol sequences with -9. Find minimum insertions, deletions and replacements to transform the first into the second.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 2 -9 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "4 1 1 -9 1\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 -9 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardEditDistance(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;while(s<a.length&&a[s]!=-9){s++;}int m=a.length-s-1;int[] d=new int[m+1];for(int j=0;j<=m;j++){d[j]=j;}for(int i=1;i<=s;i++){int p=d[0];d[0]=i;for(int j=1;j<=m;j++){int old=d[j];d[j]=Math.min(Math.min(d[j]+1,d[j-1]+1),p+(a[i-1]==a[s+j]?0:1));p=old;}}return d[m];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardEditDistance(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-min-window-subsequence",
+    "title": "Minimum Window Subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Separate source and target with -9. Find the shortest source window containing the target as a subsequence, or -1.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 1 2 1 3 -9 1 3\n",
+        "output": "2"
+      },
+      {
+        "input": "4 1 2 -9 2\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 -9 2\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMinWindowSubsequence(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;while(s<a.length&&a[s]!=-9){s++;}int m=a.length-s-1,b=s+1;if(m==0){return 0;}int[] d=new int[m+1];for(int j=1;j<=m;j++){d[j]=-1;}for(int i=0;i<s;i++){for(int j=m;j>=1;j--){if(a[i]==a[s+j]&&(j==1||d[j-1]>=0)){d[j]=j==1?i:d[j-1];if(j==m){b=Math.min(b,i-d[j]+1);}}}}return b>s?-1:b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMinWindowSubsequence(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-constrained-subsequence",
+    "title": "Constrained Subsequence Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Find maximum nonempty subsequence sum where consecutive chosen indices differ by at most k.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 10 2 -10 5 20 2\n",
+        "output": "37"
+      },
+      {
+        "input": "2 -1 -2 1\n",
+        "output": "-1"
+      },
+      {
+        "input": "3 1 2 3 2\n",
+        "output": "6"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardConstrainedSubsequence(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] d=new long[a.length];long b=Long.MIN_VALUE;for(int i=0;i<a.length;i++){long p=0;for(int j=Math.max(0,i-k);j<i;j++){p=Math.max(p,d[j]);}d[i]=a[i]+p;b=Math.max(b,d[i]);}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardConstrainedSubsequence(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-max-jump-score",
+    "title": "Maximum Jump Score",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Start at index 0 and reach the last index with jumps of at most k. Maximize sum of visited values.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 1 -1 -2 4 -7 3 2\n",
+        "output": "7"
+      },
+      {
+        "input": "3 1 2 3 1\n",
+        "output": "6"
+      },
+      {
+        "input": "3 -1 -2 -3 2\n",
+        "output": "-4"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaxJumpScore(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] d=new long[a.length];d[0]=a[0];for(int i=1;i<a.length;i++){long b=Long.MIN_VALUE;for(int j=Math.max(0,i-k);j<i;j++){b=Math.max(b,d[j]);}d[i]=b+a[i];}return d[a.length-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMaxJumpScore(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-count-boolean-parenthesizations",
+    "title": "Boolean Parenthesization Count",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Alternating operands (0 false, 1 true) and operators (0 AND, 1 OR, 2 XOR). Count full parenthesizations evaluating true.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 1 0 2 1\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 0 1\n",
+        "output": "1"
+      },
+      {
+        "input": "1 0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardCountBooleanParenthesizations(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=(a.length+1)/2;long[][] yes=new long[n][n],no=new long[n][n];for(int i=0;i<n;i++){yes[i][i]=a[2*i];no[i][i]=1-a[2*i];}for(int len=2;len<=n;len++){for(int l=0;l+len<=n;l++){int r=l+len-1;for(int t=l;t<r;t++){long x=yes[l][t],y=no[l][t],u=yes[t+1][r],v=no[t+1][r];int op=a[2*t+1];long z=op==0?x*u:op==1?x*u+x*v+y*u:x*v+y*u;yes[l][r]+=z;no[l][r]+=(x+y)*(u+v)-z;}}}return yes[0][n-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardCountBooleanParenthesizations(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-min-insertion-palindrome",
+    "title": "Minimum Insertions for Palindrome",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Treat values as symbols. Return the minimum insertions needed to make the sequence a palindrome.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 2 1\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMinInsertionPalindrome(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;int[][] d=new int[n][n];for(int len=2;len<=n;len++){for(int l=0;l+len<=n;l++){int r=l+len-1;d[l][r]=a[l]==a[r]?d[l+1][r-1]:1+Math.min(d[l+1][r],d[l][r-1]);}}return n==0?0:d[0][n-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMinInsertionPalindrome(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-distinct-palindromes",
+    "title": "Count Palindromic Subsequences by Position",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Count nonempty palindromic subsequences by index selection, including identical values from different positions.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 1 1\n",
+        "output": "7"
+      },
+      {
+        "input": "3 1 2 1\n",
+        "output": "5"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardDistinctPalindromes(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;long[][] d=new long[n][n];for(int i=0;i<n;i++){d[i][i]=1;}for(int len=2;len<=n;len++){for(int l=0;l+len<=n;l++){int r=l+len-1;long inner=len==2?0:d[l+1][r-1];d[l][r]=a[l]==a[r]?d[l+1][r]+d[l][r-1]+1:d[l+1][r]+d[l][r-1]-inner;}}return n==0?0:d[0][n-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardDistinctPalindromes(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-merge-stones",
+    "title": "Minimum Adjacent Merge Cost",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Merge adjacent piles into one, paying the sum of each merged pair. Minimize total cost.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 3 2 4 1\n",
+        "output": "20"
+      },
+      {
+        "input": "3 1 1 1\n",
+        "output": "5"
+      },
+      {
+        "input": "1 5\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMergeStones(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;long[][] d=new long[n][n];long[] p=new long[n+1];for(int i=0;i<n;i++){p[i+1]=p[i]+a[i];}for(int len=2;len<=n;len++){for(int l=0;l+len<=n;l++){int r=l+len-1;d[l][r]=Long.MAX_VALUE;for(int j=l;j<r;j++){d[l][r]=Math.min(d[l][r],d[l][j]+d[j+1][r]+p[r+1]-p[l]);}}}return n==0?0:d[0][n-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMergeStones(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-matrix-chain",
+    "title": "Matrix Chain Multiplication",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Dimensions d describe matrices d[i] by d[i+1]. Minimize scalar multiplications over parenthesizations. Provide at least two dimensions.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 10 30 5 60\n",
+        "output": "4500"
+      },
+      {
+        "input": "4 5 4 6 2\n",
+        "output": "88"
+      },
+      {
+        "input": "2 1 1\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMatrixChain(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length-1;long[][] d=new long[n][n];for(int len=2;len<=n;len++){for(int l=0;l+len<=n;l++){int r=l+len-1;d[l][r]=Long.MAX_VALUE/2;for(int j=l;j<r;j++){d[l][r]=Math.min(d[l][r],d[l][j]+d[j+1][r]+(long)a[l]*a[j+1]*a[r+1]);}}}return n<1?0:d[0][n-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMatrixChain(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-egg-drop",
+    "title": "Egg Drop Trials",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "With k eggs and a[0] floors, find minimum worst-case drops to identify the highest safe floor.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "1 14 2\n",
+        "output": "5"
+      },
+      {
+        "input": "1 20 3\n",
+        "output": "5"
+      },
+      {
+        "input": "1 8 2\n",
+        "output": "4"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardEggDrop(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int eggs=k,floors=a[0];long[] d=new long[eggs+1];int moves=0;while(d[eggs]<floors){moves++;for(int e=eggs;e>=1;e--){d[e]=d[e]+d[e-1]+1;}}return moves;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardEggDrop(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-knapsack",
+    "title": "0/1 Knapsack",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Array contains weight,value pairs. Choose each item at most once with total weight at most k, maximizing value.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "6 2 3 3 4 4 5 5\n",
+        "output": "7"
+      },
+      {
+        "input": "4 1 2 2 3 3\n",
+        "output": "5"
+      },
+      {
+        "input": "2 3 8 4\n",
+        "output": "8"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardKnapsack(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] d=new long[k+1];for(int i=0;i+1<a.length;i+=2){int w=a[i],v=a[i+1];for(int c=k;c>=w;c--){d[c]=Math.max(d[c],d[c-w]+v);}}return d[k];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardKnapsack(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-allocate-books",
+    "title": "Allocate Books Minimax",
+    "topic": "Binary Search",
+    "difficulty": "Hard",
+    "description": "Assign contiguous books to k students, minimizing the maximum pages assigned. Each student gets at least one book.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 12 34 67 90 2\n",
+        "output": "113"
+      },
+      {
+        "input": "4 1 2 3 4 3\n",
+        "output": "4"
+      },
+      {
+        "input": "3 5 5 5 2\n",
+        "output": "10"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardAllocateBooks(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long lo=0,hi=0;for(int x:a){lo=Math.max(lo,x);hi+=x;}while(lo<hi){long m=(lo+hi)/2,s=0;int c=1;for(int x:a){if(s+x>m){c++;s=0;}s+=x;}if(c<=k){hi=m;}else{lo=m+1;}}return lo;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardAllocateBooks(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-partition-k-subsets",
+    "title": "Partition into K Equal Subsets",
+    "topic": "Backtracking",
+    "difficulty": "Hard",
+    "description": "Partition positive values into k equal-sum subsets. Return 1 if possible. Arrays contain at most 16 values.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 4 3 2 3 5 2 1 4\n",
+        "output": "1"
+      },
+      {
+        "input": "4 2 2 2 2 2\n",
+        "output": "1"
+      },
+      {
+        "input": "3 1 2 3 2\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardPartitionKSubsets(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int sum=0;for(int x:a){sum+=x;}if(sum%k!=0){return 0;}int target=sum/k;int[] mask=new int[1<<a.length];for(int i=1;i<mask.length;i++){mask[i]=-1;}mask[0]=0;for(int i=0;i<mask.length;i++){if(mask[i]<0){continue;}for(int j=0;j<a.length;j++){if((i&(1<<j))==0&&mask[i]+a[j]<=target){mask[i|(1<<j)]=(mask[i]+a[j])%target;}}}return mask[mask.length-1]==0?1:0;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardPartitionKSubsets(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-minimum-incompatibility",
+    "title": "Minimum Group Incompatibility",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Split into k equal-sized groups with distinct values in each. Minimize the sum of group max minus min, or -1. At most 12 values.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 1 4 2\n",
+        "output": "4"
+      },
+      {
+        "input": "4 1 1 2 2 2\n",
+        "output": "2"
+      },
+      {
+        "input": "4 1 2 3 4 2\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMinimumIncompatibility(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length,group=n/k;long[] d=new long[1<<n];for(int i=1;i<d.length;i++){d[i]=Long.MAX_VALUE/4;}for(int mask=0;mask<d.length;mask++){if(d[mask]>=Long.MAX_VALUE/4){continue;}int first=0;while(first<n&&(mask&(1<<first))!=0){first++;}if(first==n){continue;}for(int sub=1;sub<d.length;sub++){if((sub&mask)!=0||(sub&(1<<first))==0||Integer.bitCount(sub)!=group){continue;}int lo=Integer.MAX_VALUE,hi=Integer.MIN_VALUE;boolean ok=true;for(int i=0;i<n;i++){if((sub&(1<<i))!=0){for(int j=0;j<i;j++){if((sub&(1<<j))!=0&&a[i]==a[j]){ok=false;}}lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}}if(ok){d[mask|sub]=Math.min(d[mask|sub],d[mask]+hi-lo);}}}return d[d.length-1]>=Long.MAX_VALUE/4?-1:d[d.length-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMinimumIncompatibility(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-min-sessions",
+    "title": "Minimum Task Sessions",
+    "topic": "Backtracking",
+    "difficulty": "Hard",
+    "description": "Schedule tasks into sessions of capacity k. Each task fits in one session. Minimize sessions. At most 16 tasks.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 2 2 2 4\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1 1 1 2\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMinSessions(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;int[] d=new int[1<<n],used=new int[1<<n];d[0]=1;for(int mask=1;mask<d.length;mask++){d[mask]=n+1;for(int i=0;i<n;i++){if((mask&(1<<i))==0){continue;}int p=mask^(1<<i),sessions=d[p],time=used[p]+a[i];if(time>k){sessions++;time=a[i];}if(sessions<d[mask]||(sessions==d[mask]&&time<used[mask])){d[mask]=sessions;used[mask]=time;}}}return n==0?0:d[d.length-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardMinSessions(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-ways-target-signed",
+    "title": "Count Signed Target Assignments",
+    "topic": "Backtracking",
+    "difficulty": "Hard",
+    "description": "Count ways to assign signs to values to reach k. At most 20 values.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 1 1 1 1 1 3\n",
+        "output": "5"
+      },
+      {
+        "input": "3 0 0 1 3\n",
+        "output": "0"
+      },
+      {
+        "input": "2 2 3 2\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardWaysTargetSigned(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;long c=0;for(int mask=0;mask<(1<<n);mask++){long s=0;for(int i=0;i<n;i++){s+=(mask&(1<<i))==0?a[i]:-a[i];}if(s==k){c++;}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardWaysTargetSigned(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-palindrome-substring",
+    "title": "Longest Palindromic Substring",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Find the length of the longest contiguous palindrome in a sequence of symbols.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 1 3\n",
+        "output": "3"
+      },
+      {
+        "input": "4 1 2 2 1\n",
+        "output": "4"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardPalindromeSubstring(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length,b=0;for(int c=0;c<n;c++){for(int parity=0;parity<2;parity++){int l=c,r=c+parity;while(l>=0&&r<n&&a[l]==a[r]){b=Math.max(b,r-l+1);l--;r++;}}}return b;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardPalindromeSubstring(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-maximum-chunks",
+    "title": "Maximum Chunks to Make Sorted",
+    "topic": "Stacks",
+    "difficulty": "Hard",
+    "description": "Split the array into the maximum number of contiguous chunks such that sorting each chunk independently produces the sorted array. Values may repeat.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "5 2 1 3 4 4\n",
+        "output": "4"
+      },
+      {
+        "input": "5 5 4 3 2 1\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMaximumChunks(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;int[] b=a.clone();sort(b);long x=0,y=0;int c=0;for(int i=0;i<n;i++){x+=a[i];y+=b[i];if(x==y){c++;}}return c;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMaximumChunks(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-cut-stick",
+    "title": "Minimum Cost to Cut a Stick",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "A stick has length k and the array lists distinct interior cut positions. Each cut costs the current piece length. Find the minimum total cost.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 3 4 5 7\n",
+        "output": "16"
+      },
+      {
+        "input": "3 1 2 4 5\n",
+        "output": "10"
+      },
+      {
+        "input": "0 5\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardCutStick(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;int[] p=new int[n+2];for(int i=0;i<n;i++){p[i+1]=a[i];}p[n+1]=k;sort(p);long[][] d=new long[n+2][n+2];for(int len=2;len<n+2;len++){for(int l=0;l+len<n+2;l++){int r=l+len;d[l][r]=Long.MAX_VALUE/2;for(int m=l+1;m<r;m++){d[l][r]=Math.min(d[l][r],d[l][m]+d[m][r]+p[r]-p[l]);}}}return d[0][n+1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardCutStick(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-shortest-supersequence",
+    "title": "Shortest Common Supersequence Length",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Separate two symbol sequences with -9. Return the length of the shortest sequence containing both as subsequences.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "7 1 2 3 -9 2 1 4\n",
+        "output": "5"
+      },
+      {
+        "input": "3 1 -9 1\n",
+        "output": "1"
+      },
+      {
+        "input": "3 -9 2 3\n",
+        "output": "2"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardShortestSupersequence(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;while(s<a.length&&a[s]!=-9){s++;}int m=a.length-s-1;int[] d=new int[m+1];for(int i=1;i<=s;i++){int prev=0;for(int j=1;j<=m;j++){int old=d[j];d[j]=a[i-1]==a[s+j]?prev+1:Math.max(d[j],d[j-1]);prev=old;}}return s+m-d[m];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardShortestSupersequence(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-inversion-permutation",
+    "title": "Count Inversion Sequences",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "For permutations of 1 through a[0], count those with exactly k inversions. An inversion is a pair of indices out of ascending order. Use n at most 15 and k at most 100.",
+    "format": "First n, then n integers, then k. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "1 3 1\n",
+        "output": "2"
+      },
+      {
+        "input": "1 4 3\n",
+        "output": "6"
+      },
+      {
+        "input": "1 1 0\n",
+        "output": "1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardInversionPermutation(int[] a, int k)",
+      "stub": "return 0L;",
+      "solution": "long[] d=new long[k+1];d[0]=1;for(int n=1;n<=a[0];n++){long[] next=new long[k+1];long sum=0;for(int j=0;j<=k;j++){sum+=d[j];if(j>=n){sum-=d[j-n];}next[j]=sum;}d=next;}return d[k];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); int k = sc.nextInt(); System.out.println(Solution.hardInversionPermutation(a, k));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-egg-interval",
+    "title": "Optimal Interval Guessing",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "A wrong guess at index i costs a[i]. Guess a hidden index in a sorted search range, receiving whether it lies left or right. For nonnegative costs, minimize the worst-case total cost.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "4 1 2 3 4\n",
+        "output": "4"
+      },
+      {
+        "input": "3 2 7 3\n",
+        "output": "5"
+      },
+      {
+        "input": "1 5\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardEggInterval(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;long[][] d=new long[n][n];for(int len=2;len<=n;len++){for(int l=0;l+len<=n;l++){int r=l+len-1;d[l][r]=Long.MAX_VALUE;for(int m=l;m<=r;m++){long left=m==l?0:d[l][m-1],right=m==r?0:d[m+1][r];d[l][r]=Math.min(d[l][r],a[m]+Math.max(left,right));}}}return n==0?0:d[0][n-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardEggInterval(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-prepend-palindrome",
+    "title": "Shortest Palindrome by Prepending",
+    "topic": "Strings",
+    "difficulty": "Hard",
+    "description": "For nonnegative symbols, return the length of the shortest palindrome obtainable by prepending symbols to the sequence.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "3 1 2 3\n",
+        "output": "5"
+      },
+      {
+        "input": "3 1 2 1\n",
+        "output": "3"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardPrependPalindrome(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int n=a.length;int[] t=new int[2*n+1];t[n]=-1;for(int i=0;i<n;i++){t[i]=a[i];t[n+1+i]=a[n-1-i];}int[] pi=new int[t.length];for(int i=1;i<t.length;i++){int j=pi[i-1];while(j>0&&t[i]!=t[j]){j=pi[j-1];}if(t[i]==t[j]){j++;}pi[i]=j;}return 2L*n-pi[t.length-1];",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardPrependPalindrome(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-count-digit-ones",
+    "title": "Count Digit One in a Range",
+    "topic": "Math",
+    "difficulty": "Hard",
+    "description": "Given a nonnegative integer n at a[0], count all occurrences of digit 1 in the decimal representations of integers from 1 through n.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "1 13\n",
+        "output": "6"
+      },
+      {
+        "input": "1 100\n",
+        "output": "21"
+      },
+      {
+        "input": "1 0\n",
+        "output": "0"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardCountDigitOnes(int[] a)",
+      "stub": "return 0L;",
+      "solution": "long n=a[0],count=0;for(long p=1;p<=n;p*=10){long high=n/(p*10),cur=(n/p)%10,low=n%p;count+=high*p+(cur==1?low+1:cur>1?p:0);}return count;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardCountDigitOnes(a));"
+    },
+    "generated": true
+  },
+  {
+    "id": "hard-make-increasing",
+    "title": "Make Array Strictly Increasing",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "description": "Separate the input array and replacement choices with -9. Replace elements with a choice as needed. Return the minimum replacements for a strictly increasing array, or -1.",
+    "format": "First n, then n integers. Return one integer.",
+    "hint": "Work through the example and identify the invariant before implementing the function.",
+    "approach": "Implement the function using the problem's stated rules. Check boundary cases.",
+    "tests": [
+      {
+        "input": "10 1 5 3 6 7 -9 1 2 3 4\n",
+        "output": "1"
+      },
+      {
+        "input": "5 1 5 3 -9 2\n",
+        "output": "1"
+      },
+      {
+        "input": "5 3 2 1 -9 1\n",
+        "output": "-1"
+      }
+    ],
+    "typed": {
+      "signature": "static long hardMakeIncreasing(int[] a)",
+      "stub": "return 0L;",
+      "solution": "int s=0;while(s<a.length&&a[s]!=-9){s++;}int[] choices=new int[a.length-s-1];for(int i=0;i<choices.length;i++){choices[i]=a[s+1+i];}sort(choices);long[] prev=new long[]{Long.MIN_VALUE/4};long[] cost=new long[]{0};for(int i=0;i<s;i++){long[] next=new long[choices.length+1],nc=new long[next.length];int n=0;long best=Long.MAX_VALUE/4;for(int j=0;j<prev.length;j++){if(prev[j]<a[i]){best=Math.min(best,cost[j]);}}if(best<Long.MAX_VALUE/4){next[n]=a[i];nc[n++]=best;}for(int x:choices){best=Long.MAX_VALUE/4;for(int j=0;j<prev.length;j++){if(prev[j]<x){best=Math.min(best,cost[j]+1);}}if(best<Long.MAX_VALUE/4){next[n]=x;nc[n++]=best;}}if(n==0){return -1;}prev=java.util.Arrays.copyOf(next,n);cost=java.util.Arrays.copyOf(nc,n);}long best=Long.MAX_VALUE/4;for(long c:cost){best=Math.min(best,c);}return best;",
+      "driver": "int n = sc.nextInt(); int[] a = readInts(sc, n); System.out.println(Solution.hardMakeIncreasing(a));"
+    },
+    "generated": true
+  }
+]
