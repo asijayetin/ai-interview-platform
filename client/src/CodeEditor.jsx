@@ -68,7 +68,7 @@ const getDriverRange = (source, language) => {
   return driver ? { from: driver.index, to: source.length } : null;
 };
 
-function CodeEditor({ language = "javascript", value, onChange, onRun, ariaLabel = "Code editor", className = "", lockOutsideSolution = false }) {
+function CodeEditor({ language = "javascript", value, onChange, onRun, ariaLabel = "Code editor", className = "", lockOutsideSolution = false, readOnly = false }) {
   const onRunRef = useRef(onRun);
   useEffect(() => { onRunRef.current = onRun; }, [onRun]);
 
@@ -137,6 +137,8 @@ function CodeEditor({ language = "javascript", value, onChange, onRun, ariaLabel
     <div className={`arena-code-editor ${className}`.trim()}>
       <CodeMirror
         value={editorValue}
+        readOnly={readOnly}
+        editable={!readOnly}
         onChange={handleEditorChange}
         extensions={extensions}
         theme={oneDark}

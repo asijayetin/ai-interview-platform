@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { categories } from "./interviewCategories";
+import {SelectionGroup,SearchableChoice,difficultyOptions,modeOptions} from "./SelectionControls";
 export default function InterviewSetup({ onStart, onBack, initialFile }) {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const profile = user.candidateProfile || {};
@@ -21,13 +22,13 @@ export default function InterviewSetup({ onStart, onBack, initialFile }) {
     <div className="onboarding-progress">{labels.map((l,i) => <span key={l} className={i<=step ? "current" : ""}>{i+1} · {l}</span>)}</div>
     <section className="studio-panel">
       {step===0 && <><h2>Choose a category</h2><div className="category-options">{categories.map(c => <button key={c} aria-pressed={form.category===c} onClick={() => update("category",c)}>{c}</button>)}</div></>}
-      {step===1 && <><h2>Configure your interview</h2>
-        <label>Target role<input list="target-roles" value={form.role} maxLength={80} onChange={e => update("role",e.target.value)}/></label>
-        <datalist id="target-roles">{["Software Engineer","Frontend Developer","Backend Developer","Full Stack Developer","Data Analyst","Data Scientist","QA Engineer","Java Developer","Product Manager"].map(r=><option key={r} value={r}/>)}</datalist>
-        {["level","difficulty","duration","mode"].map(key => <label key={key}>{({level:"Experience",difficulty:"Difficulty",duration:"Practice duration",mode:"Mode"})[key]}
-          <select value={form[key]} onChange={e=>update(key,key==="duration"?Number(e.target.value):e.target.value)}>
-            {({level:["Student","Early career","Mid-level","Senior"],difficulty:["Beginner","Intermediate","Advanced"],duration:[5,10,15,30],mode:["Text","Voice"]})[key].map(v=><option key={v} value={v}>{key==="duration"?v+" minutes":v}</option>)}
-          </select></label>)}
+      {step===1 && <><h2>Configure your interview</h2><div className="interview-config-grid">
+        <SearchableChoice label="Target role" value={form.role} onChange={v=>update("role",v.slice(0,80))} allowCustom options={["Software Engineer","Frontend Developer","Backend Developer","Full Stack Developer","Data Analyst","Data Scientist","QA Engineer","Java Developer","Product Manager"]}/>
+        <SelectionGroup label="Experience" options={["Student","Early career","Mid-level","Senior"]} value={form.level} onChange={v=>update("level",v)}/>
+        <div className="full"><SelectionGroup label="Difficulty" variant="cards" options={difficultyOptions} value={form.difficulty} onChange={v=>update("difficulty",v)}/></div>
+        <SelectionGroup label="Practice duration" options={[5,10,15,30].map(n=>({value:n,label:n+" min"}))} value={form.duration} onChange={v=>update("duration",v)}/>
+        <SelectionGroup label="Interview mode" options={modeOptions} value={form.mode} onChange={v=>update("mode",v)} description={form.mode==="Voice"?"The interviewer speaks and your answers are transcribed. Microphone permission is required.":"Read questions and type your answers."}/>
+        </div>
       </>}
       {step===2 && <><h2>Additional context</h2>{[["company","Company"],["description","Job description"],["topics","Custom topics"],["goals","Interview goals"]].map(([k,label])=><label key={k}>{label} (optional)<textarea maxLength={k==="description"?3000:300} value={form[k]} onChange={e=>update(k,e.target.value)}/></label>)}
         <label>Resume (optional, PDF or DOCX, up to 5 MB)<input type="file" accept=".pdf,.docx" onChange={e=>{

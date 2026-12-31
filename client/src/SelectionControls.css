@@ -1,0 +1,47 @@
+.selection-group{border:0;padding:0;margin:0;min-width:0}
+.selection-group legend,.enhanced-select{font-weight:600;color:inherit}
+.selection-group legend{margin-bottom:8px}
+.selection-group p,.selection-option small{font-size:13px;color:var(--muted-text,#a2b2ae)}
+.selection-options{display:flex;gap:8px;flex-wrap:wrap}
+.selection-option{position:relative;display:flex;align-items:center;gap:8px;border:1px solid #40534e;border-radius:24px;padding:9px 15px;cursor:pointer;background:#18221f;color:#dce9e3;transition:border-color .16s,background .16s}
+.selection-option input{position:absolute;opacity:0;width:1px;height:1px}
+.selection-option:has(input:focus-visible){outline:2px solid #53d8bd;outline-offset:2px}
+.selection-option:hover,.selection-option.selected{border-color:#46c5a9;background:#19372e;color:#a8f3dc}
+.selection-option.unavailable{opacity:.5;cursor:not-allowed}
+.selection-check:empty{display:none}
+.selection-cards .selection-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.selection-cards .selection-option{border-radius:12px;align-items:flex-start;padding:14px;min-height:82px}
+.selection-cards .selection-option small{display:block;margin-top:4px;font-weight:400}
+.selection-cards .selection-check{margin-left:auto}
+.selection-icon{font-size:19px;color:#61cdb4}
+.enhanced-select{display:flex;flex-direction:column;gap:6px}
+.app :is(select){border:1px solid #40534e;border-radius:10px;background-color:#18221f;color:#e2ede7;padding:9px 32px 9px 12px;min-height:40px;max-width:100%;font:inherit;cursor:pointer;color-scheme:dark}
+.app select:focus-visible{outline:2px solid #53d8bd;outline-offset:2px}
+html[data-theme="light"] .selection-option,html[data-theme="light"] .app select{background:#f3f7f3;color:#233b32;border-color:#c4d6cb;color-scheme:light}
+html[data-theme="light"] .selection-option.selected{background:#d9f3e6;border-color:#27896e}
+.interview-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.interview-config-grid .full{grid-column:1/-1}
+.auth-layout .auth-card{animation:auth-form-in .35s ease-out both}
+.auth-card :is(h1,form,.auth-divider){animation:auth-form-in .38s ease-out both}
+.auth-card form{animation-delay:.06s}
+@keyframes auth-form-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:650px){.interview-config-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.auth-layout .auth-card,.auth-card :is(h1,form,.auth-divider){animation:none}.selection-option{transition:none}}
+.smart-select{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.app .smart-select button{font:inherit;font-size:14px;padding:8px 13px;border-radius:24px;border:1px solid #40534e;background:#18221f;color:#dce9e3;cursor:pointer;min-height:36px}
+.app .smart-select button:hover,.app .smart-select button[aria-pressed="true"]{background:#19372e;color:#a8f3dc;border-color:#46c5a9}
+.app .smart-select button:focus-visible{outline:2px solid #53d8bd;outline-offset:2px}
+html[data-theme="light"] .app .smart-select button{background:#f3f7f3;color:#233b32;border-color:#c4d6cb}
+html[data-theme="light"] .app .smart-select button[aria-pressed="true"]{background:#d9f3e6;border-color:#27896e}
+.searchable-choice{position:relative;display:flex;flex-direction:column;gap:7px;min-width:0}
+.searchable-choice>label{font-size:14px;font-weight:600}
+.choice-input{display:flex;align-items:center;gap:10px;border:1px solid #40534e;border-radius:11px;background:#18221f;padding:0 10px;color:#8be4ca;min-width:0}
+.choice-input:focus-within{border-color:#53d8bd;box-shadow:0 0 0 2px #53d8bd30}
+.app .choice-input input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:#e2ede7;padding:10px 0;outline:none;box-shadow:none}
+.app .choice-input button{border:0;background:transparent;color:inherit;padding:5px;cursor:pointer}
+.choice-list{position:absolute;top:100%;left:0;right:0;z-index:20;max-height:230px;overflow-y:auto;background:#18221f;border:1px solid #40534e;border-radius:10px;padding:5px;box-shadow:0 12px 32px #0005}
+.app .choice-list button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;color:#e2ede7;padding:9px 10px;cursor:pointer}
+.app .choice-list button:is(.active,:hover,[aria-selected="true"]){background:#234238;color:#a8f3dc}
+html[data-theme="light"] .choice-input,html[data-theme="light"] .choice-list{background:#f3f7f3;border-color:#c4d6cb;color:#233b32}
+html[data-theme="light"] .app .choice-input input,html[data-theme="light"] .app .choice-list button{color:#233b32}
+html[data-theme="light"] .app .choice-list button:is(.active,:hover,[aria-selected="true"]){background:#d9f3e6;color:#164c3c}

@@ -1,0 +1,28 @@
+.insight-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:20px 0; }
+.insight-toolbar > span { color:#8ce7d6; border:1px solid #31534d; border-radius:20px; padding:7px 13px; font-size:13px; }
+.insight-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.insight-metrics > div { background:#151b1e; border:1px solid #304044; border-radius:12px; padding:16px; }
+.insight-metrics strong,.insight-metrics small { display:block; }
+.insight-metrics strong { margin-top:6px; color:#5eead4; font-size:clamp(20px,2.4vw,30px); }
+.insight-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.insight-charts .fw-card { margin:0; }
+.insight-bars { display:flex; align-items:end; gap:8px; height:155px; margin:12px 0; }
+.insight-bars > div { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:end; }
+.insight-bars i { width:100%; max-width:36px; height:105px; display:flex; align-items:end; background:#202c2e; border-radius:5px; overflow:hidden; }
+.insight-bars b { width:100%; background:#2dd4bf; border-radius:5px; }
+.insight-bars small,.insight-bars span { font-size:10px; }
+.insight-bars-month { gap:3px; }
+.insight-trend { width:100%; max-height:200px; }
+.insight-empty { background:#101719; border:1px dashed #354448; border-radius:10px; padding:18px; color:#a4b4b4; }
+.insight-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 0; border-top:1px solid #304044; }
+.insight-row p { margin:4px 0; }
+.assessment-topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:9px; }
+.assessment-topics button { text-align:left; padding:14px; background:#101719; border:1px solid #304044; border-radius:10px; color:#e5eeeb; cursor:pointer; }
+.assessment-topics button.selected { border-color:#2dd4bf; background:#17312e; }
+.assessment-topics small { display:block; margin-top:5px; }
+.insight-page .fw-option input { width:auto; accent-color:#14b8a6; }
+@media(max-width:760px) {
+  .insight-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .insight-charts { grid-template-columns:1fr; }
+}
+html[data-theme="light"] :is(.insight-metrics > div,.insight-empty,.assessment-topics button) { background:#eaf1ed; color:#152521; border-color:#b5c9c0; }

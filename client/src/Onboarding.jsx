@@ -1,3 +1,4 @@
+import {SmartSelect} from "./SelectionControls";
 import {useState} from "react";
 import {getToken} from "./authStorage";
 import {categories} from "./interviewCategories";
@@ -57,13 +58,13 @@ export default function Onboarding({onDone}) {
       <button className="auth-text-link" onClick={()=>{setNewEmail(user.email);setChanging(true);setError("");}}>Change email</button></>}
       <button className="auth-text-link" onClick={()=>{localStorage.removeItem("user");sessionStorage.removeItem("token");localStorage.removeItem("token");window.location.reload();}}>Sign out to use another email</button>
     </> : step===1 ? <><h1>YOUR ROLE.</h1><p>Tell us what you’re preparing for.</p>
-      <label>Experience<select value={form.level} onChange={e=>update("level",e.target.value)}>{["Student","Early career","Mid-level","Senior"].map(x=><option key={x}>{x}</option>)}</select></label>
+      <label>Experience<SmartSelect value={form.level} onChange={e=>update("level",e.target.value)}>{["Student","Early career","Mid-level","Senior"].map(x=><option key={x}>{x}</option>)}</SmartSelect></label>
       <label>Target role<input value={form.role} maxLength={100} onChange={e=>update("role",e.target.value)} placeholder="e.g. Java Developer"/></label>
       <label>Primary skills<input value={form.skills} onChange={e=>update("skills",e.target.value)} placeholder="Comma-separated skills"/></label>
       <label>Target company (optional)<input value={form.company} maxLength={100} onChange={e=>update("company",e.target.value)}/></label>
       <button className="registration-primary" disabled={busy || !form.role.trim()} onClick={next}>Continue →</button>
     </> : <><h1>YOUR INTERVIEWER.</h1><p>Set your practice preferences.</p>
-      {[["category","Category",categories],["difficulty","Difficulty",["Beginner","Intermediate","Advanced"]],["mode","Mode",["Voice","Text"]]].map(([k,l,opts])=><label key={k}>{l}<select value={form[k]} onChange={e=>update(k,e.target.value)}>{opts.map(x=><option key={x}>{x}</option>)}</select></label>)}
+      {[["category","Category",categories],["difficulty","Difficulty",["Beginner","Intermediate","Advanced"]],["mode","Mode",["Voice","Text"]]].map(([k,l,opts])=><label key={k}>{l}<SmartSelect value={form[k]} onChange={e=>update(k,e.target.value)}>{opts.map(x=><option key={x}>{x}</option>)}</SmartSelect></label>)}
       <div className="auth-actions"><button onClick={()=>setStep(1)}>Back</button><button className="registration-primary" disabled={busy} onClick={next}>{busy?"Saving…":"Finish setup →"}</button></div>
     </>}
     {error && <p role="alert">{error}</p>}

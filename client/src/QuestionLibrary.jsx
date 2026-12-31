@@ -1,3 +1,4 @@
+import {SmartSelect} from "./SelectionControls";
 import { useState } from "react";
 const questions = [
   ["DSA","Beginner","When would you use a hash map instead of an array?","Compare lookup cost, ordering, and memory overhead."],
@@ -26,8 +27,8 @@ export default function QuestionLibrary({ onNavigate }) {
   const filtered = questions.filter(([c,l,q]) => (category==="All" || c===category) && (level==="All" || l===level) && q.toLowerCase().includes(search.toLowerCase()) && (!only || saved.includes(q)));
   return <main className="library-page"><p className="overview-kicker">PREPARE</p><h1>Question library</h1>
     <div className="library-filters"><input aria-label="Search questions" placeholder="Search questions…" value={search} onChange={e=>setSearch(e.target.value)}/>
-      <select aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}>{["All",...new Set(questions.map(q=>q[0]))].map(x=><option key={x}>{x}</option>)}</select>
-      <select aria-label="Difficulty" value={level} onChange={e=>setLevel(e.target.value)}>{["All","Beginner","Intermediate","Advanced"].map(x=><option key={x}>{x}</option>)}</select>
+      <SmartSelect aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}>{["All",...new Set(questions.map(q=>q[0]))].map(x=><option key={x}>{x}</option>)}</SmartSelect>
+      <SmartSelect aria-label="Difficulty" value={level} onChange={e=>setLevel(e.target.value)}>{["All","Beginner","Intermediate","Advanced"].map(x=><option key={x}>{x}</option>)}</SmartSelect>
       <label><input type="checkbox" checked={only} onChange={e=>setOnly(e.target.checked)}/> Bookmarked</label></div>
     {!filtered.length && <p>No matching questions.</p>}
     {filtered.map(([c,l,q,a])=><article className="studio-panel" key={q}><small>{c} · {l}</small><h2>{q}</h2>

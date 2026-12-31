@@ -12,9 +12,11 @@ const { PDFParse } = require("pdf-parse");
 require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 
 const User = require("./models/User");
+const CodeSubmission = require("./models/CodeSubmission");
 const { isValidEmail } = require("./emailAddress");
 const ManualPaymentRequest = require("./models/ManualPaymentRequest");
 const authMiddleware = require("./middleware/authMiddleware");
+const { consumeTestCredit } = require("./testCredits");
 const googleOAuthClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const app = express();
@@ -179,10 +181,12 @@ app.use(
 );
 
 app.use(express.json({ limit: "1mb", verify: (req, _res, buf) => {
-  if (req.originalUrl === "/api/checkout/webhook") req.rawBody = Buffer.from(buf);
+  if (req.originalUrl.split("?")[0] === "/api/checkout/webhook") req.rawBody = Buffer.from(buf);
 } }));
 require("./checkoutRoutes")(app, authMiddleware);
 app.use("/api/workspace", require("./workspaceRoutes"));
+app.use("/api/study-content", require("./contentRoutes"));
+app.use("/api/assessments", require("./assessmentRoutes"));
 app.put("/api/auth/candidate-profile", authMiddleware, async (req, res) => {
   const body = req.body || {};
   const levels = ["Student", "Early career", "Mid-level", "Senior"];
@@ -520,6 +524,9 @@ const interviewSchema =
 
       configuration: { type: mongoose.Schema.Types.Mixed, default: null },
       generatedQuestions: { type: [String], default: [] },
+      codingProblems: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },
+      codingGeneration: { type: String, default: "" },
+      integrityEvents: { type: [{kind: String, at: Date}], default: [] },
 
       voiceCurrentQuestion: {
         type: String,
@@ -614,25 +621,44 @@ const Interview =
     interviewSchema
   );
 
-// Only users who explicitly opt in appear. Never return account emails.
+// Rankings include only opted-in users and evaluated activity.
 app.get("/api/leaderboard", authMiddleware, async (req, res) => {
   try {
     const WorkspaceData = require("./models/WorkspaceData");
-    const participants = await WorkspaceData.find({
-      feature: "leaderboard", "data.values.optIn": true
-    }).select("userId data.values.nickname").lean();
-    const names = new Map(participants.map(p => [String(p.userId), String(p.data?.values?.nickname || "Participant").slice(0, 40)]));
-    const scores = await Interview.aggregate([
-      { $match: { userId: { $in: participants.map(p => p.userId) }, score: { $type: "number" } } },
-      { $group: { _id: "$userId", average: { $avg: "$score" }, rounds: { $sum: 1 } } },
-      { $sort: { average: -1, rounds: -1 } }, { $limit: 50 }
-    ]);
-    res.json({ rankings: scores.map((s, i) => ({
-      rank: i + 1, nickname: names.get(String(s._id)), average: s.average, rounds: s.rounds
-    })) });
-  } catch { res.status(500).json({ message: "Could not load rankings." }); }
+    const period = String(req.query.period || "all");
+    const category = String(req.query.category || "Interview");
+    if (!["all","week","month"].includes(period) || !["Interview","Coding","Assessment","Learning"].includes(category))
+      return res.status(400).json({message:"Invalid ranking filter."});
+    const participants = await WorkspaceData.find({feature:"leaderboard","data.values.optIn":true})
+      .select("userId data.values.nickname").lean();
+    const names = new Map(participants.map(p=>[String(p.userId),String(p.data?.values?.nickname||"Participant").slice(0,40)]));
+    const since = period==="all" ? new Date(0) : new Date(Date.now()-(period==="week"?7:30)*86400000);
+    const ids=participants.map(p=>p.userId);
+    let scores=[];
+    if(category==="Interview"||category==="Coding"){
+      const match={userId:{$in:ids},createdAt:{$gte:since},score:{$type:"number",$gte:0,$lte:10},
+        $or:[{evaluationStatus:"Completed"},{evaluationStatus:{$in:["",null]}}]};
+      if(category==="Coding")match.interviewType="Coding";
+      scores=await Interview.aggregate([{$match:match},{$group:{_id:"$userId",average:{$avg:"$score"},rounds:{$sum:1}}}]);
+    } else if(category==="Assessment"){
+      const Attempt=require("./models/AssessmentAttempt");
+      // Assessment rankings use server-graded correct answers from submitted snapshots.
+      const attempts=await Attempt.find({userId:{$in:ids},status:"submitted",submittedAt:{$gte:since}}).lean();
+      const groups=new Map();
+      for(const a of attempts){const key=String(a.userId),g=groups.get(key)||{_id:a.userId,sum:0,rounds:0};
+        g.sum+=10*a.questions.filter((q,i)=>a.answers?.[i]===q.answer).length/Math.max(1,a.questions.length);g.rounds++;groups.set(key,g);}
+      scores=[...groups.values()].map(g=>({...g,average:g.sum/g.rounds}));
+    } else {
+      const docs=await WorkspaceData.find({userId:{$in:ids},feature:"content-progress"}).lean();
+      scores=docs.map(d=>({_id:d.userId,rounds:(d.data?.history||[]).filter(h=>h.time>=+since).length}))
+        .filter(d=>d.rounds>0).map(d=>({...d,average:d.rounds}));
+    }
+    scores.sort((a,b)=>b.average-a.average||b.rounds-a.rounds||String(a._id).localeCompare(String(b._id)));
+    const rankings=scores.map((s,i)=>({rank:i+1,nickname:names.get(String(s._id)),average:s.average,rounds:s.rounds}));
+    const own=scores.findIndex(s=>String(s._id)===String(req.user.userId));
+    res.json({rankings:rankings.slice(0,50),ownRank:own<0?null:own+1});
+  } catch {res.status(500).json({message:"Could not load rankings."});}
 });
-
 const parseAIJsonObject = (text) => {
   const firstBrace = text.indexOf("{");
   const lastBrace = text.lastIndexOf("}");
@@ -703,6 +729,7 @@ app.post(
         email,
         password,
       } = req.body;
+
 
       if (req.body.policyAccepted !== true || req.body.policyVersion !== "2026-01") {
         return res.status(400).json({ message: "Accept the current Terms of Service and Privacy Policy to create an account." });
@@ -1551,9 +1578,11 @@ app.put(
         return res.status(400).json({ message: "Choose a supported study language." });
       }
 
-      const user = await User.findById(req.user.userId).select("studyPlanAccessUntil studyPlanLanguage");
+      const user = await User.findById(req.user.userId).select("studyPlanAccessUntil razorpayTestAccessUntil studyPlanLanguage");
       if (!user) return res.status(404).json({ message: "User not found." });
-      const hasActiveStudyPlan = Boolean(user.studyPlanAccessUntil && new Date(user.studyPlanAccessUntil).getTime() > Date.now());
+      const testUntil = process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") &&
+        (process.env.NODE_ENV !== "production" || process.env.RAZORPAY_TEST_CHECKOUT_ENABLED === "true") ? user.razorpayTestAccessUntil : null;
+      const hasActiveStudyPlan = [user.studyPlanAccessUntil, testUntil].some(date => date && new Date(date).getTime() > Date.now());
       if (!hasActiveStudyPlan && !isManualPaymentAdmin(req)) {
         return res.status(403).json({ message: "An approved, active Study Plan is required before choosing a language." });
       }
@@ -1683,6 +1712,12 @@ app.post(
         improvements,
       } = req.body;
 
+      const startRequestId = typeof req.body?.startRequestId === "string" && /^[a-f0-9-]{36}$/i.test(req.body.startRequestId) ? req.body.startRequestId : undefined;
+      if (startRequestId) {
+        const existing = await Interview.findOne({userId:req.user.userId,startRequestId});
+        if (existing) return res.json({interview:existing});
+      }
+
       if (interviewType === "Coding") {
         const codingRoles = ["Software Developer", "Java Developer", "C++ Developer", "Python Developer", "Frontend Developer", "Backend Developer", "Full Stack Developer"];
         const codingLanguages = ["Java", "C++", "Python", "JavaScript", "C#"];
@@ -1691,8 +1726,10 @@ app.post(
         }
       }
 
-      const interview =
-        await Interview.create({
+      let interview;
+      try {
+        interview = await Interview.create({
+          ...(startRequestId ? {startRequestId} : {}),
           userId:
             req.user.userId,
 
@@ -1721,7 +1758,13 @@ app.post(
 
           improvements: "",
         });
+      } catch (error) {
+        if (error.code !== 11000 || !startRequestId) throw error;
+        interview = await Interview.findOne({userId:req.user.userId,startRequestId});
+        if (!interview) throw error;
+      }
 
+      await consumeTestCredit(req.user.userId, interview._id);
       res.status(201).json({
         message:
           "Interview created successfully",
@@ -2198,6 +2241,74 @@ app.post(
   }
 );
 
+async function validateCodingReferences(problems, language) {
+  if (!HOSTED_COMPILER_API_KEY) return {ok:false,reason:"compiler_not_configured"};
+  const languageId = {Java:"java","C++":"cpp",Python:"python",JavaScript:"javascript","C#":"csharp"}[language];
+  try {
+    const compiler = chooseWandboxCompiler(await getWandboxCompilersWithRetry(), languageId);
+    if (!compiler) return {ok:false,reason:"compiler_unavailable"};
+    // Validate generated reference programs against the examples in the hosted sandbox.
+    // Keep concurrency bounded to one request per problem.
+    const checks = await Promise.all(problems.map(async problem => {
+      if (problem.referenceCode.length > 50000 || problem.starterCode.length > 50000) return false;
+      for (const test of problem.testCases) {
+        const run = await compileWandboxCode(compiler, languageId, problem.referenceCode, test.input);
+        if (run.exitCode !== 0 || normalizeWandboxOutput(run.stdout) !== normalizeWandboxOutput(test.output)) return false;
+      }
+      return true;
+    }));
+    return {ok:checks.every(Boolean),reason:checks.every(Boolean)?"validated":"reference_test_failed"};
+  } catch {
+    return {ok:false,reason:"compiler_request_failed"};
+  }
+}
+
+app.post("/api/coding/session", authMiddleware, async (req,res)=>{
+  const {publicProblems,validateProblems,codingValidationIssues,normalizeGeneratedProblems}=require("./codingSessions");
+  const language=req.body?.codingLanguage, role=req.body?.role, id=req.body?.interviewId;
+  if(!["Java","C++","Python","JavaScript","C#"].includes(language)||
+    !["Software Developer","Java Developer","C++ Developer","Python Developer","Frontend Developer","Backend Developer","Full Stack Developer"].includes(role)||
+    !mongoose.Types.ObjectId.isValid(id))return res.status(400).json({message:"Invalid coding session."});
+  const owner={_id:id,userId:req.user.userId,interviewType:"Coding",codingLanguage:language,role};
+  let claimed=false;
+  try{
+    const existing=await Interview.findOne(owner).select("+codingProblems").lean();
+    if(!existing)return res.status(404).json({message:"Coding session not found."});
+    if(existing.codingProblems?.length)return res.json({questions:publicProblems(existing.codingProblems)});
+    const lock=await Interview.findOneAndUpdate({...owner,$or:[{codingGeneration:{$ne:"generating"}},{updatedAt:{$lt:new Date(Date.now()-600000)}}]},{$set:{codingGeneration:"generating"}});
+    if(!lock)return res.status(409).json({message:"This session is being prepared. Retry shortly."});
+    claimed=true;
+    const previous=await Interview.find({userId:req.user.userId,interviewType:"Coding",_id:{$ne:id}})
+      .sort({createdAt:-1}).limit(12).select("+codingProblems generatedQuestions").lean();
+    const recent=previous.flatMap(p=>p.codingProblems?.map(q=>q.title)||p.generatedQuestions||[]).slice(0,30);
+    let problems;
+      const prompt=`Create three original coding assessment problems for ${role} using ${language}. Exactly two Easy and one Medium. Avoid these recent titles and their underlying problems ${JSON.stringify(recent)}. Vary topics across arrays, strings, hashing, stacks, queues, trees and searching. Return only a JSON array. Each object must have these exact keys: title, difficulty (Easy or Medium), category, question (include constraints and input format), functionName, starterCode, referenceCode, exampleInput, exampleOutput, testCases (exactly three distinct objects with input and output string fields). The exampleInput and exampleOutput must equal the first test case. Starter and reference must be complete runnable programs with identical signatures and locked drivers that read stdin and print only the expected output. Mark the editable body with comment lines BEGIN SOLUTION and END SOLUTION. The starter contains only a TODO and a valid default return. Reference contains the correct solution. Use language-appropriate comments. Do not put solutions in the starter.`;
+    for(let attempt=0;attempt<2&&!problems;attempt++){
+      try{
+        const raw=await getAzureFoundryChatCompletion(prompt,{maxTokens:8500});
+          const parsed=normalizeGeneratedProblems(parseAIJsonArray(raw),language);
+          if(!validateProblems(parsed)) { console.warn("Coding preparation",{attempt:attempt+1,reason:"invalid_generated_structure",issues:codingValidationIssues(parsed)}); continue; }
+          if(!parsed.every(p=>!recent.some(t=>String(t).trim().toLowerCase()===p.title.trim().toLowerCase()))) { console.warn("Coding preparation",{attempt:attempt+1,reason:"repeated_question"}); continue; }
+          const validation=await validateCodingReferences(parsed,language);
+          if(validation.ok)
+          problems=parsed.map(p=>({...p,id:crypto.randomUUID(),starterCode:resetCodingSolutionBody(p.starterCode,language,p.functionName)}));
+          else console.warn("Coding preparation",{attempt:attempt+1,reason:validation.reason});
+        }catch(error){ console.warn("Coding preparation",{attempt:attempt+1,reason:"generation_failed",status:Number.isInteger(error.statusCode)?error.statusCode:undefined}); }
+    }
+    if(!problems){
+      await Interview.updateOne(owner,{$set:{codingGeneration:""}});
+      return res.status(503).json({code:"CODING_GENERATION_UNAVAILABLE",message:"AI question generation or validation is temporarily unavailable. Please retry."});
+    }
+    const source="ai";
+    if(!validateProblems(problems))throw Error("Could not prepare valid coding problems.");
+    await Interview.updateOne(owner,{$set:{codingProblems:problems,codingGeneration:"ready",codingTopics:problems.map(p=>p.category),generatedQuestions:problems.map(p=>p.question)}});
+    return res.json({questions:publicProblems(problems),source});
+  }catch(error){
+    if(claimed)await Interview.updateOne(owner,{$set:{codingGeneration:""}}).catch(()=>{});
+    return res.status(500).json({message:"Could not prepare the coding session. Please retry."});
+  }
+});
+
 app.post(
   ["/api/ai/generate", "/api/gemini/generate"],
 
@@ -2433,6 +2544,7 @@ app.post("/api/ai/voice-interview/start", authMiddleware, resumeUpload, async (r
         interview = await Interview.findOne({userId:req.user.userId,startRequestId});
         if (!interview) throw error;
       }
+      await consumeTestCredit(req.user.userId, interview._id);
       return res.status(201).json({ interviewId: interview._id, question:interview.voiceCurrentQuestion, questionNumber: 1, totalQuestions: 8, setup: false, interviewType, role,
         startedAt: interview.createdAt, duration: configuration.duration });
     }
@@ -2514,11 +2626,14 @@ const isManualPaymentAdmin = (req) => {
 app.get("/api/payments/subscription", authMiddleware, async (req, res) => {
   try {
     res.set("Cache-Control", "private, no-store");
-    const user = await User.findById(req.user.userId).select("studyPlanAccessUntil");
+    const user = await User.findById(req.user.userId).select("studyPlanAccessUntil razorpayTestAccessUntil razorpayTestCredits");
     if (!user) return res.status(401).json({ message: "Please log in again." });
-    const accessUntil = user.studyPlanAccessUntil || null;
+    const testUntil = process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") &&
+      (process.env.NODE_ENV !== "production" || process.env.RAZORPAY_TEST_CHECKOUT_ENABLED === "true") ? user.razorpayTestAccessUntil : null;
+    const accessUntil = [user.studyPlanAccessUntil, testUntil].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0] || null;
     return res.json({
       accessUntil,
+      testCredits: testUntil && new Date(testUntil).getTime() > Date.now() ? user.razorpayTestCredits || 0 : 0,
       isActive: Boolean(accessUntil && new Date(accessUntil).getTime() > Date.now()),
       isPaymentAdmin: isManualPaymentAdmin(req),
     });
@@ -3397,7 +3512,21 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
     recentRuns.push(Date.now());
     codeRunnerRecentRuns.set(userId, recentRuns);
 
-    const { language, code, testCases } = req.body || {};
+    const { language, code, submission } = req.body || {};
+    let { testCases } = req.body || {};
+    let problem;
+    if (submission) {
+      if (submission.source === "DSA Sheet") {
+        const QUESTIONS = require("./content/dsa-problems.json");
+        problem = QUESTIONS.find(q => q.id === submission.problemId);
+        testCases = problem?.tests;
+      } else if (["Coding Practice", "Coding Interview"].includes(submission.source) && mongoose.Types.ObjectId.isValid(submission.interviewId)) {
+        const session = await Interview.findOne({ _id: submission.interviewId, userId }).select("+codingProblems").lean();
+        problem = session?.codingProblems?.find(q => q.id === submission.problemId);
+        testCases = problem?.testCases;
+      }
+      if (!problem) return res.status(404).json({ message: "Submission problem not found." });
+    }
     if (!HOSTED_COMPILER_API_KEY) {
       return res.status(503).json({ message: "Add ONLINECOMPILER_API_KEY to the Render server environment to enable code execution." });
     }
@@ -3455,7 +3584,15 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
       });
     }
     const passedCount = results.filter((item) => item.accepted).length;
-    res.json({ accepted: passedCount === results.length, passedCount, runtime: `${compiler.display_name || compiler.name || compiler.language} · ${compiler.version}`, results });
+    const runtime = `${compiler.display_name || compiler.name || compiler.language} · ${compiler.version}`;
+    if (problem && !results.some(r => r.runnerUnavailable)) {
+      const status = passedCount === results.length ? "Accepted" : results.find(r => !r.accepted)?.status || "Wrong Answer";
+      const requestId = typeof submission.requestId === "string" && /^[a-f0-9-]{36}$/i.test(submission.requestId) ? submission.requestId : crypto.randomUUID();
+      await CodeSubmission.updateOne({ userId, requestId }, { $setOnInsert: { userId, requestId, problemId: problem.id, title: problem.title,
+        topic: problem.topic || problem.category, difficulty: problem.difficulty, language, source: submission.source, interviewId: submission.source === "DSA Sheet" ? undefined : submission.interviewId, code, status,
+        results, runtime } }, { upsert: true });
+    }
+    res.json({ accepted: passedCount === results.length, passedCount, runtime, results });
   } catch (error) {
     console.error("Hosted code tests error:", error.message);
     const compilerCatalogUnavailable = /compiler catalog|fetch failed|aborted|timeout/i.test(error.message || "");
@@ -3468,6 +3605,22 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
       message,
     });
   }
+});
+
+app.get("/api/code/submissions", authMiddleware, async (req, res) => {
+  const rows = await CodeSubmission.find({ userId: req.user.userId }).sort({ createdAt: -1 }).limit(1000).lean();
+  res.json({ submissions: rows });
+});
+app.get("/api/code/submissions/:id", authMiddleware, async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(404).json({ message: "Submission not found." });
+  const row = await CodeSubmission.findOne({ _id: req.params.id, userId: req.user.userId }).select("+code").lean();
+  return row ? res.json({ submission: row }) : res.status(404).json({ message: "Submission not found." });
+});
+
+app.post("/api/interviews/:id/integrity", authMiddleware, async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id) || !["tab-hidden","window-blur","fullscreen-exit"].includes(req.body?.kind)) return res.status(400).json({message:"Invalid event."});
+  const result = await Interview.updateOne({_id:req.params.id,userId:req.user.userId,interviewType:"Coding"}, {$push:{integrityEvents:{$each:[{kind:req.body.kind,at:new Date()}],$slice:-100}}});
+  return result.matchedCount ? res.json({ok:true}) : res.status(404).json({message:"Interview not found."});
 });
 
 // ========================================

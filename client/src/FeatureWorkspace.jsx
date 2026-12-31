@@ -1,3 +1,4 @@
+import {SmartSelect} from "./SelectionControls";
 import { useEffect, useState } from "react";
 import { getToken } from "./authStorage";
 import { routeEntries } from "./workspaceRoutes";
@@ -213,9 +214,9 @@ export default function FeatureWorkspace({ page, onNavigate }) {
     <p className="fw-kicker">ACEVIA / WORKSPACE</p><h1>{title(page)}</h1><p className="fw-intro">{info[page]}</p>
     {status && <p className="fw-status" role="status">{status}</p>}
     {["interview-library","hr-prep"].includes(page) && <>
-      <div className="fw-filters"><input aria-label="Search formats" placeholder="Search formats" value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Interview type" value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Behavioral","Technical","Coding","Mixed"].map(x=><option key={x}>{x}</option>)}</select>
-        <select aria-label="Target role" value={roleFilter} onChange={e=>setRoleFilter(e.target.value)}>{["All roles","Software Engineer","Data Analyst","Product Manager","HR Manager"].map(x=><option key={x}>{x}</option>)}</select>
-        <select aria-label="Difficulty" value={difficultyFilter} onChange={e=>setDifficultyFilter(e.target.value)}>{["All levels","Beginner","Intermediate"].map(x=><option key={x}>{x}</option>)}</select></div>
+      <div className="fw-filters"><input aria-label="Search formats" placeholder="Search formats" value={search} onChange={e=>setSearch(e.target.value)}/><SmartSelect aria-label="Interview type" value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Behavioral","Technical","Coding","Mixed"].map(x=><option key={x}>{x}</option>)}</SmartSelect>
+        <SmartSelect aria-label="Target role" value={roleFilter} onChange={e=>setRoleFilter(e.target.value)}>{["All roles","Software Engineer","Data Analyst","Product Manager","HR Manager"].map(x=><option key={x}>{x}</option>)}</SmartSelect>
+        <SmartSelect aria-label="Difficulty" value={difficultyFilter} onChange={e=>setDifficultyFilter(e.target.value)}>{["All levels","Beginner","Intermediate"].map(x=><option key={x}>{x}</option>)}</SmartSelect></div>
       <div className="fw-grid">{library.filter(([n,t,,,level,roles])=>(page!=="hr-prep"||t==="Behavioral")&&(filter==="All"||filter===t)&&(roleFilter==="All roles"||roles.includes(roleFilter))&&(difficultyFilter==="All levels"||level===difficultyFilter)&&(n+" "+t).toLowerCase().includes(search.toLowerCase())).map(([n,t,d,id,level])=><section className="fw-card" key={n}><small>{t} · {d} · {level}</small><h2>{n}</h2><p>Prepare for a {t.toLowerCase()} round with guided practice.</p><button className="fw-button" onClick={()=>launch(id==="hr-prep"?"interview-setup":id,t)}>Start →</button></section>)}</div>
       {page==="hr-prep" && go("star-stories","Prepare STAR stories")}
     </>}
@@ -231,7 +232,7 @@ export default function FeatureWorkspace({ page, onNavigate }) {
             } catch {setStatus("No saved resume available.");}
           }}>Use saved resume</button>}
           {config.fields.map((key,i)=><label key={key}>{key}
-          {key==="Stage" ? <select value={fieldValue(key)||"Saved"} onChange={e=>setField(key,e.target.value)}>{stages.map(s=><option key={s}>{s}</option>)}</select>
+          {key==="Stage" ? <SmartSelect value={fieldValue(key)||"Saved"} onChange={e=>setField(key,e.target.value)}>{stages.map(s=><option key={s}>{s}</option>)}</SmartSelect>
           : (i===0 && key!=="Resume text") || ["Email","Job URL","Interview date","Preparation deadline"].includes(key)
             ? <input type={key==="Email"?"email":key==="Job URL"?"url":key.includes("date")||key.includes("deadline")?"date":"text"} required={i===0} value={fieldValue(key)} onChange={e=>setField(key,e.target.value)}/>
             : <textarea rows={3} value={fieldValue(key)} onChange={e=>setField(key,e.target.value)}/>}
@@ -240,7 +241,7 @@ export default function FeatureWorkspace({ page, onNavigate }) {
           {draft._index != null && <button type="button" className="fw-button" onClick={()=>setDraft({})}>Cancel</button>}
         </form>)}
       {page==="resume-builder" ? card("Live resume preview",<>
-        <div className="fw-filters"><select value={template} onChange={e=>setTemplate(e.target.value)}><option>Classic</option><option>Modern</option></select><button className="fw-button" onClick={()=>window.print()}>Print / PDF</button></div>
+        <div className="fw-filters"><SmartSelect value={template} onChange={e=>setTemplate(e.target.value)}><option>Classic</option><option>Modern</option></SmartSelect><button className="fw-button" onClick={()=>window.print()}>Print / PDF</button></div>
         <article className={"fw-resume fw-resume-"+template}><h2>{currentValues["Full name"]||"Your name"}</h2><p>{currentValues.Email}</p>{config.fields.slice(2).map(k=><div key={k}><h3>{k}</h3><p>{currentValues[k]||"—"}</p></div>)}</article>
       </>) : page==="jd-matcher" ? card("Skill comparison",<><p>Enter both texts to compare recognized skills.</p><h3>Matching skills</h3><p>{match().matched.join(", ")||"None detected"}</p><h3>Skills to review</h3><p>{match().missing.join(", ")||"None detected"}</p><h3>Interview preparation</h3><p>{match().missing.map(s=>"Prepare an example of "+s).join(" · ")||"Prepare examples of your relevant experience."}</p><small>Keyword comparison using a limited skill vocabulary.</small></>)
       : config.collection ? card("Saved entries",<>{page==="flashcards" && <button className="fw-button" onClick={()=>setBookmarks(b=>!b)}>{bookmarks?"Show all cards":"Show bookmarks"}</button>}{items.length ? items.map((item,i)=>bookmarks && page==="flashcards" && !item.bookmarked ? null : <article className="fw-row" key={item.id||i}>
@@ -278,7 +279,7 @@ export default function FeatureWorkspace({ page, onNavigate }) {
       {session.index<session.questions.length-1 && now<session.deadline ? <button className="fw-primary" onClick={()=>setSession(s=>({...s,index:s.index+1}))}>Next</button>
         : <button className="fw-primary" disabled={busy} onClick={finishQuiz}>Submit assessment</button>}
     </> : <>
-      {page==="assessments" && <select value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Aptitude","Reasoning","Technical","Communication"].map(t=><option key={t}>{t}</option>)}</select>}
+      {page==="assessments" && <SmartSelect value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Aptitude","Reasoning","Technical","Communication"].map(t=><option key={t}>{t}</option>)}</SmartSelect>}
       <button className="fw-primary" disabled={!ready} onClick={startQuiz}>Start 3-minute assessment</button>
       <h3>Attempt history</h3>{(data.attempts||[]).map((a,i)=><p key={i}>{new Date(a.date).toLocaleDateString()} · {a.score}/{a.total}</p>)}
     </>)}
@@ -303,7 +304,7 @@ export default function FeatureWorkspace({ page, onNavigate }) {
       {remote?.filter(r=>r.score!=null).length ? <button className="fw-button" disabled={busy} onClick={()=>save({...data,completed:remote.filter(r=>r.score!=null).map(r=>r._id)})}>Mark all as read</button> : <p>No evaluated interviews yet.</p>}
       {remote?.filter(r=>r.score!=null).map(r=><article className="fw-row" key={r._id}><strong>{data.completed?.includes(r._id)?"Read":"New"} · Report ready</strong><p>{r.role} · {new Date(r.createdAt).toLocaleDateString()}</p><button className="fw-button" onClick={()=>{sessionStorage.setItem("reportSessionId",r._id);onNavigate("interview-report");}}>View report</button></article>)}
     </>)}
-    {page==="applications" && card("Pipeline",<div className="fw-pipeline">{stages.map(stage=><div key={stage}><strong>{stage}</strong>{items.map((item,i)=>(item.Stage||"Saved")===stage && <article className="fw-row" key={item.id||i}><p>{item["Job title"]} · {item.Company}</p><select aria-label={"Move "+item["Job title"]} value={stage} disabled={busy} onChange={e=>save({...data,items:items.map((v,n)=>n===i?{...v,Stage:e.target.value}:v)})}>{stages.map(s=><option key={s}>{s}</option>)}</select></article>)}</div>)}</div>)}
+    {page==="applications" && card("Pipeline",<div className="fw-pipeline">{stages.map(stage=><div key={stage}><strong>{stage}</strong>{items.map((item,i)=>(item.Stage||"Saved")===stage && <article className="fw-row" key={item.id||i}><p>{item["Job title"]} · {item.Company}</p><SmartSelect aria-label={"Move "+item["Job title"]} value={stage} disabled={busy} onChange={e=>save({...data,items:items.map((v,n)=>n===i?{...v,Stage:e.target.value}:v)})}>{stages.map(s=><option key={s}>{s}</option>)}</SmartSelect></article>)}</div>)}</div>)}
     {page==="jd-matcher" && <p className="fw-status">Detected terms {words(currentValues["Job description"]).length}</p>}
   </main>;
 }

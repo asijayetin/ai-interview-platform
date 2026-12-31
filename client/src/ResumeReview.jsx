@@ -1,3 +1,4 @@
+import {SmartSelect} from "./SelectionControls";
 import { getToken } from "./authStorage";
 import { useRef, useState } from "react";
 import "./ResumeReview.css";
@@ -110,7 +111,7 @@ function ResumeReview({ onNavigate }) {
               <input id="resume-role" type="text" maxLength={100} placeholder="e.g. Junior Java Developer" value={targetRole} onChange={(event) => { setTargetRole(event.target.value); setReview(null); }} />
             </label>
             <label className="resume-field" htmlFor="resume-level">Experience level
-              <select id="resume-level" value={experienceLevel} onChange={(event) => { setExperienceLevel(event.target.value); setReview(null); }}><option>Early career</option><option>Mid-level</option><option>Senior</option><option>Career change</option></select>
+              <SmartSelect id="resume-level" value={experienceLevel} onChange={(event) => { setExperienceLevel(event.target.value); setReview(null); }}><option>Early career</option><option>Mid-level</option><option>Senior</option><option>Career change</option></SmartSelect>
             </label>
           </div>
           <div className="resume-role-suggestions"><span>Popular roles</span>{ROLE_SUGGESTIONS.map((role) => <button type="button" key={role} onClick={() => { setTargetRole(role); setReview(null); }}>{role}</button>)}</div>

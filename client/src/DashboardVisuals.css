@@ -26,3 +26,9 @@
 .app .av-dashboard-columns .av-activity-row {width:100%;cursor:pointer}
 @media(max-width:800px){.app .av-dashboard-viz-grid{grid-template-columns:1fr}.app .av-dashboard-intro{min-height:220px}.app .av-dashboard-intro::after{right:-50px;opacity:.5}}
 @media(max-width:520px){.app .av-dashboard-viz{padding:15px}.app .av-dashboard-intro{padding:24px}.app .av-dashboard-intro .av-form-actions{align-items:stretch}.app .av-dashboard-intro .av-form-actions>*{width:100%}}
+.app .av-dashboard .av-dashboard-intro { background:transparent; border:0; padding:12px 0 18px; min-height:0; box-shadow:none; }
+.app .av-dashboard .av-dashboard-intro::before,.app .av-dashboard .av-dashboard-intro::after { display:none; }
+.app .av-dashboard-intro h1 { font-size:clamp(32px,3.2vw,40px); letter-spacing:-.045em; margin:6px 0; }
+.app .av-dashboard-intro .av-form-actions { flex-shrink:0; }
+.app .av-dashboard { gap:18px; }
+@media(max-width:760px) { .app .av-dashboard .av-dashboard-intro { align-items:flex-start; flex-direction:column; } }

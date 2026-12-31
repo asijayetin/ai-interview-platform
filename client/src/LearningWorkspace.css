@@ -1,0 +1,38 @@
+.learning-workspace .learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px;margin:20px 0}
+.learn-card{background:var(--surface-2,#172020);border:1px solid #314343;border-radius:16px;padding:22px;min-width:0}
+.learn-card h2{font-size:1.2rem;margin:10px 0}.learn-card p{color:var(--muted,#a4b4b4)}
+.learn-card small{color:#68d8c3;letter-spacing:.05em}.learn-card-footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.learn-meter{margin:12px 0}.learn-meter i{display:block;height:7px;background:#344343;border-radius:8px;margin-top:5px;overflow:hidden}.learn-meter b{display:block;height:100%;background:#2dd4bf}
+.learn-card details{padding:12px 0;border-bottom:1px solid #314343}.learn-card summary{cursor:pointer}
+.exam-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;position:sticky;top:var(--navbar-height,72px);background:#111919;z-index:2}
+.exam-header strong{flex:1}.exam-header [role=timer]{color:#5eead4;font-variant-numeric:tabular-nums}
+.exam-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:16px;align-items:start;margin-top:16px}
+.exam-option{display:flex;align-items:center;gap:12px;padding:14px;margin:8px 0;border:1px solid #344444;border-radius:10px;cursor:pointer}
+.exam-palette{display:flex;flex-wrap:wrap;gap:6px}.exam-palette .answered{border-color:#2dd4bf;color:#5eead4}
+@media(max-width:760px){.exam-layout{grid-template-columns:1fr}.exam-header{position:static}.learn-card{padding:16px}}
+.workspace-overlay{position:fixed;inset:0;background:#000a;z-index:100;display:grid;place-items:center;padding:16px}
+.workspace-dialog{width:min(680px,100%);max-height:90dvh;overflow:auto}
+.workspace-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workspace-fields label,.workspace-label{display:grid;gap:6px;color:var(--muted,#a8b8b8);font-size:.9rem}
+.workspace-fields input,.workspace-fields select,.workspace-fields textarea,.workspace-label input,.workspace-label textarea,.workspace-label select{width:100%;min-width:0;background:#111919;color:#e6f1ef;border:1px solid #364747;border-radius:9px;padding:10px}
+.job-board{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:12px;overflow-x:auto;align-items:start;padding-bottom:12px}
+.job-board>section{background:#121b1b;border:1px solid #304040;border-radius:14px;padding:10px;min-height:180px}
+.job-board h3{font-size:1rem}.job-board .learn-card{padding:13px;margin:8px 0}.job-card h2{overflow-wrap:anywhere}
+@media(max-width:600px){.workspace-fields{grid-template-columns:1fr}}
+.revision-days{display:flex;justify-content:space-around;gap:8px}.revision-days div{display:grid;text-align:center;gap:6px}.revision-days b{background:#1d756a;color:#a5f3df;border-radius:8px;padding:10px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.metric-chart{width:100%;max-height:240px}.metric-chart text{fill:#a7b8b6;font-size:9px}
+.metric-bars>div{display:grid;grid-template-columns:minmax(85px,1fr) 2fr auto;align-items:center;gap:10px;margin:12px 0}
+.metric-bars i{background:#344343;height:8px;border-radius:8px;overflow:hidden}.metric-bars b{display:block;height:100%;background:#2dd4bf}
+.readiness-ring{width:145px;height:145px;border-radius:50%;display:grid;place-items:center;margin:12px auto}
+.readiness-ring strong{background:#172020;border-radius:50%;width:120px;height:120px;display:grid;place-items:center;font-size:1.5rem}
+.heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.heat-grid span{aspect-ratio:1;border-radius:5px}
+@media(max-width:760px){.metric-grid{grid-template-columns:1fr}}
+.profile-banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.profile-banner>div:nth-child(2){flex:1}.profile-avatar,.achievement-icon{display:grid;place-items:center;background:#214d47;color:#76e5d1;border:1px solid #397c70;border-radius:18px;width:64px;height:64px;font-size:1.5rem;font-weight:700}
+.achievement-icon{width:48px;height:48px}
+.roadmap-timeline{border-left:2px solid #327b70;margin:20px 0 0 12px;padding-left:20px;display:grid;gap:14px}
+.roadmap-timeline summary,.learn-card summary{cursor:pointer;padding:10px 0}
+.category-donut{width:125px;height:125px;border-radius:50%;margin:16px auto;display:grid;place-items:center}
+.category-donut:after{content:"";width:82px;height:82px;border-radius:50%;background:#172020}
+.histogram{display:flex;gap:12px;align-items:end;justify-content:space-around;padding:16px 0}
+.histogram div{display:grid;justify-items:center;gap:6px;flex:1}.histogram i{display:block;width:75%;background:#2a9d88;border-radius:5px 5px 0 0}

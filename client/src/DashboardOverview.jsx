@@ -3,6 +3,7 @@ import Button from "./Button";
 import {getToken} from "./authStorage";
 import DashboardCharts from "./DashboardCharts";
 import "./DashboardCharts.css";
+import { timeGreeting, useLocalTime } from "./localTime";
 
 export default function DashboardOverview({user, interviews, loading, error, onNavigate}) {
   const [plan,setPlan]=useState(null);
@@ -15,8 +16,8 @@ export default function DashboardOverview({user, interviews, loading, error, onN
   },[]);
   const scored = useMemo(() => interviews.filter(i => i.score != null && Number.isFinite(Number(i.score)))
     .slice().sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)), [interviews]);
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const localTime = useLocalTime();
+  const greeting = timeGreeting(localTime);
   const name = (user?.name || "there").trim().split(/\s+/)[0];
   const average = scored.length ? Math.round(scored.reduce((s,i)=>s+Number(i.score)*10,0)/scored.length) : null;
   const best = scored.length ? Math.round(Math.max(...scored.map(i=>Number(i.score)*10))) : null;
@@ -89,7 +90,7 @@ export default function DashboardOverview({user, interviews, loading, error, onN
       <button className="av-button" onClick={()=>onNavigate("interview-report")}>All reports →</button>
     </section></div>
     <section className="av-next"><div><p className="av-label">PLAN ACCESS</p><h2>{plan ? (plan.isActive?"Active study plan":"Standard access") : "Plan status unavailable"}</h2>
-      <p>{plan?.isActive && plan.accessUntil ? "Access until "+new Date(plan.accessUntil).toLocaleDateString() : "Review your available plans and access options."}</p></div>
+      <p>{plan?.isActive && plan.accessUntil ? "Access until "+new Date(plan.accessUntil).toLocaleDateString()+" · "+(plan.testCredits||0)+" test credits" : "Review your available plans and access options."}</p></div>
       <button className="av-button" onClick={()=>onNavigate("upgrade")}>View plans →</button></section>
     <footer className="av-workspace-footer"><div className="av-footer-links"><button onClick={()=>onNavigate("settings")}>Settings</button><button onClick={()=>onNavigate("privacy")}>Privacy</button><button onClick={()=>onNavigate("upgrade")}>Plans</button><a href="mailto:acevia.support@gmail.com">Contact support</a></div><span aria-label="Acevia">Acevia</span></footer>
   </main>;

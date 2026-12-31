@@ -1,3 +1,4 @@
+import {SmartSelect} from "./SelectionControls";
 import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
 import CodeEditor from "./CodeEditor";
@@ -89,12 +90,12 @@ function CodingPractice() {
       <div className="practice-workbench">
         <div className="practice-toolbar">
           <label className="practice-language-select">Language
-            <select value={language} onChange={(event) => changeLanguage(event.target.value)}>
+            <SmartSelect value={language} onChange={(event) => changeLanguage(event.target.value)}>
               {Object.entries(LANGUAGE_INFO).map(([id, info]) => {
                 const isAvailable = available.includes(id);
                 return <option key={id} value={id} disabled={runtimeInfo.configured && !isAvailable}>{info.label}{runtimeInfo.configured && !isAvailable ? " — unavailable" : ""}</option>;
               })}
-            </select>
+            </SmartSelect>
           </label>
           <div className="practice-toolbar-actions">
             <button className="practice-reset-btn" onClick={() => changeLanguage(language)}>Reset code</button>

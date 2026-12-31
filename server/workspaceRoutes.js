@@ -2,9 +2,9 @@ const express = require("express");
 const WorkspaceData = require("./models/WorkspaceData");
 const auth = require("./middleware/authMiddleware");
 const router = express.Router();
-const writable = new Set(["resume-builder","jd-matcher","daily-practice","flashcards","assessments",
+const writable = new Set(["personal-decks","resume-builder","jd-matcher","daily-practice","flashcards","assessments",
   "aptitude","communication","jobs","saved-jobs","applications","company-prep","career-profile",
-  "star-stories","career-goals","learning-roadmap","leaderboard","notifications"]);
+  "star-stories","career-goals","learning-roadmap","leaderboard","notifications","preparation-progress"]);
 router.use(auth);
 router.get("/:feature", async (req, res) => {
   if (!writable.has(req.params.feature)) return res.status(404).json({ message: "Unknown workspace." });

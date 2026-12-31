@@ -91,6 +91,11 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Test entitlements are isolated from manually approved paid access.
+    razorpayTestAccessUntil: { type: Date, default: null },
+    razorpayTestCredits: { type: Number, default: 0 },
+    razorpayTestOrders: { type: [String], default: [], select: false },
+    razorpayTestUsedInterviews: { type: [String], default: [], select: false },
 
     studyPlanLanguage: {
       type: String,

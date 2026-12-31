@@ -1,0 +1,25 @@
+.auth-journey-overlay{position:fixed;inset:0;z-index:2000;background:#071110b8;display:grid;place-items:center;padding:16px;overflow:auto}
+.auth-journey-dialog{position:relative;width:min(850px,100%);box-sizing:border-box;background:#f1f7f2;color:#17332d;border:1px solid #cbdcd1;border-radius:24px;padding:clamp(20px,4vw,42px);box-shadow:0 24px 80px #0005;animation:journey-enter .25s ease-out;max-height:calc(100dvh - 32px);overflow:auto;outline:none}
+.auth-journey-dialog>small{font:700 11px ui-monospace,monospace;letter-spacing:.15em;color:#347666}
+.auth-journey-dialog h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.045em;margin:10px 0 5px;color:#142e28}
+.auth-journey-dialog p{color:#48645b;margin:0 0 22px}
+.journey-close{position:absolute;right:16px;top:16px;border:0;background:#dce9df;color:#183e32;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer}
+.portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.portal-card{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:10px;border:1px solid #c5d9cd;border-radius:16px;padding:14px;background:#fff;color:#234c40;cursor:pointer;transition:transform .18s,border-color .18s;min-width:0}
+.portal-card:hover,.portal-card:focus-visible{transform:translateY(-3px);border-color:#238f77}
+.portal-card strong{font-size:20px;color:#19372e}.portal-card span{font-size:14px;line-height:1.45;flex:1;color:#48645b}.portal-card b{font-size:13px;color:#17735e}
+.portal-art{width:100%;height:100px;border-radius:10px;background:#dbefe4;color:#27846e}.portal-employer .portal-art{background:#e2e9f5;color:#526e9a}.portal-partner .portal-art{background:#efe6f4;color:#806493}
+.portal-notice{margin:12px 0 0!important}
+.journey-art{width:100%;max-height:230px;display:block;background:#e1f2e8;border-radius:16px;margin:12px 0 22px;overflow:hidden}
+.journey-walker{pointer-events:none}
+.walk-leg,.walk-arm{transform-box:fill-box;transform-origin:top center;animation:walk-limb .32s ease-in-out infinite alternate}
+.walk-leg.two{animation-delay:-.32s}.walk-arm{animation-delay:-.16s}
+.journey-destination{animation:destination-in .5s 1.3s both}
+.journey-actions{display:flex;gap:10px;flex-wrap:wrap}.journey-actions button{border:1px solid #aacbbc;background:transparent;color:#205b49;padding:10px 16px;border-radius:24px;cursor:pointer}.journey-actions button:last-child{background:#176b57;color:white}
+.auth-journey-dialog :is(button,a):focus-visible{outline:3px solid #16856d;outline-offset:3px}
+@keyframes journey-enter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes walk-path{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes walk-limb{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes destination-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.portal-grid{grid-template-columns:1fr}.portal-card{display:grid;grid-template-columns:80px 1fr;gap:4px 12px}.portal-art{grid-row:span 3;height:68px}.portal-card b,.portal-card span,.portal-card strong{grid-column:2}.auth-journey-dialog{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.auth-journey-dialog,.journey-walker,.walk-leg,.walk-arm,.journey-destination{animation:none}.portal-card{transition:none}}

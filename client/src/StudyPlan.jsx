@@ -1,5 +1,6 @@
 import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
+import RazorpayCheckout from "./RazorpayCheckout";
 import { downloadLanguageNotes, getLanguageNotes, STUDY_LANGUAGES } from "./studyNotes";
 import { DSA_QUESTION_COUNT, printDsaCertificate } from "./dsaCertificate";
 import "./StudyPlan.css";
@@ -26,6 +27,20 @@ function StudyPlan({ onNavigate }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [checkout, setCheckout] = useState(null);
+  const [checkoutNotice, setCheckoutNotice] = useState("");
+  const refreshCheckout = () => {
+    const headers = { Authorization: "Bearer " + getToken() };
+    fetch(API_URL + "/api/checkout/status", { headers, cache:"no-store" })
+      .then(r=>r.ok?r.json():null).then(setCheckout).catch(()=>{});
+    fetch(API_URL + "/api/payments/subscription", { headers, cache:"no-store" })
+      .then(r=>r.ok?r.json():null).then(d=>{if(d)setAccess(d);}).catch(()=>{});
+  };
+  useEffect(()=>{
+    refreshCheckout();
+    window.addEventListener("acevia-plan-updated",refreshCheckout);
+    return ()=>window.removeEventListener("acevia-plan-updated",refreshCheckout);
+  },[]);
 
   useEffect(() => {
     const token = getToken();
@@ -306,7 +321,7 @@ function StudyPlan({ onNavigate }) {
         <aside className="study-plan-purchase">
           <div className="study-plan-plan-label"><span>✦</span> STUDY PLAN PLUS</div>
           <div className="study-plan-price"><strong>₹259</strong><span>/ month</span></div>
-          <p className="study-plan-billing-note">Manual UPI payment · no auto-renewal</p>
+          <p className="study-plan-billing-note">{checkout?.enabled ? "Razorpay test payment · no auto-renewal" : "Manual UPI payment · no auto-renewal"}</p>
           {access.isActive && (
             <div className="study-plan-active-banner">
               <span>✓</span>
@@ -315,7 +330,11 @@ function StudyPlan({ onNavigate }) {
             </div>
           )}
 
-          {!access.isActive && <>
+          {!access.isActive && checkout?.enabled && <>
+            <RazorpayCheckout onStatus={setCheckoutNotice} onComplete={refreshCheckout}>Purchase with Razorpay →</RazorpayCheckout>
+            {checkoutNotice && <p role="status">{checkoutNotice}</p>}
+          </>}
+          {!access.isActive && !checkout?.enabled && <>
           <div className={`study-plan-qr${QR_IMAGE_URL ? " has-qr" : ""}`}>
             {QR_IMAGE_URL ? (
               <img src={QR_IMAGE_URL} alt="UPI payment QR code" />

@@ -1,3 +1,4 @@
+import {SmartSelect} from "./SelectionControls";
 import { getToken } from "./authStorage";
 import { useEffect, useRef, useState } from "react";
 import "./AITutor.css";
@@ -235,15 +236,15 @@ function AITutor() {
         <aside className="ai-tutor-sidebar">
           <div className="ai-tutor-panel-heading"><span className="ai-tutor-panel-icon">⚙</span><div><strong>Learning setup</strong><small>Personalize your session</small></div></div>
           <label>Learning focus
-            <select value={focus} onChange={(event) => setFocus(event.target.value)}>
+            <SmartSelect value={focus} onChange={(event) => setFocus(event.target.value)}>
               <option>Coding interviews</option><option>Data structures & algorithms</option><option>Java</option><option>C++</option><option>Python</option><option>Technical concepts</option><option>Behavioral interviews</option><option>Study planning</option>
-            </select>
+            </SmartSelect>
           </label>
           <label>Your level
-            <select value={level} onChange={(event) => setLevel(event.target.value)}><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+            <SmartSelect value={level} onChange={(event) => setLevel(event.target.value)}><option>Beginner</option><option>Intermediate</option><option>Advanced</option></SmartSelect>
           </label>
           <label>Reply language
-            <select value={replyLanguage} onChange={(event) => setReplyLanguage(event.target.value)}><option>Hinglish</option><option>English</option><option>Hindi</option></select>
+            <SmartSelect value={replyLanguage} onChange={(event) => setReplyLanguage(event.target.value)}><option>Hinglish</option><option>English</option><option>Hindi</option></SmartSelect>
           </label>
 
           <div className="ai-tutor-mode-section">

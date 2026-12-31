@@ -5,7 +5,12 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "seed:content": "node scripts/seed-content.js",
+    "check:content": "node scripts/seed-content.js --check",
+    "inventory:content": "node scripts/content-inventory.js",
+    "test:checkout:smoke": "node scripts/smoke-checkout.js",
+    "test:checkout:grant": "node scripts/smoke-checkout-grant.js"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +29,7 @@
     "multer": "^2.4.0",
     "nodemailer": "^10.0.1",
     "openai": "^7.10.0",
-    "pdf-parse": "^2.4.5"
+    "pdf-parse": "^2.4.5",
+    "razorpay": "^2.9.9"
   }
 }

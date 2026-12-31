@@ -1,0 +1,2042 @@
+[
+  {
+    "id": "two-sum",
+    "title": "Two Sum",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "4 9\n2 7 11 15\n",
+        "output": "0 1"
+      },
+      {
+        "input": "3 6\n3 2 4\n",
+        "output": "1 2"
+      },
+      {
+        "input": "2 6\n3 3\n",
+        "output": "0 1"
+      }
+    ]
+  },
+  {
+    "id": "max-subarray",
+    "title": "Maximum Subarray",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+        "output": "6"
+      },
+      {
+        "input": "1\n5\n",
+        "output": "5"
+      },
+      {
+        "input": "4\n-8 -3 -6 -2\n",
+        "output": "-2"
+      }
+    ]
+  },
+  {
+    "id": "contains-duplicate",
+    "title": "Contains Duplicate",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "4\n1 2 3 1\n",
+        "output": "true"
+      },
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "false"
+      },
+      {
+        "input": "3\n0 0 1\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "valid-anagram",
+    "title": "Valid Anagram",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "anagram nagaram\n",
+        "output": "true"
+      },
+      {
+        "input": "rat car\n",
+        "output": "false"
+      },
+      {
+        "input": "a a\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "valid-palindrome",
+    "title": "Valid Palindrome",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "A man, a plan, a canal: Panama\n",
+        "output": "true"
+      },
+      {
+        "input": "race a car\n",
+        "output": "false"
+      },
+      {
+        "input": " \n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "binary-search",
+    "title": "Binary Search",
+    "topic": "Binary Search",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6 9\n-1 0 3 5 9 12\n",
+        "output": "4"
+      },
+      {
+        "input": "4 2\n1 3 5 7\n",
+        "output": "-1"
+      },
+      {
+        "input": "1 5\n5\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "valid-parentheses",
+    "title": "Valid Parentheses",
+    "topic": "Stacks",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "()[]{}\n",
+        "output": "true"
+      },
+      {
+        "input": "(]\n",
+        "output": "false"
+      },
+      {
+        "input": "([{}])\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "climbing-stairs",
+    "title": "Climbing Stairs",
+    "topic": "Dynamic Programming",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "2\n",
+        "output": "2"
+      },
+      {
+        "input": "3\n",
+        "output": "3"
+      },
+      {
+        "input": "1\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "best-time-stock",
+    "title": "Best Time to Buy and Sell Stock",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\n7 1 5 3 6 4\n",
+        "output": "5"
+      },
+      {
+        "input": "5\n7 6 4 3 1\n",
+        "output": "0"
+      },
+      {
+        "input": "1\n5\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "first-unique",
+    "title": "First Unique Character",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "leetcode\n",
+        "output": "0"
+      },
+      {
+        "input": "loveleetcode\n",
+        "output": "2"
+      },
+      {
+        "input": "aabb\n",
+        "output": "-1"
+      }
+    ]
+  },
+  {
+    "id": "product-except-self",
+    "title": "Product of Array Except Self",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "24 12 8 6"
+      },
+      {
+        "input": "3\n-1 1 0\n",
+        "output": "0 0 -1"
+      },
+      {
+        "input": "2\n3 5\n",
+        "output": "5 3"
+      }
+    ]
+  },
+  {
+    "id": "daily-temperatures",
+    "title": "Daily Temperatures",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "8\n73 74 75 71 69 72 76 73\n",
+        "output": "1 1 4 2 1 1 0 0"
+      },
+      {
+        "input": "1\n30\n",
+        "output": "0"
+      },
+      {
+        "input": "4\n80 70 60 50\n",
+        "output": "0 0 0 0"
+      }
+    ]
+  },
+  {
+    "id": "majority-element",
+    "title": "Majority Element",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "7\n2 2 1 1 1 2 2\n",
+        "output": "2"
+      },
+      {
+        "input": "3\n3 3 4\n",
+        "output": "3"
+      },
+      {
+        "input": "1\n-1\n",
+        "output": "-1"
+      }
+    ]
+  },
+  {
+    "id": "reverse-linked-list",
+    "title": "Reverse Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n1 2 3 4 5\n",
+        "output": "5 4 3 2 1"
+      },
+      {
+        "input": "0\n",
+        "output": ""
+      },
+      {
+        "input": "1\n7\n",
+        "output": "7"
+      }
+    ]
+  },
+  {
+    "id": "merge-sorted-arrays",
+    "title": "Merge Two Sorted Arrays",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3 3\n1 2 4\n1 3 4\n",
+        "output": "1 1 2 3 4 4"
+      },
+      {
+        "input": "0 2\n\n3 5\n",
+        "output": "3 5"
+      },
+      {
+        "input": "2 0\n-2 8\n\n",
+        "output": "-2 8"
+      }
+    ]
+  },
+  {
+    "id": "number-of-islands",
+    "title": "Number of Islands",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "4 5\n11000\n11000\n00100\n00011\n",
+        "output": "3"
+      },
+      {
+        "input": "1 1\n0\n",
+        "output": "0"
+      },
+      {
+        "input": "2 2\n11\n11\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "queue-using-stacks",
+    "title": "Implement Queue Using Stacks",
+    "topic": "Queues",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\npush 1\npush 2\nfront\npop\nfront\npop\n",
+        "output": "1\n1\n2\n2"
+      },
+      {
+        "input": "3\npush -4\nfront\npop\n",
+        "output": "-4\n-4"
+      },
+      {
+        "input": "1\npush 9\n",
+        "output": ""
+      }
+    ]
+  },
+  {
+    "id": "move-zeroes",
+    "title": "Move Zeroes",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n0 1 0 3 12\n",
+        "output": "1 3 12 0 0"
+      },
+      {
+        "input": "1\n0\n",
+        "output": "0"
+      },
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "1 2 3 4"
+      }
+    ]
+  },
+  {
+    "id": "missing-number",
+    "title": "Missing Number",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3\n3 0 1\n",
+        "output": "2"
+      },
+      {
+        "input": "2\n0 1\n",
+        "output": "2"
+      },
+      {
+        "input": "1\n0\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "remove-duplicates",
+    "title": "Remove Duplicates from Sorted Array",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n1 1 2 2 3\n",
+        "output": "3\n1 2 3"
+      },
+      {
+        "input": "1\n4\n",
+        "output": "1\n4"
+      },
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "4\n1 2 3 4"
+      }
+    ]
+  },
+  {
+    "id": "longest-common-prefix",
+    "title": "Longest Common Prefix",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3\nflower\nflow\nflight\n",
+        "output": "fl"
+      },
+      {
+        "input": "2\ndog\nracecar\n",
+        "output": ""
+      },
+      {
+        "input": "1\nsolo\n",
+        "output": "solo"
+      }
+    ]
+  },
+  {
+    "id": "reverse-words",
+    "title": "Reverse Words in a String",
+    "topic": "Strings",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "the sky is blue\n",
+        "output": "blue is sky the"
+      },
+      {
+        "input": "  hello world  \n",
+        "output": "world hello"
+      },
+      {
+        "input": "one\n",
+        "output": "one"
+      }
+    ]
+  },
+  {
+    "id": "house-robber",
+    "title": "House Robber",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "4\n1 2 3 1\n",
+        "output": "4"
+      },
+      {
+        "input": "5\n2 7 9 3 1\n",
+        "output": "12"
+      },
+      {
+        "input": "1\n5\n",
+        "output": "5"
+      }
+    ]
+  },
+  {
+    "id": "kth-largest",
+    "title": "Kth Largest Element",
+    "topic": "Heaps & Sorting",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "6 2\n3 2 1 5 6 4\n",
+        "output": "5"
+      },
+      {
+        "input": "9 4\n3 2 3 1 2 4 5 5 6\n",
+        "output": "4"
+      },
+      {
+        "input": "1 1\n7\n",
+        "output": "7"
+      }
+    ]
+  },
+  {
+    "id": "roman-to-integer",
+    "title": "Roman to Integer",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "III\n",
+        "output": "3"
+      },
+      {
+        "input": "LVIII\n",
+        "output": "58"
+      },
+      {
+        "input": "MCMXCIV\n",
+        "output": "1994"
+      }
+    ]
+  },
+  {
+    "id": "flood-fill",
+    "title": "Flood Fill",
+    "topic": "Graphs",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3 3\n111\n110\n101\n0 0 2\n",
+        "output": "222\n220\n201"
+      },
+      {
+        "input": "1 1\na\n0 0 b\n",
+        "output": "b"
+      },
+      {
+        "input": "2 2\naa\nab\n0 0 c\n",
+        "output": "cc\ncb"
+      }
+    ]
+  },
+  {
+    "id": "palindrome-linked-list",
+    "title": "Palindrome Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n1 2 3 2 1\n",
+        "output": "true"
+      },
+      {
+        "input": "4\n1 2 2 1\n",
+        "output": "true"
+      },
+      {
+        "input": "3\n1 2 3\n",
+        "output": "false"
+      }
+    ]
+  },
+  {
+    "id": "merge-two-lists",
+    "title": "Merge Two Sorted Lists",
+    "topic": "Linked Lists",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3 3\n1 2 4\n1 3 4\n",
+        "output": "1 1 2 3 4 4"
+      },
+      {
+        "input": "0 2\n\n3 5\n",
+        "output": "3 5"
+      },
+      {
+        "input": "2 0\n-2 8\n\n",
+        "output": "-2 8"
+      }
+    ]
+  },
+  {
+    "id": "rotate-array",
+    "title": "Rotate Array",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "7 3\n1 2 3 4 5 6 7\n",
+        "output": "5 6 7 1 2 3 4"
+      },
+      {
+        "input": "4 4\n1 2 3 4\n",
+        "output": "1 2 3 4"
+      },
+      {
+        "input": "1 9\n8\n",
+        "output": "8"
+      }
+    ]
+  },
+  {
+    "id": "search-rotated-array",
+    "title": "Search in Rotated Sorted Array",
+    "topic": "Binary Search",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "7 0\n4 5 6 7 0 1 2\n",
+        "output": "4"
+      },
+      {
+        "input": "7 3\n4 5 6 7 0 1 2\n",
+        "output": "-1"
+      },
+      {
+        "input": "1 0\n0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "coin-change",
+    "title": "Coin Change",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "3 11\n1 2 5\n",
+        "output": "3"
+      },
+      {
+        "input": "1 3\n2\n",
+        "output": "-1"
+      },
+      {
+        "input": "1 0\n1\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "longest-increasing-subsequence",
+    "title": "Longest Increasing Subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "8\n10 9 2 5 3 7 101 18\n",
+        "output": "4"
+      },
+      {
+        "input": "4\n0 1 0 3\n",
+        "output": "3"
+      },
+      {
+        "input": "5\n7 7 7 7 7\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "next-greater-element",
+    "title": "Next Greater Element",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "4\n4 5 2 25\n",
+        "output": "5 25 25 -1"
+      },
+      {
+        "input": "3\n13 7 6\n",
+        "output": "-1 -1 -1"
+      },
+      {
+        "input": "1\n2\n",
+        "output": "-1"
+      }
+    ]
+  },
+  {
+    "id": "group-anagrams",
+    "title": "Group Anagrams",
+    "topic": "Strings",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "6\neat\ntea\ntan\nate\nnat\nbat\n",
+        "output": "eat tea ate\ntan nat\nbat"
+      },
+      {
+        "input": "1\nabc\n",
+        "output": "abc"
+      },
+      {
+        "input": "3\na\nb\na\n",
+        "output": "a a\nb"
+      }
+    ]
+  },
+  {
+    "id": "running-sum",
+    "title": "Running Sum of 1D Array",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "1 3 6 10"
+      },
+      {
+        "input": "3\n1 1 1\n",
+        "output": "1 2 3"
+      },
+      {
+        "input": "2\n3 1\n",
+        "output": "3 4"
+      }
+    ]
+  },
+  {
+    "id": "pivot-index",
+    "title": "Find Pivot Index",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\n1 7 3 6 5 6\n",
+        "output": "3"
+      },
+      {
+        "input": "3\n1 2 3\n",
+        "output": "-1"
+      },
+      {
+        "input": "3\n2 1 -1\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "max-consecutive-ones",
+    "title": "Max Consecutive Ones",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\n1 1 0 1 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "5\n1 0 1 1 0\n",
+        "output": "2"
+      },
+      {
+        "input": "3\n0 0 0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "single-number",
+    "title": "Single Number",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3\n2 2 1\n",
+        "output": "1"
+      },
+      {
+        "input": "5\n4 1 2 1 2\n",
+        "output": "4"
+      },
+      {
+        "input": "1\n-5\n",
+        "output": "-5"
+      }
+    ]
+  },
+  {
+    "id": "plus-one",
+    "title": "Plus One",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3\n1 2 3\n",
+        "output": "1 2 4"
+      },
+      {
+        "input": "3\n1 2 9\n",
+        "output": "1 3 0"
+      },
+      {
+        "input": "1\n9\n",
+        "output": "1 0"
+      }
+    ]
+  },
+  {
+    "id": "reverse-string",
+    "title": "Reverse String",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "hello\n",
+        "output": "olleh"
+      },
+      {
+        "input": "Hannah\n",
+        "output": "hannaH"
+      },
+      {
+        "input": "a\n",
+        "output": "a"
+      }
+    ]
+  },
+  {
+    "id": "is-subsequence",
+    "title": "Is Subsequence",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "abc ahbgdc\n",
+        "output": "true"
+      },
+      {
+        "input": "axc ahbgdc\n",
+        "output": "false"
+      },
+      {
+        "input": "ace abcde\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "fibonacci-number",
+    "title": "Fibonacci Number",
+    "topic": "Dynamic Programming",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "2\n",
+        "output": "1"
+      },
+      {
+        "input": "3\n",
+        "output": "2"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "sqrt-x",
+    "title": "Sqrt(x)",
+    "topic": "Binary Search",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "4\n",
+        "output": "2"
+      },
+      {
+        "input": "8\n",
+        "output": "2"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "subarray-sum-k",
+    "title": "Subarray Sum Equals K",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "3 2\n1 1 1\n",
+        "output": "2"
+      },
+      {
+        "input": "3 3\n1 2 3\n",
+        "output": "2"
+      },
+      {
+        "input": "3 0\n1 -1 0\n",
+        "output": "3"
+      }
+    ]
+  },
+  {
+    "id": "three-sum",
+    "title": "3Sum",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "6\n-1 0 1 2 -1 -4\n",
+        "output": "-1 -1 2\n-1 0 1"
+      },
+      {
+        "input": "3\n0 1 1\n",
+        "output": ""
+      },
+      {
+        "input": "3\n0 0 0\n",
+        "output": "0 0 0"
+      }
+    ]
+  },
+  {
+    "id": "min-stack",
+    "title": "Min Stack",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "7\npush -2\npush 0\npush -3\ngetMin\npop\ntop\ngetMin\n",
+        "output": "-3\n-3\n0\n-2"
+      },
+      {
+        "input": "4\npush 5\ngetMin\npush 2\ngetMin\n",
+        "output": "5\n2"
+      },
+      {
+        "input": "2\npush 1\ntop\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "connected-components",
+    "title": "Number of Connected Components",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "5 3\n0 1\n1 2\n3 4\n",
+        "output": "2"
+      },
+      {
+        "input": "5 0\n",
+        "output": "5"
+      },
+      {
+        "input": "1 0\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "course-schedule",
+    "title": "Course Schedule",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "2 1\n1 0\n",
+        "output": "true"
+      },
+      {
+        "input": "2 2\n1 0\n0 1\n",
+        "output": "false"
+      },
+      {
+        "input": "3 0\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "rotting-oranges",
+    "title": "Rotting Oranges",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "3 3\n2 1 1\n1 1 0\n0 1 1\n",
+        "output": "4"
+      },
+      {
+        "input": "3 3\n2 1 1\n0 1 1\n1 0 1\n",
+        "output": "-1"
+      },
+      {
+        "input": "1 2\n0 2\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "top-k-frequent",
+    "title": "Top K Frequent Elements",
+    "topic": "Heaps & Sorting",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "6 2\n1 1 1 2 2 3\n",
+        "output": "1 2"
+      },
+      {
+        "input": "1 1\n5\n",
+        "output": "5"
+      },
+      {
+        "input": "5 2\n4 4 1 1 2\n",
+        "output": "1 4"
+      }
+    ]
+  },
+  {
+    "id": "search-insert",
+    "title": "Search Insert Position",
+    "topic": "Binary Search",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "4 5\n1 3 5 6\n",
+        "output": "2"
+      },
+      {
+        "input": "4 2\n1 3 5 6\n",
+        "output": "1"
+      },
+      {
+        "input": "2 7\n1 3\n",
+        "output": "2"
+      }
+    ]
+  },
+  {
+    "id": "find-range",
+    "title": "Find First and Last Position",
+    "topic": "Binary Search",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "6 8\n5 7 7 8 8 10\n",
+        "output": "3 4"
+      },
+      {
+        "input": "6 6\n5 7 7 8 8 10\n",
+        "output": "-1 -1"
+      },
+      {
+        "input": "1 2\n2\n",
+        "output": "0 0"
+      }
+    ]
+  },
+  {
+    "id": "find-min-rotated",
+    "title": "Find Minimum in Rotated Sorted Array",
+    "topic": "Binary Search",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "5\n3 4 5 1 2\n",
+        "output": "1"
+      },
+      {
+        "input": "5\n4 5 6 7 0\n",
+        "output": "0"
+      },
+      {
+        "input": "1\n8\n",
+        "output": "8"
+      }
+    ]
+  },
+  {
+    "id": "peak-element",
+    "title": "Find Peak Element",
+    "topic": "Binary Search",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "4\n1 2 3 1\n",
+        "output": "2"
+      },
+      {
+        "input": "7\n1 2 1 3 5 6 4\n",
+        "output": "5"
+      },
+      {
+        "input": "1\n7\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "max-product-subarray",
+    "title": "Maximum Product Subarray",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "4\n2 3 -2 4\n",
+        "output": "6"
+      },
+      {
+        "input": "3\n-2 0 -1\n",
+        "output": "0"
+      },
+      {
+        "input": "3\n-2 3 -4\n",
+        "output": "24"
+      }
+    ]
+  },
+  {
+    "id": "container-most-water",
+    "title": "Container With Most Water",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "9\n1 8 6 2 5 4 8 3 7\n",
+        "output": "49"
+      },
+      {
+        "input": "2\n1 1\n",
+        "output": "1"
+      },
+      {
+        "input": "3\n4 3 2\n",
+        "output": "4"
+      }
+    ]
+  },
+  {
+    "id": "two-sum-sorted",
+    "title": "Two Sum II",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "4 9\n2 7 11 15\n",
+        "output": "1 2"
+      },
+      {
+        "input": "3 6\n2 3 4\n",
+        "output": "1 3"
+      },
+      {
+        "input": "2 5\n1 4\n",
+        "output": "1 2"
+      }
+    ]
+  },
+  {
+    "id": "unique-paths",
+    "title": "Unique Paths",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "3 7\n",
+        "output": "28"
+      },
+      {
+        "input": "3 2\n",
+        "output": "3"
+      },
+      {
+        "input": "1 1\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "longest-no-repeat",
+    "title": "Longest Substring Without Repeating Characters",
+    "topic": "Strings",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "abcabcbb\n",
+        "output": "3"
+      },
+      {
+        "input": "bbbbb\n",
+        "output": "1"
+      },
+      {
+        "input": "pwwkew\n",
+        "output": "3"
+      }
+    ]
+  },
+  {
+    "id": "add-binary",
+    "title": "Add Binary",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "11 1\n",
+        "output": "100"
+      },
+      {
+        "input": "1010 1011\n",
+        "output": "10101"
+      },
+      {
+        "input": "0 0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "string-rotation",
+    "title": "String Rotation",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "waterbottle erbottlewat\n",
+        "output": "true"
+      },
+      {
+        "input": "abc acb\n",
+        "output": "false"
+      },
+      {
+        "input": "aa aa\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "count-vowels",
+    "title": "Count Vowels",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "Interview Arena\n",
+        "output": "7"
+      },
+      {
+        "input": "rhythm\n",
+        "output": "0"
+      },
+      {
+        "input": "AEIOU\n",
+        "output": "5"
+      }
+    ]
+  },
+  {
+    "id": "valid-mountain",
+    "title": "Valid Mountain Array",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3\n0 3 2\n",
+        "output": "true"
+      },
+      {
+        "input": "3\n3 5 5\n",
+        "output": "false"
+      },
+      {
+        "input": "4\n0 2 3 4\n",
+        "output": "false"
+      }
+    ]
+  },
+  {
+    "id": "third-maximum",
+    "title": "Third Maximum Number",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3\n3 2 1\n",
+        "output": "1"
+      },
+      {
+        "input": "2\n1 2\n",
+        "output": "2"
+      },
+      {
+        "input": "4\n2 2 3 1\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "shortest-path-unweighted",
+    "title": "Shortest Path in an Unweighted Graph",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "5 4\n0 1\n0 2\n1 3\n2 4\n0 4\n",
+        "output": "2"
+      },
+      {
+        "input": "3 1\n0 1\n0 2\n",
+        "output": "-1"
+      },
+      {
+        "input": "1 0\n0 0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "tree-max-depth",
+    "title": "Maximum Depth of a Binary Tree",
+    "topic": "Trees",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "7\n3 9 20 -1 -1 15 7\n",
+        "output": "3"
+      },
+      {
+        "input": "1\n1\n",
+        "output": "1"
+      },
+      {
+        "input": "3\n1 2 3\n",
+        "output": "2"
+      }
+    ]
+  },
+  {
+    "id": "tree-level-order",
+    "title": "Binary Tree Level Order Traversal",
+    "topic": "Trees",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "7\n3 9 20 -1 -1 15 7\n",
+        "output": "3\n9 20\n15 7"
+      },
+      {
+        "input": "1\n1\n",
+        "output": "1"
+      },
+      {
+        "input": "3\n1 2 3\n",
+        "output": "1\n2 3"
+      }
+    ]
+  },
+  {
+    "id": "invert-binary-tree",
+    "title": "Invert Binary Tree",
+    "topic": "Trees",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "7\n4 2 7 1 3 6 9\n",
+        "output": "4 7 2 3 1 9 6"
+      },
+      {
+        "input": "1\n1\n",
+        "output": "1"
+      },
+      {
+        "input": "3\n1 2 3\n",
+        "output": "1 3 2"
+      }
+    ]
+  },
+  {
+    "id": "valid-bst",
+    "title": "Validate Binary Search Tree",
+    "topic": "Trees",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "7\n2 1 3 -1 -1 -1 -1\n",
+        "output": "true"
+      },
+      {
+        "input": "7\n5 1 4 -1 -1 3 6\n",
+        "output": "false"
+      },
+      {
+        "input": "1\n0\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "jump-game",
+    "title": "Jump Game",
+    "topic": "Greedy",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "5\n2 3 1 1 4\n",
+        "output": "true"
+      },
+      {
+        "input": "5\n3 2 1 0 4\n",
+        "output": "false"
+      },
+      {
+        "input": "1\n0\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "gas-station",
+    "title": "Gas Station",
+    "topic": "Greedy",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "5\n1 2 3 4 5\n3 4 5 1 2\n",
+        "output": "3"
+      },
+      {
+        "input": "3\n2 3 4\n3 4 3\n",
+        "output": "-1"
+      },
+      {
+        "input": "1\n5\n4\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "length-last-word",
+    "title": "Length of Last Word",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "Hello World\n",
+        "output": "5"
+      },
+      {
+        "input": " fly me to the moon  \n",
+        "output": "4"
+      },
+      {
+        "input": "luffy is still joyboy\n",
+        "output": "6"
+      }
+    ]
+  },
+  {
+    "id": "isomorphic-strings",
+    "title": "Isomorphic Strings",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "egg add\n",
+        "output": "true"
+      },
+      {
+        "input": "foo bar\n",
+        "output": "false"
+      },
+      {
+        "input": "paper title\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "min-add-parentheses",
+    "title": "Minimum Add to Make Parentheses Valid",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "())\n",
+        "output": "1"
+      },
+      {
+        "input": "((\n",
+        "output": "2"
+      },
+      {
+        "input": "()))((\n",
+        "output": "4"
+      }
+    ]
+  },
+  {
+    "id": "min-cost-climbing",
+    "title": "Min Cost Climbing Stairs",
+    "topic": "Dynamic Programming",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "3\n10 15 20\n",
+        "output": "15"
+      },
+      {
+        "input": "10\n1 100 1 1 1 100 1 1 100 1\n",
+        "output": "6"
+      },
+      {
+        "input": "2\n1 2\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "number-of-one-bits",
+    "title": "Number of 1 Bits",
+    "topic": "Bit Manipulation",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "11\n",
+        "output": "3"
+      },
+      {
+        "input": "128\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "happy-number",
+    "title": "Happy Number",
+    "topic": "Hashing",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "19\n",
+        "output": "true"
+      },
+      {
+        "input": "2\n",
+        "output": "false"
+      },
+      {
+        "input": "1\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "power-of-two",
+    "title": "Power of Two",
+    "topic": "Bit Manipulation",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "1\n",
+        "output": "true"
+      },
+      {
+        "input": "16\n",
+        "output": "true"
+      },
+      {
+        "input": "3\n",
+        "output": "false"
+      }
+    ]
+  },
+  {
+    "id": "longest-consecutive",
+    "title": "Longest Consecutive Sequence",
+    "topic": "Arrays",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "6\n100 4 200 1 3 2\n",
+        "output": "4"
+      },
+      {
+        "input": "9\n0 3 7 2 5 8 4 6 0\n",
+        "output": "7"
+      },
+      {
+        "input": "0\n\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "second-largest",
+    "title": "Second Largest Distinct Value",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\n12 35 1 10 34 1\n",
+        "output": "34"
+      },
+      {
+        "input": "3\n10 10 10\n",
+        "output": "-1"
+      },
+      {
+        "input": "2\n-5 -1\n",
+        "output": "-5"
+      }
+    ]
+  },
+  {
+    "id": "array-is-sorted",
+    "title": "Check if Array Is Sorted",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n1 2 2 4 5\n",
+        "output": "true"
+      },
+      {
+        "input": "3\n1 3 2\n",
+        "output": "false"
+      },
+      {
+        "input": "1\n7\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "linear-search",
+    "title": "Linear Search",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5 4\n1 2 4 4 5\n",
+        "output": "2"
+      },
+      {
+        "input": "3 9\n1 2 3\n",
+        "output": "-1"
+      },
+      {
+        "input": "1 7\n7\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "sum-array",
+    "title": "Sum of Array Elements",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n1 2 3 4 5\n",
+        "output": "15"
+      },
+      {
+        "input": "3\n-1 -2 3\n",
+        "output": "0"
+      },
+      {
+        "input": "0\n\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "gcd",
+    "title": "Greatest Common Divisor",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "48 18\n",
+        "output": "6"
+      },
+      {
+        "input": "7 13\n",
+        "output": "1"
+      },
+      {
+        "input": "0 9\n",
+        "output": "9"
+      }
+    ]
+  },
+  {
+    "id": "factorial",
+    "title": "Factorial",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n",
+        "output": "120"
+      },
+      {
+        "input": "0\n",
+        "output": "1"
+      },
+      {
+        "input": "1\n",
+        "output": "1"
+      }
+    ]
+  },
+  {
+    "id": "sum-digits",
+    "title": "Sum of Digits",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "12345\n",
+        "output": "15"
+      },
+      {
+        "input": "-99\n",
+        "output": "18"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "reverse-array",
+    "title": "Reverse an Array",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n1 2 3 4 5\n",
+        "output": "5 4 3 2 1"
+      },
+      {
+        "input": "4\n1 2 3 4\n",
+        "output": "4 3 2 1"
+      },
+      {
+        "input": "1\n9\n",
+        "output": "9"
+      }
+    ]
+  },
+  {
+    "id": "min-max-array",
+    "title": "Find Minimum and Maximum",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n3 1 9 -2 7\n",
+        "output": "-2 9"
+      },
+      {
+        "input": "1\n4\n",
+        "output": "4 4"
+      },
+      {
+        "input": "3\n-1 -8 -3\n",
+        "output": "-8 -1"
+      }
+    ]
+  },
+  {
+    "id": "count-even",
+    "title": "Count Even Numbers",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\n1 2 3 4 5 6\n",
+        "output": "3"
+      },
+      {
+        "input": "3\n-2 -3 0\n",
+        "output": "2"
+      },
+      {
+        "input": "1\n7\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "remove-element",
+    "title": "Remove Element",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5 3\n3 2 2 3 4\n",
+        "output": "3\n2 2 4"
+      },
+      {
+        "input": "4 2\n2 2 2 2\n",
+        "output": "0\n"
+      },
+      {
+        "input": "3 9\n1 2 3\n",
+        "output": "3\n1 2 3"
+      }
+    ]
+  },
+  {
+    "id": "sorted-squares",
+    "title": "Squares of a Sorted Array",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5\n-4 -1 0 3 10\n",
+        "output": "0 1 9 16 100"
+      },
+      {
+        "input": "5\n-7 -3 2 3 11\n",
+        "output": "4 9 9 49 121"
+      },
+      {
+        "input": "1\n-2\n",
+        "output": "4"
+      }
+    ]
+  },
+  {
+    "id": "number-steps-zero",
+    "title": "Number of Steps to Reduce a Number to Zero",
+    "topic": "Bit Manipulation",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "14\n",
+        "output": "6"
+      },
+      {
+        "input": "8\n",
+        "output": "4"
+      },
+      {
+        "input": "0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "is-power-of-three",
+    "title": "Power of Three",
+    "topic": "Math",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "27\n",
+        "output": "true"
+      },
+      {
+        "input": "0\n",
+        "output": "false"
+      },
+      {
+        "input": "45\n",
+        "output": "false"
+      }
+    ]
+  },
+  {
+    "id": "climbing-stairs-ways",
+    "title": "Minimum Jumps to Reach End",
+    "topic": "Dynamic Programming",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "5\n2 3 1 1 4\n",
+        "output": "2"
+      },
+      {
+        "input": "5\n3 2 1 0 4\n",
+        "output": "-1"
+      },
+      {
+        "input": "1\n0\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "range-sum-queries",
+    "title": "Range Sum Queries",
+    "topic": "Arrays",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5 3\n1 2 3 4 5\n0 2\n1 3\n0 4\n",
+        "output": "6\n9\n15"
+      },
+      {
+        "input": "1 1\n-3\n0 0\n",
+        "output": "-3"
+      },
+      {
+        "input": "3 1\n5 0 5\n1 1\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "good-pairs",
+    "title": "Number of Good Pairs",
+    "topic": "Hashing",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\n1 2 3 1 1 3\n",
+        "output": "4"
+      },
+      {
+        "input": "3\n1 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "3\n1 2 3\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "can-place-flowers",
+    "title": "Can Place Flowers",
+    "topic": "Greedy",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "5 1\n1 0 0 0 1\n",
+        "output": "true"
+      },
+      {
+        "input": "5 2\n1 0 0 0 1\n",
+        "output": "false"
+      },
+      {
+        "input": "1 1\n0\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "last-stone-weight",
+    "title": "Last Stone Weight",
+    "topic": "Heaps",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "6\n2 7 4 1 8 1\n",
+        "output": "1"
+      },
+      {
+        "input": "1\n2\n",
+        "output": "2"
+      },
+      {
+        "input": "2\n3 3\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "minimum-depth-tree",
+    "title": "Minimum Depth of Binary Tree",
+    "topic": "Trees",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "7\n3 9 20 -1 -1 15 7\n",
+        "output": "2"
+      },
+      {
+        "input": "1\n1\n",
+        "output": "1"
+      },
+      {
+        "input": "0\n\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "id": "contains-nearby-duplicate",
+    "title": "Contains Duplicate II",
+    "topic": "Hashing",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "4 3\n1 2 3 1\n",
+        "output": "true"
+      },
+      {
+        "input": "4 2\n1 2 3 1\n",
+        "output": "false"
+      },
+      {
+        "input": "6 1\n1 0 1 1 0 1\n",
+        "output": "true"
+      }
+    ]
+  },
+  {
+    "id": "stock-span",
+    "title": "Stock Span Problem",
+    "topic": "Stacks",
+    "difficulty": "Medium",
+    "tests": [
+      {
+        "input": "7\n100 80 60 70 60 75 85\n",
+        "output": "1 1 1 2 1 4 6"
+      },
+      {
+        "input": "3\n10 20 30\n",
+        "output": "1 2 3"
+      },
+      {
+        "input": "4\n40 30 20 10\n",
+        "output": "1 1 1 1"
+      }
+    ]
+  },
+  {
+    "id": "pangram",
+    "title": "Check Pangram",
+    "topic": "Strings",
+    "difficulty": "Easy",
+    "tests": [
+      {
+        "input": "The quick brown fox jumps over the lazy dog\n",
+        "output": "true"
+      },
+      {
+        "input": "Hello world\n",
+        "output": "false"
+      },
+      {
+        "input": "abcdefghijklmnopqrstuvwxyz\n",
+        "output": "true"
+      }
+    ]
+  }
+]

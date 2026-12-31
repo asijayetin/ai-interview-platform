@@ -1,6 +1,7 @@
 import { getToken } from "./authStorage";
 import { useRef, useState } from "react";
 import SessionReports from "./SessionReports";
+import PerformanceSummary from "./PerformanceSummary";
 import "./InterviewReport.css";
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
@@ -87,9 +88,9 @@ function InterviewReport({ onNavigate }) {
         <button role="tab" aria-selected={view === "sessions"} onClick={() => setView("sessions")}>Session reports</button>
         <button role="tab" aria-selected={view === "summary"} onClick={() => setView("summary")}>Performance summary</button>
       </div>
-      {view === "sessions" ? <SessionReports onStart={() => onNavigate("interview-setup")} onResume={()=>onNavigate("voice-interview")} /> : <>
+      {view === "sessions" ? <SessionReports onStart={() => onNavigate("interview-setup")} onResume={()=>onNavigate("voice-interview")} /> : <><PerformanceSummary/>
       <header className="interview-report-hero">
-        <div><p className="interview-report-eyebrow">YOUR INTERVIEW PERFORMANCE</p><h1>Interview Report</h1><p>A clear view of what’s strong, what needs work, and what to practise next.</p></div>
+        <div><h2>Personalized coaching report</h2><p>A clear view of what’s strong, what needs work, and what to practise next.</p></div>
         <div className="interview-report-actions">
           <input ref={inputRef} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setResume(event.target.files?.[0] || null)} aria-label="Optional resume for the interview report" />
           <button className="interview-report-resume" type="button" onClick={() => inputRef.current?.click()}>{resume ? "Resume selected ✓" : "Add resume (optional)"}</button>

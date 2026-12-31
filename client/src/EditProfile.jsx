@@ -1,3 +1,4 @@
+import {SmartSelect} from "./SelectionControls";
 import { useEffect, useState } from "react";
 import { getToken } from "./authStorage";
 import { categories } from "./interviewCategories";
@@ -44,12 +45,12 @@ export default function EditProfile({onDone}) {
       </div></section>
       <section><h2>Career information</h2><div className="av-form-grid">
         <label>Target role<input maxLength={100} value={form.role} onChange={e=>update("role",e.target.value)} placeholder="e.g. Product analyst"/></label>
-        <label>Experience<select value={form.level} onChange={e=>update("level",e.target.value)}>{["Student","Early career","Mid-level","Senior"].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Experience<SmartSelect value={form.level} onChange={e=>update("level",e.target.value)}>{["Student","Early career","Mid-level","Senior"].map(x=><option key={x}>{x}</option>)}</SmartSelect></label>
         <label>Skills<input value={form.skills} onChange={e=>update("skills",e.target.value)} placeholder="Comma-separated skills"/></label>
         <label>Target company<input maxLength={100} value={form.company} onChange={e=>update("company",e.target.value)}/></label>
       </div></section>
       <section><h2>Preparation preferences</h2><div className="av-form-grid">
-        {[["category","Category",categories],["difficulty","Difficulty",["Beginner","Intermediate","Advanced"]],["mode","Mode",["Voice","Text"]]].map(([key,label,values])=><label key={key}>{label}<select value={form[key]} onChange={e=>update(key,e.target.value)}>{values.map(x=><option key={x}>{x}</option>)}</select></label>)}
+        {[["category","Category",categories],["difficulty","Difficulty",["Beginner","Intermediate","Advanced"]],["mode","Mode",["Voice","Text"]]].map(([key,label,values])=><label key={key}>{label}<SmartSelect value={form[key]} onChange={e=>update(key,e.target.value)}>{values.map(x=><option key={x}>{x}</option>)}</SmartSelect></label>)}
       </div></section>
       {error && <p role="alert">{error}</p>}
       <div className="av-form-actions"><button className="av-button av-button-primary" disabled={busy || !dirty}>{busy?"Saving…":"Save changes"}</button><button type="button" className="av-button" onClick={()=>{if(!dirty || window.confirm("Discard unsaved changes?"))onDone();}}>Cancel</button></div>

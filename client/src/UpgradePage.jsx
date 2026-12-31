@@ -1,22 +1,12 @@
 import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
+import RazorpayCheckout from "./RazorpayCheckout";
 
-const api = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")).replace(/\/+$/, "").replace(/\/api$/i, "");
 const headers = () => ({ "Content-Type": "application/json", Authorization: "Bearer " + getToken() });
-const loadCheckout = () => new Promise((resolve, reject) => {
-  if (window.Razorpay) return resolve();
-  const script = document.createElement("script");
-  script.src = "https://checkout.razorpay.com/v1/checkout.js";
-  script.onload = resolve;
-  script.onerror = () => { script.remove(); reject(new Error("Could not load Razorpay checkout.")); };
-  document.head.appendChild(script);
-});
-
 export default function UpgradePage({ onNavigate }) {
   const [access, setAccess] = useState(null);
   const [failed, setFailed] = useState(false);
   const [checkout, setCheckout] = useState(null);
-  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const load = () => {
     setFailed(false);
@@ -27,32 +17,6 @@ export default function UpgradePage({ onNavigate }) {
       .then(r => r.ok ? r.json() : null).then(setCheckout).catch(() => {});
   };
   useEffect(() => { const timer = window.setTimeout(load, 0); return () => window.clearTimeout(timer); }, []);
-  const pay = async () => {
-    if (busy) return;
-    setBusy(true); setNotice("");
-    try {
-      await loadCheckout();
-      const response = await fetch(api + "/api/checkout/order", { method: "POST", headers: headers() });
-      const order = await response.json();
-      if (!response.ok) throw new Error(order.message || "Could not create an order.");
-      const widget = new window.Razorpay({
-        key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: "Acevia",
-        description: "Study Plan Plus · test payment",
-        handler: async result => {
-          try {
-            const verification = await fetch(api + "/api/checkout/verify", { method: "POST", headers: headers(),
-              body: JSON.stringify({ orderId: result.razorpay_order_id, paymentId: result.razorpay_payment_id, signature: result.razorpay_signature }) });
-            const data = await verification.json();
-            if (!verification.ok) throw new Error(data.message || "Verification failed.");
-            setNotice("Test payment verified."); load();
-          } catch (e) { setNotice(e.message); } finally { setBusy(false); }
-        },
-        modal: { ondismiss: () => { setBusy(false); setNotice("Checkout cancelled."); } },
-      });
-      widget.on("payment.failed", () => { setBusy(false); setNotice("Payment failed. Please try again."); });
-      widget.open();
-    } catch (e) { setNotice(e.message || "Checkout unavailable."); setBusy(false); }
-  };
   return <main className="plans-page">
     <p className="plans-kicker">ACEVIA · MEMBERSHIP</p>
     <h1>Choose your practice plan.</h1>
@@ -66,14 +30,15 @@ export default function UpgradePage({ onNavigate }) {
       </article>
       <article className="plans-featured"><p className="plans-kicker">STUDY LIBRARY</p><h2>Study Plan Plus</h2><p className="plans-price">₹259 <small>/ 30 days</small></p>
         <p>{checkout?.enabled ? "Razorpay test checkout. No automatic renewal." : "Manual UPI payment. No automatic renewal."}</p>
+        {checkout?.enabled && <p>Test interview credits remaining · {checkout.balance}</p>}
         <ul><li>100+ topic-wise DSA questions</li><li>Language-specific coding workspace</li><li>Downloadable language notes</li><li>Certificate after completing the full sheet</li></ul>
-        {checkout?.enabled && <button disabled={busy} onClick={pay}>{busy ? "Opening checkout…" : "Test Razorpay checkout →"}</button>}
+        {checkout?.enabled && <RazorpayCheckout onStatus={setNotice} onComplete={load}>Test Razorpay checkout →</RazorpayCheckout>}
         <button disabled={!access} onClick={() => onNavigate("study-plan")}>{access?.isActive ? "Open active plan →" : "Open study plan / UPI →"}</button>
       </article>
     </div>
     {notice && <p role="status">{notice}</p>}
     {checkout?.payments?.length > 0 && <section className="plans-comparison"><h2>Test payment history</h2>
-      {checkout.payments.map(p => <p key={p._id}>{new Date(p.createdAt).toLocaleDateString()} · ₹{p.amount / 100} · Verified test payment</p>)}</section>}
+      {checkout.payments.map(p => <p key={p.orderId}>{new Date(p.createdAt).toLocaleDateString()} · ₹{p.amount / 100} · {p.status}</p>)}</section>}
     <section className="plans-comparison"><h2>Compare features</h2><div className="plans-table-wrap"><table><thead><tr><th>Feature</th><th>Workspace</th><th>Study Plan Plus</th></tr></thead>
       <tbody>{[["Interview workspace", true, true], ["Saved interview history", true, true], ["DSA problem bank", false, true], ["Language notes", false, true], ["DSA completion certificate", false, true]].map(([label, free, plus]) => <tr key={label}><th>{label}</th><td>{free ? "Included" : "—"}</td><td>{plus ? "Included" : "—"}</td></tr>)}</tbody></table></div>
     </section>

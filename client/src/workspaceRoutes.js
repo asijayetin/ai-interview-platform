@@ -17,6 +17,7 @@ export const workspaceGroups = {
     ["learning-roadmap","Learning Roadmap","book","/learn/roadmap"]
   ],
   Coding: [
+    ["coding","Coding Workspace","code","/coding"],
     ["dsa-sheet","DSA Sheet","code","/coding/dsa-sheet"],
     ["compiler","Online Compiler","code","/coding/compiler"],
     ["practice","Coding Practice","code","/coding/practice"],
@@ -53,5 +54,6 @@ export const routeEntries = [
   ["upgrade","Plans","card","/plans"],
   ["profile","Profile","user","/profile"],
 ];
-export const pathFor = id => routeEntries.find(entry => entry[0] === id)?.[3];
-export const pageFor = pathname => routeEntries.find(entry => entry[3] === pathname.replace(/\/$/, ""))?.[0];
+const publicRoutes = [["login","/login"],["signup","/signup"],["forgot-password","/forgot-password"]];
+export const pathFor = id => routeEntries.find(entry => entry[0] === id)?.[3] || publicRoutes.find(entry=>entry[0]===id)?.[1];
+export const pageFor = pathname => routeEntries.find(entry => entry[3] === pathname.replace(/\/$/, ""))?.[0] || publicRoutes.find(entry=>entry[1]===pathname.replace(/\/$/,""))?.[0];

@@ -1,3 +1,5 @@
+import { timeGreeting } from "./localTime";
+
 export const voicePreferenceKey = "acevia-interviewer-voice";
 
 const voiceHints = {
@@ -6,8 +8,7 @@ const voiceHints = {
 };
 
 export function interviewGreeting() {
-  const hour = new Date().getHours();
-  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return timeGreeting();
 }
 
 export function applyInterviewerVoice(utterance) {

@@ -1,5 +1,5 @@
 import BrandMark from "./BrandMark";
-import SignalField from "./SignalField";
+import AnimatedFlowBackground from "./AnimatedFlowBackground";
 
 export function AuthBrand() {
   return <div className="auth-brand-lockup"><span className="auth-brand-mark"><BrandMark/></span><span>Acevia</span></div>;
@@ -7,7 +7,7 @@ export function AuthBrand() {
 
 export default function AuthShowcase({signup = false}) {
   return <aside className={"auth-showcase " + (signup ? "auth-showcase-light" : "")}>
-    <SignalField panel/>
+    <AnimatedFlowBackground panel/>
     <div className="auth-showcase-copy"><p className="auth-kicker">{signup ? "YOUR PRACTICE WORKSPACE" : "INTERVIEW PREPARATION"}</p>
       <h2>{signup ? "YOUR NEXT INTERVIEW BEGINS HERE." : "BUILD CONFIDENCE BEFORE THE REAL INTERVIEW."}</h2>
       <p>Practise technical, behavioural and coding interviews with AI-guided feedback tailored to your role.</p>

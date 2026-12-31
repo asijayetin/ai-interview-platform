@@ -6,7 +6,7 @@ import Signup from "./Signup";
 import Login from "./Login";
 import PasswordRecovery from "./PasswordRecovery";
 import BrandMark from "./BrandMark";
-import SignalField from "./SignalField";
+import AnimatedFlowBackground from "./AnimatedFlowBackground";
 import ScrollProgress from "./ScrollProgress";
 import PublicHome, { PublicNavigation } from "./PublicHome";
 import Dashboard from "./Dashboard";
@@ -38,11 +38,26 @@ import "./DashboardVisuals.css";
 import Analytics from "./Analytics";
 import Onboarding from "./Onboarding";
 import InterviewSetup from "./InterviewSetup";
-import QuestionLibrary from "./QuestionLibrary";
 import PracticeLibrary from "./PracticeLibrary";
 import { pageFor, pathFor, routeEntries } from "./workspaceRoutes";
 import FeatureWorkspace from "./FeatureWorkspace";
 import AccountMenu from "./AccountMenu";
+import CommunicationPractice from "./CommunicationPractice";
+import ActivityInsights from "./ActivityInsights";
+import CodingAnalytics from "./CodingAnalytics";
+import AssessmentStudio from "./AssessmentStudio";
+import StudyLibrary from "./StudyLibrary";
+import FlashcardDecks from "./FlashcardDecks";
+import CareerJobs from "./CareerJobs";
+import SkillIntelligence from "./SkillIntelligence";
+import GrowthWorkspace from "./GrowthWorkspace";
+import PlacementPractice from "./PlacementPractice";
+import JobMatcher from "./JobMatcher";
+import PreparationCollections from "./PreparationCollections";
+import CodingLanding from "./CodingLanding";
+import InterviewHistory from "./InterviewHistory";
+import Submissions from "./Submissions";
+import AuthJourney from "./AuthJourney";
 
 document.documentElement.dataset.theme = localStorage.getItem("acevia-theme") === "light" ? "light" : "dark";
 
@@ -64,6 +79,7 @@ function App() {
     if (/^#reset-password=/.test(window.location.hash)) return "reset-password";
     const route = pageFor(window.location.pathname);
     if (route) {
+      if (["login","signup","forgot-password"].includes(route)) return getToken() ? "dashboard" : route;
       if (!getToken()) { sessionStorage.setItem("acevia-return-page", route); return "login"; }
       return route;
     }
@@ -112,7 +128,17 @@ function App() {
   const [, setProfileMenuOpen] =
     useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
+  const [authIntent,setAuthIntent] = useState("");
   const [interviewFile, setInterviewFile] = useState(null);
+  const [codingActive, setCodingActive] = useState(() => new URLSearchParams(location.search).get("assessment") === "1");
+  const beginCoding = () => {
+    sessionStorage.removeItem("activeInterviewSession:" + (page === "practice" ? "practice" : "coding"));
+    const url = new URL(location.href);
+    url.searchParams.set("assessment", "1");
+    window.history.replaceState(history.state, "", url);
+    setCodingActive(true);
+    if (page !== "practice") document.documentElement.requestFullscreen?.().catch(() => {});
+  };
 
   const isWorkspacePage = workspacePages.includes(page);
 
@@ -134,6 +160,10 @@ function App() {
   // ========================================
 
   const setPage = (newPage) => {
+    if (codingActive) {
+      setCodingActive(false);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    }
     if (workspacePages.includes(newPage) && !getToken()) {
       sessionStorage.setItem("acevia-return-page", newPage);
       newPage = "login";
@@ -174,11 +204,13 @@ function App() {
     window.history.replaceState(
       { page: initialPage },
       "",
-      pathFor(initialPage) || window.location.pathname
+      (pathFor(initialPage) || window.location.pathname) + window.location.search
     );
 
 
     const handlePopState = (event) => {
+      setCodingActive(false);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
 
       const previousPage =
         event.state?.page;
@@ -337,9 +369,9 @@ function App() {
 
   return (
 
-    <div className="app">
-      <ScrollProgress/>
-      <SignalField intensity={["practice","coding-interview","dsa-sheet"].includes(page) ? "off" : ["interview","text-interview","voice-interview"].includes(page) ? "low" : page === "home" ? "high" : ["login","signup"].includes(page) ? "medium" : "low"} />
+    <div className={`app${codingActive ? " assessment-active" : ""}`}>
+      {!codingActive && <AnimatedFlowBackground/>}
+        {!codingActive && !["interview","voice-interview","text-interview","assessments"].includes(page) && <ScrollProgress/>}
 
 
       {/* ====================================
@@ -382,18 +414,14 @@ function App() {
               <>
                 <button
                   className="login-btn"
-                  onClick={() =>
-                    setPage("login")
-                  }
+                  onClick={() => setAuthIntent("login")}
                 >
                   Login
                 </button>
 
                 <button
                   className="signup-btn"
-                  onClick={() =>
-                    setPage("signup")
-                  }
+                  onClick={() => setAuthIntent("signup")}
                 >
                   Sign Up
                 </button>
@@ -466,7 +494,7 @@ function App() {
 
       {isWorkspacePage && (
         <div className="workspace-layout">
-          {!["onboarding", "text-interview", "voice-interview", "coding-interview", "interview"].includes(page) && <WorkspaceNav
+          {!codingActive && !["onboarding", "text-interview", "voice-interview", "interview"].includes(page) && <WorkspaceNav
             currentPage={page}
             onNavigate={setPage}
             onProfile={() => setPage("profile")}
@@ -474,7 +502,7 @@ function App() {
           />}
           <div className="workspace-main">
             <Suspense fallback={<p role="status">Loading workspace…</p>}>
-            {!["onboarding","voice-interview","text-interview","coding-interview","interview"].includes(page) && <div className="platform-workspace-bar">
+            {!codingActive && !["onboarding","voice-interview","text-interview","interview"].includes(page) && <div className="platform-workspace-bar">
               <div className="platform-breadcrumb"><span>Workspace</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg><strong>{workspaceTitles[page] || routeEntries.find(entry => entry[0] === page)?.[1]}</strong></div>
               <span className="platform-workspace-status"><i aria-hidden="true" /> Learning workspace</span>
             </div>}
@@ -500,26 +528,42 @@ function App() {
               sessionStorage.setItem("acevia-interview-config", JSON.stringify(config));
               setPage(config.mode === "Voice" ? "voice-interview" : "text-interview");
             }} />}
-            {page === "question-library" && <QuestionLibrary onNavigate={setPage} />}
+            {page === "question-library" && <StudyLibrary onNavigate={setPage} />}
             {page === "practice-library" && <PracticeLibrary onNavigate={setPage} />}
             {page === "resume-review" && <ResumeReview onNavigate={setPage} />}
             {page === "interview" && (
               <VoiceInterview onNavigate={setPage} />
             )}
             {page === "text-interview" && <Interview configured initialFile={interviewFile} onReport={()=>{setInterviewFile(null);setPage("interview-report");}} onBackToDashboard={() => { setInterviewFile(null); setPage("dashboard"); }} />}
-            {page === "coding-interview" && <Interview key="coding-interview" codingMode onReport={()=>setPage("interview-report")} onBackToDashboard={() => setPage("dashboard")} />}
+            {page === "coding" && <CodingLanding onNavigate={setPage}/>}
+            {page === "coding-interview" && <Interview key="coding-interview" codingMode active={codingActive} onBegin={beginCoding} onReport={()=>setPage("interview-report")} onBackToDashboard={() => setPage("coding")} />}
             {page === "voice-interview" && <VoiceInterview configured initialFile={interviewFile} onNavigate={setPage} />}
             {page === "compiler" && <CodingPractice />}
-            {page === "practice" && <main className="fw-page"><p className="fw-kicker">ACEVIA / CODING</p><h1>Coding Practice</h1><p>Choose a problem, experiment with code, or practise an interview round.</p><div className="fw-grid">
-              {[["dsa-sheet","DSA Sheet","Solve curated problems and track accepted solutions."],["compiler","Online Compiler","Run code in the browser workspace."],["coding-interview","Coding Interview","Complete a timed interview-style coding round."]].map(([id,title,description])=><section className="fw-card" key={id}><h2>{title}</h2><p>{description}</p><button className="fw-button" onClick={()=>setPage(id)}>Open →</button></section>)}
-            </div></main>}
+            {page === "practice" && <Interview key="coding-practice" codingMode practiceMode active={codingActive} onBegin={beginCoding} onReport={()=>setPage("interview-report")} onBackToDashboard={()=>setPage("coding")} />}
             {page === "tutor" && <AITutor />}
             {page === "interview-report" && <InterviewReport onNavigate={setPage} />}
             {page === "study-plan" && <StudyPlan onNavigate={setPage} />}
             {page === "dsa-sheet" && <DSASheet onNavigate={setPage} />}
             {page === "organizer" && <Organizer />}
             {page === "upgrade" && <UpgradePage onNavigate={setPage} />}
-            {["interview-library","resume-builder","jd-matcher","hr-prep","daily-practice","flashcards","assessments","aptitude","communication","learning-roadmap","submissions","coding-analytics","jobs","saved-jobs","applications","company-prep","interview-history","skill-analysis","weekly-progress","career-profile","achievements","leaderboard","star-stories","career-goals","notifications"].includes(page) && <FeatureWorkspace key={page} page={page} onNavigate={setPage} />}
+            {page === "communication" && <CommunicationPractice />}
+            {page === "assessments" && <AssessmentStudio />}
+            {page === "daily-practice" && <StudyLibrary key="daily" mode="daily" onNavigate={setPage} />}
+            {page === "aptitude" && <PlacementPractice onNavigate={setPage} />}
+            {page === "flashcards" && <FlashcardDecks />}
+            {["career-profile","achievements","leaderboard","star-stories","career-goals"].includes(page) && <GrowthWorkspace key={page} page={page} onNavigate={setPage} />}
+            {page === "skill-analysis" && <SkillIntelligence onNavigate={setPage} />}
+            {["jobs","saved-jobs","applications"].includes(page) && <CareerJobs key={page} page={page} onNavigate={setPage} />}
+            {page === "jd-matcher" && <JobMatcher onNavigate={setPage} />}
+            {page === "company-prep" && <PreparationCollections key="company" company onNavigate={setPage} />}
+            {page === "learning-roadmap" && <PreparationCollections key="roadmap" onNavigate={setPage} />}
+            {page === "interview-library" && <PracticeLibrary onNavigate={setPage} />}
+            {page === "hr-prep" && <StudyLibrary key="hr" mode="hr" onNavigate={setPage} />}
+            {page === "coding-analytics" && <CodingAnalytics onNavigate={setPage}/>}
+            {page === "weekly-progress" && <ActivityInsights onNavigate={setPage} />}
+            {page === "interview-history" && <InterviewHistory onNavigate={setPage}/>}
+            {page === "submissions" && <Submissions onNavigate={setPage}/>}
+            {["resume-builder","notifications"].includes(page) && <FeatureWorkspace key={page} page={page} onNavigate={setPage} />}
             {page === "profile" && <Profile onBackToDashboard={() => setPage("dashboard")} onManageSettings={() => setPage("settings")} onEditProfile={() => setPage("edit-profile")} onLogout={handleLogout} />}
             {page === "edit-profile" && <EditProfile onDone={() => setPage("profile")} />}
             {(page === "settings" || page === "privacy") && <Settings key={page} initialSection={page === "privacy" ? "data" : "account"} onNavigate={setPage} onLogout={handleLogout} onBackToProfile={() => setPage("profile")} />}
@@ -533,7 +577,8 @@ function App() {
           HOME
       ==================================== */}
 
-      {page === "home" && <PublicHome onSection={goToSection} onStart={() => setPage(getToken() ? "dashboard" : "signup")} />}
+      {page === "home" && <PublicHome onSection={goToSection} onStart={() => getToken() ? setPage("dashboard") : setAuthIntent("signup")} />}
+      {authIntent && <AuthJourney intent={authIntent} onClose={()=>setAuthIntent("")} onNavigate={destination=>{setAuthIntent("");setPage(destination);}}/>}
 
     </div>
 

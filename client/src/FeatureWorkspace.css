@@ -27,7 +27,8 @@
 .fw-pipeline { display: grid; grid-template-columns: repeat(auto-fit,minmax(105px,1fr)); gap: 8px; }
 .fw-pipeline > div { padding: 10px; background: #20292c; border-radius: 8px; }
 .fw-resume { background: white; color: #17212a; padding: 24px; margin-top: 16px; border-radius: 4px; overflow-wrap: anywhere; }
-.fw-resume :is(h2,h3,p) { color: #17212a; }
+.app .workspace-main .fw-page .fw-resume { background:#fff; color:#17212a; color-scheme:light; }
+.app .workspace-main .fw-page .fw-resume :is(h2,h3,p) { color:#17212a; }
 .fw-resume-Modern { border-top: 8px solid #168c7c; }
 .av-account-menu { position: relative; display: inline-flex; align-items: center; }
 .av-account-avatar { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #3b5555; background: #203432; color: #a7f3df; font-size: 13px; font-weight: 750; cursor: pointer; overflow: hidden; display: grid; place-items: center; padding: 0; }
@@ -41,6 +42,11 @@
 .av-account-popup svg { width: 18px; height: 18px; }
 .av-account-popup .av-account-logout { color: #fca5a5; }
 .av-topbar-inner { gap: 12px; }
+.av-time-bar { max-width: 1600px; margin: 0 auto; padding: 5px clamp(16px,3.5vw,56px); display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--border); color: var(--text-muted); font: 500 10px/1.4 ui-monospace,Consolas,monospace; letter-spacing: .12em; text-transform: uppercase; }
+.av-time-bar time { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .06em; }
+.av-time-bar time svg { width: 14px; height: 14px; color: var(--accent); }
+.av-time-bar time strong { color: var(--text-primary); font-weight: 650; }
+@media (max-width: 600px) { .av-time-bar > span { display: none; } .av-time-bar { padding: 4px 16px; } }
 .av-desktop-nav { gap: 2px; min-width: 0; }
 .av-nav-trigger { padding: 8px 9px; }
 .av-nav-actions { gap: 6px; }
@@ -48,7 +54,8 @@
 .av-nav-control { display: grid; place-items: center; width: 34px; height: 34px; padding: 7px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--text-secondary); }
 .av-nav-control svg { width: 18px; height: 18px; }
 .av-nav-control:hover { background: var(--surface-hover); color: var(--text-primary); }
-html { scrollbar-width: thin; scrollbar-color: #344346 #101518; }
+html, body { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 @media (min-width: 951px) and (max-width: 1250px) {
   .av-topbar-inner { gap: 7px; padding: 0 12px; }
   .av-nav-trigger { padding: 8px 5px; font-size: 12px; gap: 3px; }

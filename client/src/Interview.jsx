@@ -1,18 +1,33 @@
+import CodingPreparationArt from "./CodingPreparationArt";
+import BrandMark from "./BrandMark";
 import { getToken } from "./authStorage";
 import { useEffect, useRef, useState } from "react";
 import "./CodingInterview.css";
 import CodeEditor from "./CodeEditor";
 import CodingWorkspace from "./CodingWorkspace";
+import {SelectionGroup,SearchableChoice} from "./SelectionControls";
 
 const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : ""))
   .trim()
   .replace(/\/+$/, "")
   .replace(/\/api$/i, "");
 
+function preparationError(status, coding) {
+  if (status === 401 || status === 403) return "Your session has expired. Sign in again to continue.";
+  if (status === 404) return coding
+    ? "The coding service or session could not be found. Check that Acevia's frontend points to the current backend, then restart the session."
+    : "This interview session could not be found. Start a new session.";
+  if (status === 409) return "This session is already being prepared. Wait briefly before retrying.";
+  if (status === 429) return "The service is busy. Please try again shortly.";
+  if (status >= 500) return "The preparation service is temporarily unavailable. Please retry.";
+  return "Could not prepare this session. Check your selections and try again.";
+}
+
 const INTERVIEW_SESSION_KEY =
   "activeInterviewSession";
 
 const CODING_ROLE = "Java Developer";
+const CODING_ROLES = ["Software Developer", "Java Developer", "C++ Developer", "Python Developer", "Frontend Developer", "Backend Developer", "Full Stack Developer"];
 const CODING_LANGUAGES = ["Java", "C++", "Python", "JavaScript", "C#"];
 const ROLE_SUGGESTIONS = ["Software Engineer", "Product Manager", "Data Analyst", "Data Scientist", "UX Designer", "Marketing Manager", "Financial Analyst", "Business Analyst", "Teacher", "Mechanical Engineer", "Civil Engineer", "HR Manager"];
 const INTERVIEW_FLOW_STAGES = {
@@ -57,11 +72,16 @@ const getCodingTestCases = (item) => Array.isArray(item?.testCases) && item.test
   ? item.testCases
   : item?.exampleInput != null ? [{ input: item.exampleInput, output: item.exampleOutput || "" }] : [];
 
-const getSavedInterviewSession = () => {
+const getSavedInterviewSession = (codingMode, practiceMode) => {
   try {
+    if (codingMode && new URLSearchParams(window.location.search).has("newSession")) {
+      sessionStorage.removeItem(INTERVIEW_SESSION_KEY + (practiceMode ? ":practice" : ":coding"));
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+      return null;
+    }
     const savedSession =
-      localStorage.getItem(
-        INTERVIEW_SESSION_KEY
+      (codingMode ? sessionStorage : localStorage).getItem(
+        codingMode ? INTERVIEW_SESSION_KEY + (practiceMode ? ":practice" : ":coding") : INTERVIEW_SESSION_KEY
       );
 
     if (!savedSession) {
@@ -75,20 +95,24 @@ const getSavedInterviewSession = () => {
       error
     );
 
-    localStorage.removeItem(
-      INTERVIEW_SESSION_KEY
+    (codingMode ? sessionStorage : localStorage).removeItem(
+      codingMode ? INTERVIEW_SESSION_KEY + (practiceMode ? ":practice" : ":coding") : INTERVIEW_SESSION_KEY
     );
 
     return null;
   }
 };
 
-function Interview({ onBackToDashboard, onReport, codingMode = false, configured = false, initialFile = null }) {
+function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMode = false, configured = false, initialFile = null, active = false, onBegin }) {
+  const startRequestId = useRef(crypto.randomUUID());
+  const [profileDefaults] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("user") || "{}"); } catch { return {}; }
+  });
   const config = configured ? (() => { try { return JSON.parse(sessionStorage.getItem("acevia-interview-config") || "{}"); } catch { return {}; } })() : {};
 
-  const storedSession = getSavedInterviewSession();
+  const storedSession = getSavedInterviewSession(codingMode, practiceMode);
   const savedSession = codingMode
-    ? storedSession?.interviewType === "Coding" ? storedSession : null
+    ? active && storedSession?.interviewType === "Coding" ? storedSession : null
     : storedSession?.interviewType !== "Coding" ? storedSession : null;
 
   const [interviewType, setInterviewType] =
@@ -98,11 +122,11 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
 
   const [role, setRole] =
     useState(
-      codingMode ? CODING_ROLE : configured ? config.role || "" : savedSession?.role || ""
+      codingMode ? savedSession?.role || (CODING_ROLES.includes(profileDefaults.candidateProfile?.role) ? profileDefaults.candidateProfile.role : CODING_ROLE) : configured ? config.role || "" : savedSession?.role || ""
     );
 
   const [codingLanguage, setCodingLanguage] = useState(
-    savedSession?.codingLanguage || "Java"
+    savedSession?.codingLanguage || (codingMode ? ({java:"Java",cpp:"C++",python:"Python",javascript:"JavaScript",csharp:"C#"})[profileDefaults.studyPlanLanguage] : null) || "Java"
   );
   const [resumeFile, setResumeFile] = useState(initialFile);
   const [resumeFileError, setResumeFileError] = useState("");
@@ -178,7 +202,6 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
 
   const [questionsLoading, setQuestionsLoading] =
     useState(false);
-
   const [currentQuestion, setCurrentQuestion] =
     useState(
       savedSession?.currentQuestion || 0
@@ -197,6 +220,43 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
   const [codingOutput, setCodingOutput] = useState(null);
   const [codingRunError, setCodingRunError] = useState("");
   const [codingRunning, setCodingRunning] = useState(false);
+  const [fullscreenWarning,setFullscreenWarning] = useState(false);
+  const [focusWarning,setFocusWarning] = useState(false);
+  const [exitConfirm,setExitConfirm] = useState(false);
+  const [practiceFullscreen,setPracticeFullscreen] = useState(false);
+  useEffect(() => {
+    if (!active || !practiceMode) return;
+    const sync = () => setPracticeFullscreen(Boolean(document.fullscreenElement));
+    const key = event => {
+      const editing = event.target instanceof Element && Boolean(event.target.closest("input,textarea,[contenteditable=true],.cm-editor"));
+      if (event.repeat || event.ctrlKey || event.metaKey || event.shiftKey || event.key.toLowerCase() !== "f" || (editing && !event.altKey)) return;
+      if (!document.fullscreenEnabled) return;
+      event.preventDefault();
+      const request = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      request?.catch(() => {});
+    };
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    window.addEventListener("keydown", key);
+    return () => { document.removeEventListener("fullscreenchange", sync); window.removeEventListener("keydown", key); };
+  }, [active, practiceMode]);
+  const preparing = useRef(false);
+  useEffect(() => {
+    if (!active || !codingMode || practiceMode) return;
+    const sync = () => setFullscreenWarning(Boolean(document.fullscreenEnabled && !document.fullscreenElement));
+    const hidden = () => { if (document.hidden) { setFocusWarning(true); log("tab-hidden"); } };
+    const blur = () => { setFocusWarning(true); log("window-blur"); };
+    function log(kind) {
+      if (!interviewId) return;
+      fetch(`${API_URL}/api/interviews/${interviewId}/integrity`, {method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${getToken()}`},body:JSON.stringify({kind})}).catch(()=>{});
+    }
+    const full = () => { sync(); if (!document.fullscreenElement) log("fullscreen-exit"); };
+    sync();
+    document.addEventListener("fullscreenchange",full);
+    document.addEventListener("visibilitychange",hidden);
+    window.addEventListener("blur",blur);
+    return () => {document.removeEventListener("fullscreenchange",full);document.removeEventListener("visibilitychange",hidden);window.removeEventListener("blur",blur);};
+  },[active,codingMode,practiceMode,interviewId]);
   const [codingDrafts, setCodingDrafts] = useState(savedSession?.codingDrafts || {});
   const [completedCodingQuestions, setCompletedCodingQuestions] = useState(savedSession?.completedCodingQuestions || []);
 
@@ -314,8 +374,8 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
 
     try {
 
-      localStorage.setItem(
-        INTERVIEW_SESSION_KEY,
+      (codingMode ? sessionStorage : localStorage).setItem(
+        codingMode ? INTERVIEW_SESSION_KEY + (practiceMode ? ":practice" : ":coding") : INTERVIEW_SESSION_KEY,
         JSON.stringify(session)
       );
 
@@ -343,6 +403,8 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
     codingStdin,
     completed,
     evaluation,
+    codingMode,
+    practiceMode,
   ]);
 
   // ==========================================
@@ -1024,9 +1086,9 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
         delete requestHeaders["Content-Type"];
       }
 
-      const response =
+    const response =
         await fetch(
-          `${API_URL}/api/ai/generate`,
+          `${API_URL}${interviewType === "Coding" ? "/api/coding/session" : "/api/ai/generate"}`,
           {
             method: "POST",
             headers: requestHeaders,
@@ -1043,11 +1105,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
       );
 
       if (!response.ok) {
-        setError(
-          data.error ||
-            data.message ||
-            "Failed to generate AI questions."
-        );
+        setError(preparationError(response.status, interviewType === "Coding"));
 
         setQuestionsLoading(false);
 
@@ -1203,6 +1261,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
             },
 
             body: JSON.stringify({
+              startRequestId: startRequestId.current,
               interviewType,
               role,
               codingLanguage: interviewType === "Coding" ? codingLanguage : "",
@@ -1289,6 +1348,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
           language: RUNNER_LANGUAGE_IDS[codingLanguage],
           code: answer,
           testCases,
+          submission: {source: practiceMode ? "Coding Practice" : "Coding Interview", interviewId, problemId: questions[currentQuestion].id, requestId: crypto.randomUUID()},
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -1414,7 +1474,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
     }
 
     if (interviewType === "Coding" && !continueWithoutPassingTests) {
-      const testRun = await runCodingCode();
+      const testRun = codingOutput?.accepted ? codingOutput : await runCodingCode();
       if (!testRun?.accepted) {
         const passed = testRun?.passedCount || 0;
         const total = testRun?.results?.length || getCodingTestCases(questions[currentQuestion]).length;
@@ -1682,10 +1742,11 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
   const practiceAgain = () => {
     stopCamera();
 
-    localStorage.removeItem(
-      INTERVIEW_SESSION_KEY
+    (codingMode ? sessionStorage : localStorage).removeItem(
+      codingMode ? INTERVIEW_SESSION_KEY + (practiceMode ? ":practice" : ":coding") : INTERVIEW_SESSION_KEY
     );
 
+    startRequestId.current = crypto.randomUUID();
     setInterviewType(codingMode ? "Coding" : "");
     setRole(codingMode ? CODING_ROLE : "");
     setResumeFile(null);
@@ -1718,10 +1779,11 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
   // ==========================================
 
   const handleBackToDashboard = () => {
+    if (active && !exitConfirm) { setExitConfirm(true); return; }
     stopCamera();
 
-    localStorage.removeItem(
-      INTERVIEW_SESSION_KEY
+    (codingMode ? sessionStorage : localStorage).removeItem(
+      codingMode ? INTERVIEW_SESSION_KEY + (practiceMode ? ":practice" : ":coding") : INTERVIEW_SESSION_KEY
     );
 
     onBackToDashboard();
@@ -1731,11 +1793,30 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
   const selectedCodingTest = currentCodingTests[Math.min(codingTestIndex, Math.max(0, currentCodingTests.length - 1))];
 
   // ==========================================
+  useEffect(() => {
+    if (!active || showQuestions || preparing.current) return;
+    if (!practiceMode && document.fullscreenEnabled && !document.fullscreenElement) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled || preparing.current) return;
+      preparing.current = true;
+      (started ? continueToQuestions() : startInterview()).finally(() => { preparing.current = false; });
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, started, fullscreenWarning, practiceMode]);
+
   // UI
   // ==========================================
 
   return (
-    <div className="interview-page">
+    <div className={`interview-page${codingMode ? " coding-setup-page" : ""}${active ? " assessment-page" : ""}`}>
+      {active && !showQuestions && !completed && <div className="coding-preparation" role="status">
+        <CodingPreparationArt/>
+        <h1>Preparing your coding interview</h1><p>We're creating your personalized technical assessment. Get ready to demonstrate your problem-solving skills.</p>
+        {(loading || questionsLoading) ? <><div className="prep-progress"/><small>{loading ? "Preparing your interview environment…" : "Generating and validating coding questions…"}</small></> : error ? <><p role="alert">{error}</p><button className="fw-button" onClick={()=>started ? continueToQuestions() : startInterview()}>Retry preparation</button></> : <button className="fw-primary" onClick={startInterview}>Prepare interview</button>}
+        <button className="fw-button" onClick={handleBackToDashboard}>Exit session</button>
+      </div>}
 
       <div className={`interview-container${interviewType === "Coding" && showQuestions ? " coding-interview-container" : ""}`}>
 
@@ -1743,7 +1824,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
         {/* TOP SECTION */}
         {/* ================================== */}
 
-        <div className="interview-top">
+        {!active && !codingMode && <div className="interview-top">
 
           <button
             className="back-btn"
@@ -1763,22 +1844,22 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
             our AI-powered platform.
           </p>
 
-        </div>
+        </div>}
 
         {/* ================================== */}
         {/* INTERVIEW SETUP */}
         {/* ================================== */}
 
-        {!started && (
+        {!active && !started && (
           <div className="interview-setup">
 
             <div className="setup-card">
 
-              <p className="setup-eyebrow">YOUR PRACTICE SESSION</p>
-              <h2>{configured ? "Review your text interview" : codingMode ? "Coding interview" : "Choose your interview format"}</h2>
+              {!codingMode && <p className="setup-eyebrow">YOUR PRACTICE SESSION</p>}
+              <h2>{configured ? "Review your text interview" : practiceMode ? "Coding practice" : codingMode ? "Coding interview" : "Choose your interview format"}</h2>
 
               <p>
-                {codingMode ? "Solve three coding problems in your chosen language. This track is designed for Java Developer roles." : "Select an interview type and enter the role you want to practise for."}
+                  {codingMode ? "Solve three coding problems in your chosen language and target role." : "Select an interview type and enter the role you want to practise for."}
               </p>
 
               {!codingMode && !configured && <div className="type-grid">
@@ -1842,10 +1923,10 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
                 <h2>{codingMode ? "Target role" : "What role are you preparing for?"}</h2>
 
                 <p>
-                  {codingMode ? "This coding track is focused on Java Developer interviews." : "Type any job title or field. The AI will tailor questions to this role."}
+                  {codingMode ? "Choose the role your questions should focus on." : "Type any job title or field. The AI will tailor questions to this role."}
                 </p>
 
-                {codingMode ? <div className="interview-fixed-role">{CODING_ROLE}<small>Fixed for this coding interview track</small></div> : <>
+                {codingMode ? <SearchableChoice label="Search target roles" value={role} onChange={setRole} options={CODING_ROLES}/> : <>
                   <input id="interview-role" aria-label="Target role" list="interview-role-suggestions" maxLength={80} placeholder="e.g. Product Manager, Nurse, UX Designer" value={role} onChange={(event) => setRole(event.target.value)} onBlur={(event) => setRole(event.target.value.trim())} />
                   <datalist id="interview-role-suggestions">{ROLE_SUGGESTIONS.map((roleSuggestion) => <option key={roleSuggestion} value={roleSuggestion} />)}</datalist>
                 </>}
@@ -1864,17 +1945,15 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
 
               {interviewType === "Coding" && (
                 <div className="role-section coding-language-section">
-                  <label htmlFor="coding-language">Choose your coding language</label>
+                  <h2>Choose your coding language</h2>
                   <p>Challenges and AI feedback will use this language.</p>
-                  <select id="coding-language" value={codingLanguage} onChange={(event) => setCodingLanguage(event.target.value)}>
-                    {CODING_LANGUAGES.map((language) => <option key={language} value={language}>{language}</option>)}
-                  </select>
+                  <SelectionGroup label="Programming language" options={CODING_LANGUAGES} value={codingLanguage} onChange={setCodingLanguage}/>
                   <div className="coding-session-note">
-                    <strong>3 coding problems</strong>
-                    <span>Fresh topic mix each round: arrays, strings, linked lists, stacks, queues, trees, and more · Medium difficulty</span>
+                    <div className="coding-setup-facts"><span><b>3</b> Coding problems</span><span><b>2 Easy + 1 Medium</b> Difficulty</span><span><b>Independent</b> Assessment</span></div>
                   </div>
                 </div>
               )}
+              {codingMode && !practiceMode && <p className="coding-session-note">We want you to experience a real technical interview. To keep the assessment authentic, hints, approaches, and solutions are not provided during this session. Trust your preparation and solve each problem independently.</p>}
 
               {/* ERROR */}
 
@@ -1888,9 +1967,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
 
               <button
                 className="start-interview-btn"
-                onClick={
-                  startInterview
-                }
+                onClick={codingMode ? onBegin : startInterview}
                 disabled={loading}
               >
                 {loading
@@ -1907,7 +1984,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
         {/* INTERVIEW STARTED */}
         {/* ================================== */}
 
-        {started &&
+        {!active && started &&
           !showQuestions &&
           !completed && (
 
@@ -1967,10 +2044,10 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
         {/* QUESTIONS */}
         {/* ================================== */}
 
-        {showQuestions && !completed && interviewType === "Coding" && (
+        {showQuestions && !completed && interviewType === "Coding" && (!active || !fullscreenWarning) && (
           <CodingWorkspace
             toolbar={<>
-              <div className="cw-toolbar-title"><button type="button" onClick={handleBackToDashboard} aria-label="Back to dashboard">←</button><strong>{role}</strong><span className="coding-language-chip">{codingLanguage}</span></div>
+              <div className="cw-toolbar-title"><button type="button" onClick={handleBackToDashboard} aria-label="Back to dashboard">←</button><span className="cw-brand"><BrandMark/> Acevia</span><strong>{practiceMode ? "Coding Practice" : "Coding Interview"}</strong><span className="coding-language-chip">{codingLanguage}</span>{!practiceMode && <small>{document.fullscreenElement ? "Fullscreen" : "Windowed"}</small>}{practiceMode && document.fullscreenEnabled && <button type="button" title="F outside the editor, Alt+F in the editor" onClick={()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{});}}>{practiceFullscreen?"Exit fullscreen":"Fullscreen"} · F</button>}</div>
               <div className="coding-question-nav" aria-label="Choose a coding question">
                 {questions.map((_, index) => <button type="button" key={index} className={`${index === currentQuestion ? "is-current" : ""}${completedCodingQuestions.includes(index) ? " is-complete" : ""}`} aria-label={`Open question ${index + 1}`} aria-current={index === currentQuestion ? "step" : undefined} onClick={() => goToCodingQuestion(index)} disabled={index > currentQuestion || codingRunning || loading}>{index + 1}{completedCodingQuestions.includes(index) && " ✓"}</button>)}
                 <span>Question {currentQuestion + 1} of {questions.length}</span>
@@ -1978,7 +2055,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
               <div className="coding-toolbar-actions">
                 {currentQuestion > 0 && <button type="button" className="coding-previous-question-btn" onClick={() => goToCodingQuestion(currentQuestion - 1)} disabled={codingRunning || loading}>← Previous</button>}
                 <button type="button" className="coding-run-button" onClick={runCodingCode} disabled={codingRunning || loading}>{codingRunning ? "Running tests…" : "▶ Run tests"}</button>
-                <button type="button" className="coding-next-question-btn" onClick={() => submitAnswer(true)} disabled={codingRunning || loading}>{currentQuestion === questions.length - 1 ? "Finish interview →" : "Next question →"}</button>
+                <button type="button" className="coding-next-question-btn" onClick={() => submitAnswer(false)} disabled={codingRunning || loading}>{currentQuestion === questions.length - 1 ? "Finish interview →" : "Submit & next →"}</button>
               </div>
             </>}
             description={<>
@@ -2004,9 +2081,9 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
                   </div>
                 )}
 
-                <h2>
-                  {getQuestionText(questions[currentQuestion])}
-                </h2>
+                {questions[currentQuestion]?.difficulty && <span className="coding-topic-tag">{questions[currentQuestion].difficulty}</span>}
+                <h2>{questions[currentQuestion]?.title || getQuestionText(questions[currentQuestion])}</h2>
+                {questions[currentQuestion]?.title && <p>{getQuestionText(questions[currentQuestion])}</p>}
 
                 {(questions[currentQuestion]?.exampleInput || questions[currentQuestion]?.exampleOutput) && (
                   <div className="coding-example-grid">
@@ -2064,6 +2141,9 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
             </>}
           />
         )}
+        {active && fullscreenWarning && <div className="coding-preparation" role="alert"><h2>Fullscreen mode is required for this assessment. Please return to fullscreen to continue.</h2><button className="fw-primary" onClick={()=>document.documentElement.requestFullscreen?.()}>Return to Fullscreen</button><button className="fw-button" onClick={handleBackToDashboard}>Exit session</button></div>}
+        {active && focusWarning && !fullscreenWarning && <div className="integrity-notice" role="alert">Leaving the interview window may affect your assessment integrity. <button onClick={()=>setFocusWarning(false)}>Dismiss</button></div>}
+        {exitConfirm && <div className="workspace-overlay"><section className="coding-panel submission-dialog" role="alertdialog" aria-modal="true" aria-label="Exit coding session"><h2>Exit this session?</h2><p>Your current workspace will close. Recorded submissions will remain in your history.</p><div className="coding-actions"><button autoFocus onClick={()=>setExitConfirm(false)}>Continue session</button><button onClick={handleBackToDashboard}>Exit session</button></div></section></div>}
 
         {showQuestions &&
           !completed && interviewType !== "Coding" && (
@@ -2459,7 +2539,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, configured
                           ← Previous Question
                         </button>
                       )}
-                      <button type="button" className="coding-next-question-btn" onClick={() => submitAnswer(true)} disabled={codingRunning || loading}>
+                      <button type="button" className="coding-next-question-btn" onClick={() => submitAnswer(false)} disabled={codingRunning || loading}>
                         {currentQuestion === questions.length - 1 ? "Finish interview →" : "Next Question →"}
                       </button>
                       <button type="button" className="coding-run-button" onClick={runCodingCode} disabled={codingRunning || loading}>

@@ -1,3 +1,5 @@
+import {SmartSelect} from "./SelectionControls";
+import {SearchField} from "./PerformanceSummary";
 import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
 
@@ -13,6 +15,7 @@ export default function SessionReports({ onStart, onResume }) {
   const [filter, setFilter] = useState("Completed");
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState("");
+  const [type, setType] = useState("All");
   const [sort, setSort] = useState("Newest");
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
@@ -34,6 +37,10 @@ export default function SessionReports({ onStart, onResume }) {
     <div className="session-dimensions">{dimensions.filter(([key]) => session[key] != null).map(([key,label]) => <article key={key}><strong>{label}</strong><span>{session[key]}/10</span><i><b style={{width: Math.max(0,Math.min(10, Number(session[key]))) * 10 + "%"}}/></i></article>)}</div>
     {session.feedback && <article className="session-report-block"><h3>Overall feedback</h3><p>{session.feedback}</p></article>}
     {session.improvements && <article className="session-report-block"><h3>What to improve</h3><p>{session.improvements}</p></article>}
+    {session.interviewType === "Coding" && <article className="session-report-block"><h3>Assessment integrity</h3>
+      <p>{session.integrityEvents?.length ? `${session.integrityEvents.length} recorded interruptions.` : "No interruptions recorded."} Browser events provide a limited record of activity.</p>
+      {session.integrityEvents?.length > 0 && <ul>{[["tab-hidden","Tab switches"],["window-blur","Window focus losses"],["fullscreen-exit","Fullscreen exits"]].map(([kind,label])=><li key={kind}>{label} · {session.integrityEvents.filter(e=>e.kind===kind).length}</li>)}</ul>}
+    </article>}
     {session.voiceReport && <article className="session-report-block"><h3>Practice insights</h3>
       {session.voiceReport.dimensions?.length ? session.voiceReport.dimensions.map(d=><div className="av-skill" key={d.name}>
         <span>{d.name}</span><b>{d.score==null?"Not assessed":d.score+"/100"}</b><i><em style={{width:(d.score ?? 0)+"%"}}/></i><p>{d.evidence}</p></div>) :
@@ -65,14 +72,15 @@ export default function SessionReports({ onStart, onResume }) {
       <button onClick={() => document.getElementById("session-transcript")?.scrollIntoView({behavior:"smooth"})}>View transcript</button></div>
   </section>;
   const visible = sessions.filter(s => (filter === "All" || (filter === "Completed" ? completed(s) : !completed(s))) &&
-    [s.role,s.interviewType].join(" ").toLowerCase().includes(query.toLowerCase()))
+    (type === "All" || s.interviewType === type) && [s.role,s.interviewType].join(" ").toLowerCase().includes(query.toLowerCase()))
     .sort((a,b) => sort === "Highest score" ? (b.score ?? -1)-(a.score ?? -1) :
       sort === "Oldest" ? new Date(a.createdAt)-new Date(b.createdAt) : new Date(b.createdAt)-new Date(a.createdAt));
   return <section className="session-report-list">
     <div className="session-list-heading"><div><h2>Session history</h2><p>Open a round to review its score and feedback.</p></div>
-      <label>Search <input value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Role or type"/></label>
-      <label>Status <select value={filter} onChange={e => {setFilter(e.target.value);setPage(0);}}>{["Completed","In progress","All"].map(t => <option key={t}>{t}</option>)}</select></label>
-      <label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}>{["Newest","Oldest","Highest score"].map(t=><option key={t}>{t}</option>)}</select></label>
+      <SearchField value={query} onChange={v=>{setQuery(v);setPage(0);}}/>
+      <label>Interview type <SmartSelect value={type} onChange={e=>{setType(e.target.value);setPage(0);}}>{["All","HR","Technical","Coding"].map(t=><option key={t}>{t}</option>)}</SmartSelect></label>
+      <label>Status <SmartSelect value={filter} onChange={e => {setFilter(e.target.value);setPage(0);}}>{["Completed","In progress","All"].map(t => <option key={t}>{t}</option>)}</SmartSelect></label>
+      <label>Sort <SmartSelect value={sort} onChange={e=>setSort(e.target.value)}>{["Newest","Oldest","Highest score"].map(t=><option key={t}>{t}</option>)}</SmartSelect></label>
     </div>
     {status === "loading" ? <p>Loading reports…</p> : status === "error" ? <p role="alert">Could not load reports. <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p> :
       !visible.length ? <div className="session-report-block"><h3>No sessions found</h3><p>{sessions.length ? "Try another filter." : "Complete an interview to see its report here."}</p><button onClick={onStart}>Start interview →</button></div> :

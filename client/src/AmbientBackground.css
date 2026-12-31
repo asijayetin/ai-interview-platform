@@ -32,3 +32,15 @@ html, body { background: #0b0c13; }
 @media (prefers-reduced-motion: reduce) {
   .ambient-drift { animation: none; transform: none; }
 }
+/* The public sections share the viewport field. Keep their boundaries open. */
+.app :is(.av-home .av-section,.av-home .av-steps,.av-home .av-about) {
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+.app .ambient-field { pointer-events: none; }
+.app > .ambient-field canvas { mask-image: none; }
+.app .workspace-layout, .app .workspace-main, .app .av-home { min-width: 0; }
+html[data-theme="light"] .app > .ambient-field { opacity: .72 !important; }
+html[data-theme="light"] .app .auth-showcase .ambient-panel { opacity: .18; }

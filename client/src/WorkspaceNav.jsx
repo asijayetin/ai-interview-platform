@@ -3,6 +3,7 @@ import { getToken } from "./authStorage";
 import BrandMark from "./BrandMark";
 import { workspaceGroups } from "./workspaceRoutes";
 import AccountMenu from "./AccountMenu";
+import { localTimeDetails, useLocalTime } from "./localTime";
 
 const groups = Object.fromEntries(Object.entries(workspaceGroups).map(([name, entries]) =>
   [name, entries.map(([id, title, icon]) => [id, title, icon])]));
@@ -30,6 +31,8 @@ export function NavIcon({name}) {
 }
 const api = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")).replace(/\/+$/, "").replace(/\/api$/i, "");
 export default function WorkspaceNav({currentPage, onNavigate, onLogout}) {
+  const date = useLocalTime();
+  const { city, time, offset } = localTimeDetails(date);
   const [menu, setMenu] = useState(null);
   const [drawer, setDrawer] = useState(false);
   const [query, setQuery] = useState(null);
@@ -40,10 +43,11 @@ export default function WorkspaceNav({currentPage, onNavigate, onLogout}) {
   const nav = useRef(null), input = useRef(null), trigger = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(api + "/api/payments/subscription", { headers: { Authorization: "Bearer " + getToken() }, signal: controller.signal })
+    const refresh = () => fetch(api + "/api/payments/subscription", { headers: { Authorization: "Bearer " + getToken() }, signal: controller.signal, cache:"no-store" })
       .then(r => r.ok ? r.json() : null).then(setAccess).catch(() => {});
-    return () => controller.abort();
-  }, []);
+    refresh(); window.addEventListener("acevia-plan-updated",refresh);
+    return () => {controller.abort();window.removeEventListener("acevia-plan-updated",refresh);};
+  }, [currentPage]);
   useEffect(() => {
     const key = e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -79,6 +83,10 @@ export default function WorkspaceNav({currentPage, onNavigate, onLogout}) {
   </button>;
   return <>
     <header className="av-topbar" ref={nav}>
+      <div className="av-time-bar">
+        <span>ACEVIA WORKSPACE</span>
+        <time dateTime={date.toISOString()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18 M12 3c-5 5-5 13 0 18 5-5 5-13 0-18z"/></svg>{city} <strong>{time}</strong> <span>{offset}</span></time>
+      </div>
       <div className="av-topbar-inner">
         <button className="av-wordmark" onClick={() => go("dashboard")} aria-label="Acevia dashboard"><BrandMark/><span>Acevia</span></button>
         <nav className="av-desktop-nav" aria-label="Workspace navigation" onKeyDown={e => {
@@ -104,6 +112,7 @@ export default function WorkspaceNav({currentPage, onNavigate, onLogout}) {
             const next=theme==="dark"?"light":"dark"; document.documentElement.dataset.theme=next; localStorage.setItem("acevia-theme",next); setTheme(next);
           }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={theme==="dark"?"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2":"M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11"}/></svg></button>
           <button className="av-plan-trigger" onClick={() => go("upgrade")}>{access?.isActive ? "Active plan" : "Plans"} <span>↗</span></button>
+          {access?.isActive && <span className="av-nav-credit">{access.testCredits || 0} test credits</span>}
           {access?.isPaymentAdmin && <button className="av-plan-trigger" onClick={()=>go("organizer")}>Payment review</button>}
           <AccountMenu onNavigate={go} onLogout={onLogout}/>
           <button className="av-mobile-trigger" aria-label="Open navigation" aria-expanded={drawer} onClick={() => {setDrawer(!drawer); setMenu(null);}}>☰</button>
