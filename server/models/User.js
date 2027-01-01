@@ -51,6 +51,7 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    verificationLoginCount: { type: Number, default: 0 },
 
     phoneVerified: {
       type: Boolean,

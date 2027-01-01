@@ -172,9 +172,8 @@ function App() {
     let user = {};
     try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch { /* empty */ }
     if (!user.emailVerified && user.email) {
-      const reminder = Number(sessionStorage.getItem("acevia-verify-reminder:" + user.id) || 0);
-      if (reminder > Date.now()) { setPage("dashboard"); return; }
-      setVerifyUser(user);
+      // Counts are recorded on successful sign-in by the API.
+      if (user.showEmailReminder ?? (!user.verificationLoginCount || (user.verificationLoginCount - 1) % 5 === 0)) setVerifyUser(user);
       setPage("dashboard");
       return;
     }
@@ -603,10 +602,7 @@ function App() {
       {page === "home" && <PublicHome onSupport={()=>setSupportMode("home")} onSection={goToSection} onStart={() => getToken() ? setPage("dashboard") : setAuthIntent("signup")} onExplore={destination => getToken() ? setPage(destination) : setAuthIntent("signup")} />}
       {authIntent && <AuthJourney intent={authIntent} onClose={() => setAuthIntent("")} onNavigate={destination => {setAuthIntent(""); setPage(destination);}}/>}
       {verifyUser && getToken() && <VerifyEmailDialog user={verifyUser}
-        onDismiss={choice => {
-          if (choice === "later") sessionStorage.setItem("acevia-verify-reminder:" + verifyUser.id, String(Date.now() + 3600000));
-          setVerifyUser(null);
-        }}
+        onDismiss={() => setVerifyUser(null)}
         onVerified={user => {
           localStorage.setItem("user", JSON.stringify(user));
           setVerifyUser(null);

@@ -19,6 +19,7 @@ const authMiddleware = require("./middleware/authMiddleware");
 const { consumeTestCredit } = require("./testCredits");
 const googleOAuthClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const { notifyLearner, subscribeLearner } = require("./learnerUpdates");
+const { recordLogin, shouldRemindEmail } = require("./verificationReminders");
 const { deleteAccountData } = require("./deleteAccount");
 const { createCompilerBudget } = require("./compilerBudget");
 const compilerBudget = createCompilerBudget();
@@ -169,6 +170,8 @@ const prepareCodingTestCases = (item) => {
 };
 
 const allowedWebOrigins = new Set([
+  "https://acevia-ai.vercel.app",
+  "https://acevia.vercel.app",
   "https://ai-interview-platform-ten-alpha.vercel.app",
   "https://ai-interview-platform-git-main-aiinterview2.vercel.app",
   ...(process.env.CLIENT_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean),
@@ -864,6 +867,7 @@ app.post(
           acceptedPolicyVersion: "2026-01",
           policyAcceptedAt: new Date(),
           onboardingStage: "email",
+          verificationLoginCount: 1,
         });
 
       console.log(
@@ -931,7 +935,7 @@ const resetWindowMs = 15 * 60 * 1000;
 const resetTokenHash = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const resetFrontendUrl = () => {
   const base = process.env.FRONTEND_URL || (process.env.NODE_ENV === "production" || process.env.RENDER === "true"
-    ? "https://ai-interview-platform-ten-alpha.vercel.app" : "http://localhost:5173");
+    ? "https://acevia-ai.vercel.app" : "http://localhost:5173");
   const url = new URL(base);
   if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) {
     throw new Error("FRONTEND_URL must use HTTPS outside localhost");
@@ -1083,6 +1087,8 @@ app.post(
         user.email
       );
 
+      const verificationLoginCount = await recordLogin(User, user._id);
+
       res.json({
         message:
           "Login successful",
@@ -1103,6 +1109,8 @@ app.post(
           emailVerified:
             user.emailVerified ||
             false,
+          verificationLoginCount,
+          showEmailReminder: shouldRemindEmail(user.emailVerified, verificationLoginCount),
 
           studyPlanLanguage:
             user.studyPlanLanguage ||
@@ -1213,6 +1221,7 @@ app.post("/api/auth/google", async (req, res) => {
       }
     }
 
+    const verificationLoginCount = await recordLogin(User, user._id);
     const token = jwt.sign({ userId: user._id, email: user.email, passwordVersion: user.passwordVersion || 0 }, process.env.JWT_SECRET, { expiresIn: "7d" });
     return res.json({
       message: "Google sign-in successful",
@@ -1222,6 +1231,8 @@ app.post("/api/auth/google", async (req, res) => {
         name: user.name,
         email: user.email,
         emailVerified: user.emailVerified || false,
+        verificationLoginCount,
+        showEmailReminder: shouldRemindEmail(user.emailVerified, verificationLoginCount),
         studyPlanLanguage: user.studyPlanLanguage || "",
         candidateProfile: user.candidateProfile || null,
         acceptedPolicyVersion: user.acceptedPolicyVersion || "",
