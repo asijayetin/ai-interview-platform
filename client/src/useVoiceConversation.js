@@ -17,6 +17,7 @@ export function useVoiceConversation({ onAnswer, onSpoken }) {
   const speaking = useRef("");
   const completion = useRef(null);
   const pausedRef = useRef(false);
+  const networkRetries = useRef(0);
   const callbacks = useRef({ onAnswer, onSpoken });
   callbacks.current = { onAnswer, onSpoken };
 
@@ -71,6 +72,7 @@ export function useVoiceConversation({ onAnswer, onSpoken }) {
     r.onspeechstart = () => clearTimeout(timer.current);
     r.onresult = event => {
       if (token !== generation.current) return;
+      networkRetries.current = 0;
       let current = "";
       for (let i = 0; i < event.results.length; i++) current += event.results[i][0].transcript + " ";
       words.current = [prefix, current.trim()].filter(Boolean).join(" ");
@@ -87,6 +89,14 @@ export function useVoiceConversation({ onAnswer, onSpoken }) {
       if (event.error === "no-speech") return;
       fatal = true;
       setRecording(false);
+      if (event.error === "network" && networkRetries.current < 3) {
+        const delay = 1000 * 2 ** networkRetries.current++;
+        setStatus("Speech recognition disconnected. Reconnecting microphone…");
+        retry.current = setTimeout(() => {
+          if (token === generation.current && !pausedRef.current) listen(token);
+        }, delay);
+        return;
+      }
       const messages = {
         "not-allowed": "Microphone access is blocked. Allow it in browser settings and retry.",
         "service-not-allowed": "Speech recognition is blocked by your browser.",
@@ -109,6 +119,7 @@ export function useVoiceConversation({ onAnswer, onSpoken }) {
 
   function speak(text, after, listenDelay = 300) {
     stop();
+    networkRetries.current = 0;
     pausedRef.current = false;
     setPaused(false);
     speaking.current = text;
@@ -170,6 +181,7 @@ export function useVoiceConversation({ onAnswer, onSpoken }) {
 
   function retryListening() {
     stop();
+    networkRetries.current = 0;
     pausedRef.current = false;
     setPaused(false);
     listen(generation.current);
@@ -185,5 +197,10 @@ export function useVoiceConversation({ onAnswer, onSpoken }) {
     window.speechSynthesis?.cancel();
   }, []);
 
-  return { status, transcript, recording, paused, speak, stop, pause, resume, replay, finish, clearTranscript, retryListening };
+  function editTranscript(value) {
+    words.current = value;
+    setTranscript(value);
+  }
+
+  return { status, transcript, recording, paused, speak, stop, pause, resume, replay, finish, clearTranscript, retryListening, editTranscript };
 }

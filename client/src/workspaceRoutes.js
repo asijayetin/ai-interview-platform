@@ -54,6 +54,16 @@ export const routeEntries = [
   ["settings","Settings","settings","/settings"],
   ["upgrade","Plans","card","/plans"],
   ["profile","Profile","user","/profile"],
+  ["interview-setup","Interview setup","mic","/prepare/interview-setup"],
+  ["text-interview","Text interview","mic","/prepare/text-interview"],
+  ["voice-interview","Voice interview","mic","/prepare/voice-interview"],
+  ["interview","Interview practice","mic","/prepare/session"],
+  ["onboarding","Candidate profile","user","/onboarding"],
+  ["organizer","Organizer","grid","/organizer"],
+  ["edit-profile","Edit profile","user","/profile/edit"],
+  ["privacy","Privacy","settings","/settings/privacy"],
+  ["practice-library","Practice library","book","/prepare/practice-library"],
+  ["tutor","AI tutor","book","/learn/tutor"],
 ];
 const publicRoutes = [["home","/"],["login","/login"],["signup","/signup"],["forgot-password","/forgot-password"]];
 export const pathFor = id => routeEntries.find(entry => entry[0] === id)?.[3] || publicRoutes.find(entry=>entry[0]===id)?.[1];

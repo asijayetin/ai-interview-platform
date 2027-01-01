@@ -186,7 +186,9 @@ export default function VoiceInterviewFlow({ onNavigate, configured = false, ini
       <div className="voice-question-copy"><span>INTERVIEWER</span><h2>{question}</h2></div>
       <div className="voice-answer-box">
         <div className="voice-answer-heading"><strong>Your answer</strong><span>{voice.transcript.trim().split(/\s+/).filter(Boolean).length} words</span></div>
-        <div className={"voice-transcript-display"+(voice.transcript?"":" is-empty")} role="log" aria-live="polite">{voice.transcript || (voice.recording?"Listening for your answer…":"Your spoken answer will appear here automatically…")}</div>
+        {/recognition lost its network connection|recognition is unavailable|microphone access is blocked|No microphone was detected/i.test(voice.status) && !voice.recording ?
+          <textarea className="voice-transcript-fallback" aria-label="Type your answer" placeholder="You can type your answer here while the microphone reconnects." value={voice.transcript} onChange={e=>voice.editTranscript(e.target.value)}/> :
+          <div className={"voice-transcript-display"+(voice.transcript?"":" is-empty")} role="log" aria-live="polite">{voice.transcript || (voice.recording?"Listening for your answer…":"Your spoken answer will appear here automatically…")}</div>}
         <div className="voice-answer-actions"><span className="voice-speech-status">{voice.status}</span>
           {/microphone|recognition|microphone access/i.test(voice.status) && !voice.recording && !voice.paused &&
             <button type="button" onClick={voice.retryListening}>Retry microphone</button>}

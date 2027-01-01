@@ -14,6 +14,7 @@ export default function InterviewSetup({ onStart, onBack, initialFile }) {
   const [form, setForm] = useState({ category: context.category || profile.category || "General Interview", role: context.role || profile.role || "", level: profile.level || "Student",
     difficulty: context.difficulty || "Beginner", duration: 10, mode: profile.mode || "Voice", company: profile.company || "", description: context.description || "", topics: context.topic || "", goals: "" });
   const [step, setStep] = useState(0);
+  const [customRole, setCustomRole] = useState(false);
   const [file, setFile] = useState(initialFile || null);
   const [fileError, setFileError] = useState("");
   const update = (key,value) => setForm(f => ({...f,[key]:value}));
@@ -23,7 +24,13 @@ export default function InterviewSetup({ onStart, onBack, initialFile }) {
     <section className="studio-panel">
       {step===0 && <><h2>Choose a category</h2><div className="category-options">{categories.map(c => <button key={c} aria-pressed={form.category===c} onClick={() => update("category",c)}>{c}</button>)}</div></>}
       {step===1 && <><h2>Configure your interview</h2><div className="interview-config-grid">
-        <SearchableChoice label="Target role" value={form.role} onChange={v=>update("role",v.slice(0,80))} allowCustom options={["Software Engineer","Frontend Developer","Backend Developer","Full Stack Developer","Data Analyst","Data Scientist","QA Engineer","Java Developer","Product Manager"]}/>
+        <div className="custom-role-choice">
+          {customRole ? <label className="custom-role-input">Your target role
+            <input autoFocus maxLength={80} value={form.role} onChange={e=>update("role",e.target.value)} placeholder="e.g. Dentist, Doctor Assistant, Architect" />
+            <small>Enter any profession or job title. Your AI interview will use this role.</small>
+          </label> : <SearchableChoice label="Target role" value={form.role} onChange={v=>update("role",v.slice(0,80))} options={["Software Engineer","Frontend Developer","Backend Developer","Full Stack Developer","Data Analyst","Data Scientist","QA Engineer","Java Developer","Product Manager"]}/>}
+          <button type="button" className="custom-role-toggle" aria-pressed={customRole} onClick={()=>{setCustomRole(!customRole);update("role","");}}>{customRole?"Choose a suggested role":"+ Other role · Type your own"}</button>
+        </div>
         <SelectionGroup label="Experience" options={["Student","Early career","Mid-level","Senior"]} value={form.level} onChange={v=>update("level",v)}/>
         <div className="full"><SelectionGroup label="Difficulty" variant="cards" options={difficultyOptions} value={form.difficulty} onChange={v=>update("difficulty",v)}/></div>
         <SelectionGroup label="Practice duration" options={[5,10,15,30].map(n=>({value:n,label:n+" min"}))} value={form.duration} onChange={v=>update("duration",v)}/>

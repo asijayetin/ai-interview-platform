@@ -84,6 +84,14 @@ function App() {
   const getInitialPage = () => {
     if (/^#reset-password=/.test(window.location.hash)) return "reset-password";
     const route = pageFor(window.location.pathname);
+    // Older navigation entries may have used `/` for a workspace view.
+    // Restore that tab's history entry on reload without changing fresh visits to `/`.
+    const entryPage = window.history.state?.page;
+    const isReload = window.performance.getEntriesByType("navigation")[0]?.type === "reload";
+    if (isReload && route === "home" && workspacePages.includes(entryPage)) {
+      if (!getToken()) { sessionStorage.setItem("acevia-return-page", entryPage); return "login"; }
+      return entryPage;
+    }
     if (route === "home") return "home";
     if (route) {
       if (["login","signup","forgot-password"].includes(route)) return getToken() ? "dashboard" : route;
@@ -244,8 +252,7 @@ function App() {
       setCodingActive(false);
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
 
-      const previousPage =
-        event.state?.page;
+      const previousPage = event.state?.page || pageFor(window.location.pathname);
 
       if (previousPage) {
 

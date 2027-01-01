@@ -2941,6 +2941,28 @@ app.get("/api/organizer/learners", authMiddleware, async (req, res) => {
   }
 });
 
+app.delete("/api/organizer/learners/:id", authMiddleware, async (req, res) => {
+  if (!isManualPaymentAdmin(req)) return res.status(403).json({ message: "Organizer access is not configured for this account." });
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: "Invalid learner account." });
+  try {
+    const user = await User.findById(req.params.id).select("email");
+    if (!user) return res.status(404).json({ message: "Learner account not found." });
+    if (String(user._id) === String(req.user.userId)) return res.status(400).json({ message: "Use account settings to delete your own account." });
+    if (String(req.body?.confirmation || "").trim().toLowerCase() !== user.email.toLowerCase())
+      return res.status(400).json({ message: "Enter the learner's exact email to confirm deletion." });
+    const { AviConversation, SupportTicket } = require("./aviModels");
+    await deleteAccountData(user._id, { User, owned: [
+      mongoose.model("Interview"), CodeSubmission, require("./models/AssessmentAttempt"),
+      require("./models/WorkspaceData"), AviConversation, SupportTicket,
+      require("./models/CheckoutOrder"), ManualPaymentRequest, require("./models/CodingQuestionPool").Exposure
+    ] });
+    notifyLearner(user._id);
+    return res.json({ message: `Account and associated data deleted for ${user.email}.` });
+  } catch {
+    return res.status(500).json({ message: "Could not finish deleting this account. Please retry." });
+  }
+});
+
 app.post("/api/organizer/learners/:id/access", authMiddleware, async (req, res) => {
   if (!isManualPaymentAdmin(req)) return res.status(403).json({ message: "Organizer access is not configured for this account." });
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: "Invalid learner account." });

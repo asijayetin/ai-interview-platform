@@ -45,3 +45,9 @@ html[data-theme="light"] .app .smart-select button[aria-pressed="true"]{backgrou
 html[data-theme="light"] .choice-input,html[data-theme="light"] .choice-list{background:#f3f7f3;border-color:#c4d6cb;color:#233b32}
 html[data-theme="light"] .app .choice-input input,html[data-theme="light"] .app .choice-list button{color:#233b32}
 html[data-theme="light"] .app .choice-list button:is(.active,:hover,[aria-selected="true"]){background:#d9f3e6;color:#164c3c}
+.custom-role-choice { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.custom-role-input { display: flex; flex-direction: column; gap: 7px; font-size: 14px; font-weight: 600; }
+.custom-role-input small { font-weight: 400; color: var(--text-secondary, #a6b9b2); }
+.app .custom-role-toggle { align-self: flex-start; border: 1px solid #3b6256; border-radius: 20px; background: #19352d; color: #a8f3dc; padding: 7px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+.app .custom-role-toggle:hover { border-color: #53d8bd; }
+html[data-theme="light"] .app .custom-role-toggle { background: #d9f3e6; color: #164c3c; border-color: #27896e; }
