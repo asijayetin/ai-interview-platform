@@ -38,6 +38,7 @@ import "./CodingWorkspacePolish.css";
 import "./DashboardVisuals.css";
 import Analytics from "./Analytics";
 import Onboarding from "./Onboarding";
+import VerifyEmailDialog from "./VerifyEmailDialog";
 import InterviewSetup from "./InterviewSetup";
 import PracticeLibrary from "./PracticeLibrary";
 import { pageFor, pathFor, routeEntries } from "./workspaceRoutes";
@@ -148,6 +149,7 @@ function App() {
     useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
   const [authIntent, setAuthIntent] = useState("");
+  const [verifyUser, setVerifyUser] = useState(null);
   const [supportMode, setSupportMode] = useState("");
   const [assessmentActive, setAssessmentActive] = useState(false);
   const [interviewFile, setInterviewFile] = useState(null);
@@ -169,6 +171,13 @@ function App() {
     sessionStorage.removeItem("acevia-return-page");
     let user = {};
     try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch { /* empty */ }
+    if (!user.emailVerified && user.email) {
+      const reminder = Number(sessionStorage.getItem("acevia-verify-reminder:" + user.id) || 0);
+      if (reminder > Date.now()) { setPage("dashboard"); return; }
+      setVerifyUser(user);
+      setPage("dashboard");
+      return;
+    }
     if (["email","role","interviewer"].includes(user.onboardingStage)) {
       setPage("onboarding");
       return;
@@ -500,9 +509,7 @@ function App() {
         <Signup
 
           onLoginSuccess={() => {
-            sessionStorage.removeItem("acevia-return-page");
-            const user = JSON.parse(localStorage.getItem("user") || "{}");
-            setPage(user.candidateProfile ? "dashboard" : "onboarding");
+            afterLogin();
           }}
 
           onLoginClick={() =>
@@ -528,12 +535,6 @@ function App() {
               <div className="platform-breadcrumb"><span>Workspace</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg><strong>{workspaceTitles[page] || routeEntries.find(entry => entry[0] === page)?.[1]}</strong></div>
               <span className="platform-workspace-status"><i aria-hidden="true" /> Learning workspace</span>
             </div>}
-            {page === "dashboard" && !JSON.parse(localStorage.getItem("user") || "{}").emailVerified && (
-              <div className="av-verify-banner">
-                <div><strong>Verify your email</strong><span>Confirm your address in Settings to secure your account.</span></div>
-                <button type="button" onClick={() => setPage("settings")}>Open settings →</button>
-              </div>
-            )}
             {page === "dashboard" && (
               <Dashboard
                 onStartInterview={() => setPage("interview-hub")}
@@ -601,6 +602,16 @@ function App() {
 
       {page === "home" && <PublicHome onSupport={()=>setSupportMode("home")} onSection={goToSection} onStart={() => getToken() ? setPage("dashboard") : setAuthIntent("signup")} onExplore={destination => getToken() ? setPage(destination) : setAuthIntent("signup")} />}
       {authIntent && <AuthJourney intent={authIntent} onClose={() => setAuthIntent("")} onNavigate={destination => {setAuthIntent(""); setPage(destination);}}/>}
+      {verifyUser && getToken() && <VerifyEmailDialog user={verifyUser}
+        onDismiss={choice => {
+          if (choice === "later") sessionStorage.setItem("acevia-verify-reminder:" + verifyUser.id, String(Date.now() + 3600000));
+          setVerifyUser(null);
+        }}
+        onVerified={user => {
+          localStorage.setItem("user", JSON.stringify(user));
+          setVerifyUser(null);
+          if (["email", "role", "interviewer"].includes(user.onboardingStage) && !user.candidateProfile) setPage("onboarding");
+        }}/>}
       <AviSupport key={getToken() || "guest"} page={page} navigationBlocked={Boolean(codingActive || assessmentActive)} restricted={Boolean(codingActive || assessmentActive)} disabled={Boolean(authIntent || ["interview","text-interview","voice-interview"].includes(page))}
         onNavigate={setPage} supportMode={supportMode} setSupportMode={setSupportMode}/>
 

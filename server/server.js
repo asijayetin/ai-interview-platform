@@ -18,6 +18,7 @@ const ManualPaymentRequest = require("./models/ManualPaymentRequest");
 const authMiddleware = require("./middleware/authMiddleware");
 const { consumeTestCredit } = require("./testCredits");
 const googleOAuthClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const { notifyLearner, subscribeLearner } = require("./learnerUpdates");
 const { deleteAccountData } = require("./deleteAccount");
 const { createCompilerBudget } = require("./compilerBudget");
 const compilerBudget = createCompilerBudget();
@@ -1135,18 +1136,38 @@ app.post(
 
 app.post("/api/auth/google", async (req, res) => {
   try {
-    const { credential } = req.body || {};
+    // Older cached clients may wrap the Google response inside credential.
+    const supplied = req.body?.credential;
+    const credential = typeof supplied === "string" ? supplied : supplied?.credential;
+    const accessToken = req.body?.accessToken || (typeof supplied === "object" ? supplied?.accessToken : undefined);
     const clientId = process.env.GOOGLE_CLIENT_ID;
 
     if (!clientId) {
       return res.status(503).json({ message: "Google sign-in is not configured on the server yet." });
     }
-    if (!credential || typeof credential !== "string") {
+    if ((!credential || typeof credential !== "string") && (!accessToken || typeof accessToken !== "string")) {
       return res.status(400).json({ message: "Google did not provide a sign-in credential. Please try again." });
     }
 
-    const ticket = await googleOAuthClient.verifyIdToken({ idToken: credential, audience: clientId });
-    const googleUser = ticket.getPayload();
+    let googleUser;
+    if (typeof accessToken === "string" && accessToken) {
+      // Access tokens must be issued to this OAuth client before using userinfo.
+      const info = await googleOAuthClient.getTokenInfo(accessToken);
+      if (info.aud !== clientId || !Number.isFinite(info.expiry_date) || info.expiry_date <= Date.now() ||
+          !info.scopes.includes("openid") ||
+          !info.scopes.some(scope => ["email", "https://www.googleapis.com/auth/userinfo.email"].includes(scope))) {
+        return res.status(401).json({ message: "Google sign-in could not be verified." });
+      }
+      const response = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw new Error("Google userinfo verification failed.");
+      googleUser = await response.json();
+    } else {
+      const ticket = await googleOAuthClient.verifyIdToken({ idToken: credential, audience: clientId });
+      googleUser = ticket.getPayload();
+    }
     if (!googleUser?.sub || !googleUser.email || googleUser.email_verified !== true) {
       return res.status(401).json({ message: "Use a Google account with a verified email address." });
     }
@@ -1683,6 +1704,7 @@ app.put(
         });
       }
 
+      notifyLearner(user._id);
       return res.json({ message: "Study Plan language saved.", language: savedUser.studyPlanLanguage });
     } catch (error) {
       console.error("Save Study Plan language error:", error.message);
@@ -2761,6 +2783,15 @@ const isManualPaymentAdmin = (req) => {
   return Boolean(req.user?.emailVerified && adminEmail && accountEmail && adminEmail === accountEmail);
 };
 
+app.get("/api/payments/subscription/events", authMiddleware, (req, res) => {
+  res.set({ "Content-Type": "text/event-stream", "Cache-Control": "private, no-cache, no-transform", "X-Accel-Buffering": "no" });
+  res.flushHeaders();
+  res.write(": connected\n\n");
+  const unsubscribe = subscribeLearner(req.user.userId, () => res.write("event: access-changed\ndata: changed\n\n"));
+  const heartbeat = setInterval(() => res.write(": heartbeat\n\n"), 15000);
+  res.on("close", () => { clearInterval(heartbeat); unsubscribe(); });
+});
+
 app.get("/api/payments/subscription", authMiddleware, async (req, res) => {
   try {
     res.set("Cache-Control", "private, no-store");
@@ -2832,6 +2863,7 @@ app.post("/api/payments/admin/requests/:id/review", authMiddleware, async (req, 
         user.studyPlanAccessUntil = grantedUntil;
         await user.save();
       }
+      notifyLearner(user._id);
 
       request.status = "approved";
       request.reviewedAt = now;
@@ -2912,6 +2944,7 @@ app.post("/api/organizer/learners/:id/access", authMiddleware, async (req, res) 
       learner.razorpayTestCredits = 0;
       learner.studyPlanLanguage = "";
       await learner.save();
+      notifyLearner(learner._id);
       return res.json({ message: `Study Plan access revoked and language choice reset for ${learner.email}.` });
     }
     const now = new Date();
@@ -2919,6 +2952,7 @@ app.post("/api/organizer/learners/:id/access", authMiddleware, async (req, res) 
     const accessUntil = new Date(Math.max(now.getTime(), currentAccessUntil.getTime()) + 30 * 24 * 60 * 60 * 1000);
     learner.studyPlanAccessUntil = accessUntil;
     await learner.save();
+    notifyLearner(learner._id);
     return res.json({ message: `30-day Study Plan access granted to ${learner.email}.`, accessUntil });
   } catch (error) {
     console.error("Organizer learner access update error:", error);
@@ -2939,6 +2973,7 @@ app.put("/api/organizer/learners/:id/language", authMiddleware, async (req, res)
       { new: true, runValidators: true }
     ).select("email studyPlanLanguage");
     if (!learner) return res.status(404).json({ message: "Learner account not found." });
+    notifyLearner(learner._id);
     return res.json({ message: `Language updated to ${language} for ${learner.email}.`, language: learner.studyPlanLanguage });
   } catch (error) {
     console.error("Organizer learner language update error:", error);
@@ -3631,6 +3666,14 @@ app.post("/api/code/run-tests", authMiddleware, async (req, res) => {
     let problem;
     if (submission) {
       if (submission.source === "DSA Sheet") {
+        const learner = await User.findById(userId).select("studyPlanAccessUntil razorpayTestAccessUntil studyPlanLanguage");
+        const testUntil = process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") &&
+          (process.env.NODE_ENV !== "production" || process.env.RAZORPAY_TEST_CHECKOUT_ENABLED === "true") ? learner?.razorpayTestAccessUntil : null;
+        const active = [learner?.studyPlanAccessUntil, testUntil].some(date => date && new Date(date).getTime() > Date.now());
+        if (!learner || (!active && !isManualPaymentAdmin(req)) || !learner.studyPlanLanguage ||
+            learner.studyPlanLanguage !== language) {
+          return res.status(403).json({ message: "Your DSA Sheet access is no longer available for this language." });
+        }
         const QUESTIONS = [...require("./content/dsa-problems.json"), ...require("./content/dsa-extended.json")];
         problem = QUESTIONS.find(q => q.id === submission.problemId);
         testCases = problem?.tests;

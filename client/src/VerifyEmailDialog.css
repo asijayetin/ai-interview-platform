@@ -1,0 +1,13 @@
+.verify-dialog-backdrop{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:18px;background:#07110fbb;backdrop-filter:blur(5px)}
+.verify-dialog{box-sizing:border-box;width:min(420px,100%);padding:30px;border:1px solid #35504a;border-radius:20px;background:#14201e;color:#e8f4ef;box-shadow:0 24px 70px #0007}
+.verify-dialog-icon{display:grid;place-items:center;width:44px;height:44px;background:#1b3931;color:#5eead4;border-radius:13px;font-size:23px}
+.verify-dialog-kicker{color:#5eead4!important;font-size:11px;font-weight:700;letter-spacing:.13em;margin:20px 0 6px}
+.verify-dialog h2{margin:0;color:#e8f4ef;font-size:26px}
+.verify-dialog p{color:#b1c3bb;line-height:1.55}
+.verify-dialog strong{color:#e8f4ef;overflow-wrap:anywhere}
+.verify-dialog button{display:block;width:100%;border-radius:10px;min-height:43px;cursor:pointer;margin-top:10px;font-weight:600}
+.verify-dialog-primary{border:0;background:#5eead4;color:#10251e}
+.verify-dialog-secondary{border:1px solid #35504a;background:transparent;color:#c1d6cd}
+.verify-dialog .verify-dialog-skip{border:0;background:transparent;color:#a8bbb2;min-height:32px;margin-top:4px}
+.verify-dialog button:disabled{opacity:.55;cursor:wait}
+.verify-dialog .verify-dialog-error{color:#fda4af}

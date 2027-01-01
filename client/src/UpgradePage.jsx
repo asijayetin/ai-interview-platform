@@ -61,8 +61,6 @@ export default function UpgradePage({ onNavigate }) {
       </article>
     </div>
     {notice && <p role="status">{notice}</p>}
-    {checkout?.payments?.length > 0 && <section className="plans-comparison"><h2>Test payment history</h2>
-      {checkout.payments.map(p => <p key={p.orderId}>{new Date(p.createdAt).toLocaleDateString()} · ₹{p.amount / 100} · {p.status}</p>)}</section>}
     <section className="plans-comparison"><h2>Compare features</h2><div className="plans-table-wrap"><table><thead><tr><th>Feature</th><th>Workspace</th><th>Study Plan Plus</th></tr></thead>
       <tbody>{[["Interview workspace", true, true], ["Saved interview history", true, true], ["DSA problem bank", false, true], ["Language notes", false, true], ["DSA completion certificate", false, true]].map(([label, free, plus]) => <tr key={label}><th>{label}</th><td>{free ? "Included" : "—"}</td><td>{plus ? "Included" : "—"}</td></tr>)}</tbody></table></div>
     </section>

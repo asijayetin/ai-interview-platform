@@ -316,6 +316,12 @@ body,.app {background:var(--background);color:var(--text-primary)}
 .app .signup-theme .auth-card .remember-option input {display:inline-block;vertical-align:middle;margin-right:5px}
 .app .signup-theme .auth-card .remember-option a {color:#086e65}
 .app .auth-card .google-signin-not-configured {padding:12px;border:1px solid var(--border);border-radius:8px;color:#a2a7a5;background:#171a1b;font-size:12px;line-height:1.5}
+.app .auth-card .google-signin-action {display:flex;align-items:center;justify-content:center;gap:12px;width:min(360px,100%);min-height:48px;padding:8px 16px;border:1px solid #405955;border-radius:12px;background:#172321;color:#e6f4ef;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+.app .auth-card .google-signin-action:hover:not(:disabled) {background:#203531;border-color:#2dd4bf;box-shadow:0 0 0 3px #2dd4bf20}
+.app .auth-card .google-signin-action:focus-visible {outline:2px solid #2dd4bf;outline-offset:3px}
+.app .auth-card .google-signin-action:disabled {opacity:.55;cursor:wait}
+.app .google-mark {display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;flex:none}
+.app .signup-theme .auth-card .google-signin-action {background:#e2ede8;color:#20332c;border-color:#aebfb6}
 .app .signup-theme .auth-card .google-signin-not-configured {background:#e6eae3;color:#52605a;border-color:#cbd4cc}
 .app .auth-card form button[type=submit] {background:#f1f3ef;color:#101313}
 .app .signup-theme .auth-card form button[type=submit] {background:#101413!important;color:#fff!important}

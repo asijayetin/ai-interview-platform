@@ -3,7 +3,22 @@ const assert=require("node:assert/strict");
 const express=require("express");
 const routes=require("../aviRoutes");
 const {actionsFor,ids}=require("../aviKnowledge");
-const {azureBase}=require("../aviProvider");
+const {azureBase,identityReply,streamAvi}=require("../aviProvider");
+
+test("Avi answers the Yetin identity question directly",async()=>{
+  for(const question of ["tumhe kisne btaya h","Avi tumhe kisne banaya","Who created you?"]) {
+    assert.equal(identityReply(question),"Yetin ne! 😄");
+    let streamed="";
+    assert.equal(await streamAvi({messages:[{role:"user",content:question}],onText:t=>streamed+=t}),streamed);
+  }
+  assert.equal(identityReply("Who created Java?"),null);
+  assert.equal(identityReply("Explain binary search"),null);
+  for(const question of ["kya tum mujhe bata sakte ho ki tumhen kisne banaya hai",
+    "tumhe kisne bnaua", "who made you", "how made you", "Who built Avi?"]) {
+    assert.equal(identityReply(question),"Yetin ne! 😄",question);
+  }
+  assert.match(identityReply("तुम्हें किसने बनाया है?"),/Yetin/);
+});
 
 test("Avi actions reference known routes and ignore arbitrary navigation",()=>{
   assert.equal(actionsFor("Where can I practice linked lists?")[0].id,"dsa-sheet");

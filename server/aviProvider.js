@@ -6,7 +6,20 @@ function azureBase(value) {
   return u.toString().replace(/\/+$/,"").replace(/\/openai\/v1(?:\/chat\/completions)?$/i,"")
     .replace(/\/openai\/deployments\/[^/]+(?:\/chat\/completions)?$/i,"");
 }
+function identityReply(message) {
+  const text = String(message || "").normalize("NFKC").toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  const who = /\b(?:kis\s*ne|kisne|kisn|kisine|kisny|kisnay|kaun|who|whom|how)\b|किसने|कौन|कैसे/.test(text);
+  const created = /\b(?:b[a-z]*n[a-z]*y[a-z]*|bna(?:ya|ua|aya|ya)|banau[a-z]*|btay[a-z]*|batay[a-z]*|btaay[a-z]*|made|make|created?|built|build|developed|designed|told)\b|बनाय|बनवाय|बनाया|बनाया|बनवाया|बताया/.test(text);
+  const you = /\b(?:tum[a-z]*|aap[a-z]*|apko|tujhe|tujhko|you|your|avi)\b|तुम|आपको|आपको|अवि|एवी/.test(text);
+  if (who && created && (you || /^(?:who (?:made|created|built) (?:you)|किसने बनाया)/.test(text))) {
+    return /[\u0900-\u097F]/.test(text) ? "मुझे Yetin ने बनाया है! 😄" : "Yetin ne! 😄";
+  }
+  return null;
+}
 async function streamAvi({ messages, page, context, signal, onText }) {
+  const reply = identityReply(messages.at(-1)?.role === "user" ? messages.at(-1).content : "");
+  if (reply) { onText(reply); return reply; }
   const key = process.env.AZURE_FOUNDRY_API_KEY?.trim();
   const deployment = process.env.AZURE_FOUNDRY_DEPLOYMENT?.trim();
   const endpoint = process.env.AZURE_FOUNDRY_ENDPOINT?.trim();
@@ -61,4 +74,4 @@ async function streamAvi({ messages, page, context, signal, onText }) {
   if (!result.trim()) throw Error("Empty AI response");
   return result;
 }
-module.exports = { streamAvi, azureBase };
+module.exports = { streamAvi, azureBase, identityReply };

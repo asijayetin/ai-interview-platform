@@ -32,7 +32,7 @@ function Signup({ onLoginClick, onLoginSuccess }) {
       const response = await fetch(`${API_URL}/api/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential, policyAccepted: consent, policyVersion: "2026-01" }),
+        body: JSON.stringify({ ...(typeof credential === "string" ? { credential } : credential), policyAccepted: consent, policyVersion: "2026-01" }),
       });
       const data = await response.json();
       if (!response.ok) {

@@ -36,7 +36,7 @@ function Login({ onSignupClick, onLoginSuccess, onForgotPassword, resetSuccess }
       const response = await fetch(`${API_URL}/api/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential }),
+        body: JSON.stringify(typeof credential === "string" ? { credential } : credential),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
