@@ -55,6 +55,10 @@ export const routeEntries = [
   ["upgrade","Plans","card","/plans"],
   ["profile","Profile","user","/profile"],
 ];
-const publicRoutes = [["login","/login"],["signup","/signup"],["forgot-password","/forgot-password"]];
+const publicRoutes = [["home","/"],["login","/login"],["signup","/signup"],["forgot-password","/forgot-password"]];
 export const pathFor = id => routeEntries.find(entry => entry[0] === id)?.[3] || publicRoutes.find(entry=>entry[0]===id)?.[1];
-export const pageFor = pathname => routeEntries.find(entry => entry[3] === pathname.replace(/\/$/, ""))?.[0] || publicRoutes.find(entry=>entry[1]===pathname.replace(/\/$/,""))?.[0];
+export const pageFor = pathname => {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  return routeEntries.find(entry => entry[3] === normalized)?.[0] ||
+    publicRoutes.find(entry => entry[1] === normalized)?.[0];
+};

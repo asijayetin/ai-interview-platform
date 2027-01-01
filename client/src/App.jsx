@@ -80,6 +80,7 @@ function App() {
   const getInitialPage = () => {
     if (/^#reset-password=/.test(window.location.hash)) return "reset-password";
     const route = pageFor(window.location.pathname);
+    if (route === "home") return "home";
     if (route) {
       if (["login","signup","forgot-password"].includes(route)) return getToken() ? "dashboard" : route;
       if (!getToken()) { sessionStorage.setItem("acevia-return-page", route); return "login"; }
@@ -209,7 +210,7 @@ function App() {
     window.history.replaceState(
       { page: initialPage },
       "",
-      (pathFor(initialPage) || window.location.pathname) + window.location.search
+      (pathFor(initialPage) || window.location.pathname) + window.location.search + window.location.hash
     );
 
 
@@ -290,7 +291,7 @@ function App() {
       window.history.pushState(
         { page: "home" },
         "",
-        window.location.pathname
+        pathFor("home") || "/"
       );
 
       // Wait for home page to render
