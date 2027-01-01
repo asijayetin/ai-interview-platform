@@ -290,30 +290,17 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
   const [fullscreenReady,setFullscreenReady] = useState(()=>Boolean(document.fullscreenElement));
   const [focusWarning,setFocusWarning] = useState(false);
   const [exitConfirm,setExitConfirm] = useState(false);
-  useEffect(() => {
-    if (!active || !practiceMode) return;
-    const key = event => {
-      const editing = event.target instanceof Element && Boolean(event.target.closest("input,textarea,[contenteditable=true],.cm-editor"));
-      if (event.repeat || event.ctrlKey || event.metaKey || event.shiftKey || event.key.toLowerCase() !== "f" || (editing && !event.altKey)) return;
-      if (!document.fullscreenEnabled) return;
-      event.preventDefault();
-      const request = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-      request?.catch(() => {});
-    };
-    window.addEventListener("keydown", key);
-    return () => { window.removeEventListener("keydown", key); };
-  }, [active, practiceMode]);
   const preparing = useRef(false);
   useEffect(() => {
-    if (!active || !codingMode || practiceMode) return;
+    if (!active || !codingMode) return;
     const sync = () => {
       setFullscreenReady(Boolean(document.fullscreenElement));
       setFullscreenWarning(Boolean(document.fullscreenEnabled && !document.fullscreenElement));
     };
-    const hidden = () => { if (document.hidden) { setFocusWarning(true); log("tab-hidden"); } };
-    const blur = () => { setFocusWarning(true); log("window-blur"); };
+    const hidden = () => { if (!practiceMode && document.hidden) { setFocusWarning(true); log("tab-hidden"); } };
+    const blur = () => { if (!practiceMode) { setFocusWarning(true); log("window-blur" ); } };
     const escape = event => {
-      if(event.key==="Escape"&&!event.repeat&&!document.fullscreenElement){
+      if(!practiceMode && event.key==="Escape"&&!event.repeat&&!document.fullscreenElement){
         setFocusWarning(true);
         log("escape");
       }
@@ -1437,10 +1424,9 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Could not run this code.");
-      if ((revisions.current[currentQuestion] || 0) !== revision) return null;
       setCodingOutput(data);
       setCodingDiagnostics(previous=>({...previous,[currentQuestion]:data.results?.find(r=>r.compileOutput)?.compileOutput||""}));
-      if (data.results?.length === testCases.length && data.results.length > 0 && data.results.every((testCase) => testCase.accepted)) {
+      if ((revisions.current[currentQuestion] || 0) === revision && data.results?.length === testCases.length && data.results.length > 0 && data.results.every((testCase) => testCase.accepted)) {
         setCompletedCodingQuestions((done) => done.includes(currentQuestion) ? done : [...done, currentQuestion]);
       }
       return data;
@@ -1477,8 +1463,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
     const changed = nextAnswer !== getCodingStarter(questions[currentQuestion], codingLanguage);
     setAttemptedQuestions(list => changed ? (list.includes(currentQuestion) ? list : [...list, currentQuestion]) : list.filter(i => i !== currentQuestion));
     setCompletedCodingQuestions(list => list.filter(i => i !== currentQuestion));
-    setCodingOutput(null);
-    setCodingRunError("");
+    // Keep the last run visible while the next solution is being edited.
   };
 
   const submitCodingAssessment = async () => {
@@ -1919,7 +1904,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
   // ==========================================
   useEffect(() => {
     if (!active || showQuestions || preparing.current) return;
-    if (!practiceMode && document.fullscreenEnabled && !document.fullscreenElement) return;
+    if (document.fullscreenEnabled && !document.fullscreenElement) return;
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled || preparing.current) return;
@@ -2178,9 +2163,13 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
                 <span>Question {currentQuestion + 1} of {questions.length}</span>
               </div>
               <div className="coding-toolbar-actions">
+                {document.fullscreenEnabled && <button type="button" className="cw-review-button" onClick={()=>{
+                  if (document.fullscreenElement) return;
+                  document.documentElement.requestFullscreen().catch(()=>setError("Fullscreen could not be opened. Check your browser permissions and try again."));
+                }}>Fullscreen</button>}
                 <button type="button" className="cw-review-button" aria-pressed={reviewQuestions.includes(currentQuestion)} onClick={()=>setReviewQuestions(list=>list.includes(currentQuestion)?list.filter(i=>i!==currentQuestion):[...list,currentQuestion])}><CodingIcon name="bookmark"/> Review</button>
                 <button type="button" className="coding-previous-question-btn" onClick={() => goToCodingQuestion(currentQuestion - 1)} disabled={currentQuestion===0 || loading}>← Previous</button>
-                <button type="button" className="coding-run-button" onClick={runCodingCode} disabled={codingRunning || loading}><CodingIcon name="play"/>{codingRunning && runningQuestion === currentQuestion ? "Running tests…" : "Run tests"}</button>
+                <button type="button" className="coding-run-button" onClick={runCodingCode} disabled={codingRunning || loading}>{codingRunning && runningQuestion === currentQuestion ? <span className="run-test-spinner" aria-hidden="true"/> : <CodingIcon name="play"/>}{codingRunning && runningQuestion === currentQuestion ? "Running tests…" : "Run tests"}</button>
                 <button type="button" className="coding-next-question-btn" onClick={() => goToCodingQuestion(currentQuestion + 1)} disabled={currentQuestion===questions.length-1 || loading}>Save & next →</button>
                 <button type="button" className="cw-submit-button" onClick={()=>setSubmitConfirm(true)} disabled={loading}>Submit assessment</button>
               </div>

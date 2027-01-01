@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
@@ -27,7 +27,8 @@ const aceviaEditorTheme=EditorView.theme({
   ".cm-gutters":{backgroundColor:"#14201d",color:"#829a91",borderRight:"1px solid #30413a"},
   ".cm-activeLine, .cm-activeLineGutter":{backgroundColor:"#1c2c26"},
   ".cm-cursor":{borderLeftColor:"#5eead4"},
-  ".cm-selectionBackground":{backgroundColor:"#285448 !important"}
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground":{backgroundColor:"#24675c !important"},
+  "::selection":{backgroundColor:"#24675c"}
 },{dark:true});
 
 // Offer identifiers already in the file as well as common language terms.
@@ -77,6 +78,14 @@ function localDiagnostics(language,diagnostic) {
 }
 
 function CodeEditor({ language = "javascript", value, onChange, onRun, diagnostic = "", ariaLabel = "Code editor", className = "", lockOutsideSolution = false, readOnly = false }) {
+  const [copyStatus,setCopyStatus] = useState("");
+  const copyTimer = useRef(null);
+  useEffect(()=>()=>clearTimeout(copyTimer.current),[]);
+  const showCopyStatus = status => {
+    clearTimeout(copyTimer.current);
+    setCopyStatus(status);
+    copyTimer.current=setTimeout(()=>setCopyStatus(""),1800);
+  };
   const onRunRef = useRef(onRun);
   useEffect(() => { onRunRef.current = onRun; }, [onRun]);
 
@@ -116,6 +125,16 @@ function CodeEditor({ language = "javascript", value, onChange, onRun, diagnosti
       closeBrackets(),
       autocompletion({override:[codeSuggestions],activateOnTyping:true}),
       localDiagnostics(language,diagnostic),
+      EditorView.domEventHandlers({
+        copy: (_event,view) => {
+          if (!view.state.selection.main.empty) showCopyStatus("Copied selection");
+          return false;
+        },
+        cut: (_event,view) => {
+          if (!view.state.selection.main.empty) showCopyStatus("Copied selection");
+          return false;
+        }
+      }),
       // The key handler reads the latest callback only when a key is pressed.
       // eslint-disable-next-line react-hooks/refs
       keymap.of([{ key: "Mod-Enter", run: () => { onRunRef.current?.(); return true; } },
@@ -126,6 +145,7 @@ function CodeEditor({ language = "javascript", value, onChange, onRun, diagnosti
 
   return (
     <div className={`arena-code-editor ${className}`.trim()}>
+      {copyStatus && <span className="editor-copy-status" role="status">✓ {copyStatus}</span>}
       <CodeMirror
         value={editorValue}
         readOnly={readOnly}

@@ -205,3 +205,21 @@ html[data-theme="light"] .workspace-layout .coding-workspace {
 .checkout-test-guide summary { cursor: pointer; color: var(--accent-secondary, #5eead4); font-weight: 600; }
 .checkout-test-guide code { color: inherit; background: #758c8926; border-radius: 4px; padding: 2px 4px; }
 .checkout-test-guide ol { padding-left: 22px; }
+.run-test-spinner { display: inline-block; width: 17px; height: 17px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: inline-test-spin .7s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .run-test-spinner { animation: none; } }
+
+/* Keep the coding surface anchored to the entire fullscreen viewport. */
+:fullscreen .app .workspace-layout:has(.coding-workspace) {
+  width: 100%; height: 100dvh; min-height: 0; max-height: none; overflow: hidden;
+}
+:fullscreen .app .workspace-layout:has(.coding-workspace) > .workspace-main {
+  flex: 1 1 0; width: 100%; min-height: 0; overflow: hidden;
+}
+:fullscreen .coding-workspace .coding-workspace-main {
+  flex: 1 1 0; width: 100%; min-height: 0; min-width: 0;
+}
+@media (max-width: 800px) {
+  :fullscreen .app .workspace-layout:has(.coding-workspace) .coding-workspace-main {
+    grid-template-rows: minmax(0, 28%) minmax(0, 1fr);
+  }
+}
