@@ -3,6 +3,7 @@ import { QUESTIONS } from "./dsaQuestions";
 import DsaCertificateDialog from "./DsaCertificateDialog";
 import { Award } from "lucide-react";
 import { getToken } from "./authStorage";
+import { getCachedDsaWorkspace, loadDsaWorkspace, watchDsaWorkspace } from "./dsaWorkspaceData";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CodeEditor from "./CodeEditor";
 import InlineTestResults from "./InlineTestResults";
@@ -33,7 +34,7 @@ function DSASheet({onNavigate,onProblemActiveChange}){
 
  const [lastDiagnostic,setLastDiagnostic]=useState("");
  const [certificateOpen,setCertificateOpen]=useState(false);
- const [access,setAccess]=useState(null),[topic,setTopic]=useState("All topics"),[difficulty,setDifficulty]=useState("All levels"),[query,setQuery]=useState(""),[selectedId,setSelectedId]=useState(()=>sessionStorage.getItem("acevia-dsa-target")||QUESTIONS[0].id),[problemOpen,setProblemOpen]=useState(()=>Boolean(sessionStorage.getItem("acevia-dsa-target"))),[panel,setPanel]=useState(""),[progress,setProgress]=useState({}),[language,setLanguage]=useState(""),[languageReady,setLanguageReady]=useState(false),[accountId,setAccountId]=useState(""),[studentName,setStudentName]=useState(""),[code,setCode]=useState(""),[runnerReady,setRunnerReady]=useState(false),[runnerMessage,setRunnerMessage]=useState(""),[running,setRunning]=useState(false),[results,setResults]=useState([]),[error,setError]=useState(""),[runtime,setRuntime]=useState("");
+ const [access,setAccess]=useState(()=>getCachedDsaWorkspace()),[topic,setTopic]=useState("All topics"),[difficulty,setDifficulty]=useState("All levels"),[query,setQuery]=useState(""),[selectedId,setSelectedId]=useState(()=>sessionStorage.getItem("acevia-dsa-target")||QUESTIONS[0].id),[problemOpen,setProblemOpen]=useState(()=>Boolean(sessionStorage.getItem("acevia-dsa-target"))),[panel,setPanel]=useState(""),[progress,setProgress]=useState(()=>{const d=getCachedDsaWorkspace();return d?getProgress(d.studyPlanLanguage,d.accountId):{};}),[language,setLanguage]=useState(()=>getCachedDsaWorkspace()?.studyPlanLanguage||""),[languageReady,setLanguageReady]=useState(()=>Boolean(getCachedDsaWorkspace())),[accountId,setAccountId]=useState(()=>getCachedDsaWorkspace()?.accountId||""),[studentName,setStudentName]=useState(()=>getCachedDsaWorkspace()?.studentName||""),[code,setCode]=useState(""),[runnerReady,setRunnerReady]=useState(false),[runnerMessage,setRunnerMessage]=useState(""),[running,setRunning]=useState(false),[results,setResults]=useState([]),[error,setError]=useState(""),[runtime,setRuntime]=useState("");
  useEffect(()=>{sessionStorage.removeItem("acevia-dsa-target");},[]);
  useEffect(()=>{
    onProblemActiveChange?.(problemOpen);
@@ -57,15 +58,37 @@ function DSASheet({onNavigate,onProblemActiveChange}){
   const doneCount=QUESTIONS.filter(item=>progress[item.id]).length; const sheetIsComplete=doneCount===QUESTIONS.length; const testsAccepted=results.length===3&&results.every(result=>result.accepted); const submitQuestion=()=>{if(!testsAccepted)return;const currentIndex=QUESTIONS.indexOf(question);setPanel("");setResults([]);if(currentIndex===QUESTIONS.length-1){setProblemOpen(false);}else{setSelectedId(QUESTIONS[currentIndex+1].id);setProblemOpen(true);}};
  // These effects synchronize the browser-local workspace and server-owned access.
  /* eslint-disable react-hooks/set-state-in-effect */
- useEffect(()=>{const token=getToken();if(!token){setAccess({isActive:false});return;}fetch(`${API_URL}/api/payments/subscription`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(setAccess).catch(()=>setAccess({isActive:false,error:true}));},[]);
  useEffect(()=>{if(!languageReady||!language)return;const token=getToken();fetch(`${API_URL}/api/code/runtimes`,{headers:{Authorization:`Bearer ${token}`}}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const runtime=d.languages?.find(item=>item.id===language);setRunnerReady(Boolean(d.configured&&runtime?.available));setRunnerMessage(d.message||(runtime&&!runtime.available?`${LANGS[language]?.label||language} compiler is currently unavailable.`:""));}).catch(()=>{setRunnerReady(false);setRunnerMessage("Compiler is temporarily unavailable.");});},[language,languageReady]);
- useEffect(()=>{const token=getToken();if(!token){setLanguage("");setAccountId("");setLanguageReady(true);return;}fetch(`${API_URL}/api/auth/me`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(getToken()!==token)return;const savedLanguage=d.user?.studyPlanLanguage;const owner=String(d.user?._id||d.user?.id||d.user?.email||"").toLowerCase();setAccountId(owner);setStudentName(d.user?.name||"");if(savedLanguage&&LANGS[savedLanguage]){setLanguage(savedLanguage);setProgress(getProgress(savedLanguage,owner));}else{setLanguage("");setProgress({});}}).catch(()=>{setLanguage("");setAccountId("");setProgress({});}).finally(()=>setLanguageReady(true));},[]);
+ useEffect(()=>{
+   let active=true;
+   loadDsaWorkspace().then(data=>{
+     if(!active)return;
+     setAccess(data);
+     setAccountId(data.accountId||"");
+     setStudentName(data.studentName||"");
+     setLanguage(data.studyPlanLanguage||"");
+     setProgress(getProgress(data.studyPlanLanguage,data.accountId));
+   }).catch(()=>{
+     if(active){setAccess({isActive:false,error:true});setLanguage("");setAccountId("");}
+   }).finally(()=>{if(active)setLanguageReady(true);});
+   return ()=>{active=false;};
+ },[]);
+ useEffect(()=>watchDsaWorkspace(data=>{
+   setAccess(data);
+   setAccountId(data.accountId||"");
+   setStudentName(data.studentName||"");
+   setLanguage(data.studyPlanLanguage||"");
+   setProgress(getProgress(data.studyPlanLanguage,data.accountId));
+   setLanguageReady(true);
+   if(!data.isActive&&!data.isPaymentAdmin || !data.studyPlanLanguage) setProblemOpen(false);
+ }),[]);
  useEffect(()=>{if(!languageReady||!language||!accountId)return;const key=`dsaFunctionCode:${accountKey(accountId)}:${language}:${question.id}`;const saved=localStorage.getItem(key);let nextCode="";if(language==="java"){const normalized=saved?normalizeJavaDraftForQuestion(question,saved):"";if(normalized&&isJavaDraftForQuestion(question,normalized)){nextCode=normalized;if(normalized!==saved)localStorage.setItem(key,normalized);}else nextCode=buildJavaTemplate(question);}else if(language==="cpp")nextCode=saved||buildCppTemplate(question);else if(language==="python")nextCode=saved||buildPythonTemplate(question);else if(language==="javascript")nextCode=saved||buildJavaScriptTemplate(question);else if(language==="csharp")nextCode=saved||buildCsharpTemplate(question);setCode(nextCode);setProgress(getProgress(language,accountId));try{const acceptedCode=localStorage.getItem(acceptedCodeKey(language,question.id,accountId));const priorResults=JSON.parse(localStorage.getItem(acceptedResultsKey(language,question.id,accountId))||"[]");setResults(acceptedCode===nextCode?priorResults:[]);}catch{setResults([]);}setError("");setLastDiagnostic("");setCustomInput("");setCustomOutput("");},[question,language,languageReady,accountId]);
  /* eslint-enable react-hooks/set-state-in-effect */
  useEffect(()=>{if(!sheetIsComplete||!accountId||!language)return;const certificateKey=`dsaCertificateDate:${accountKey(accountId)}:${language}`;if(!localStorage.getItem(certificateKey))localStorage.setItem(certificateKey,new Date().toISOString());},[sheetIsComplete,accountId,language]);
  const updateCode=(nextCode)=>{setCode(nextCode);setResults([]);setError("");localStorage.setItem(`dsaFunctionCode:${accountKey(accountId)}:${language}:${question.id}`,nextCode);if(localStorage.getItem(acceptedCodeKey(language,question.id,accountId))!==nextCode){const nextProgress={...getProgress(language,accountId)};delete nextProgress[question.id];setProgress(nextProgress);localStorage.setItem(`${TRACK_KEY}:${accountKey(accountId)}:${language}`,JSON.stringify(nextProgress));localStorage.removeItem(acceptedCodeKey(language,question.id,accountId));localStorage.removeItem(acceptedResultsKey(language,question.id,accountId));setResults([]);}};
  const runTests=async()=>{const snapshot={id:question.id,language,code};setError("");setResults([]);if(!code.trim()){setError("Write your solution before running tests.");return;}setRunning(true);try{const r=await fetch(`${API_URL}/api/code/run-tests`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${getToken()}`},body:JSON.stringify({language,code,testCases:question.tests,submission:{source:"DSA Sheet",problemId:question.id,requestId:crypto.randomUUID()}})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||"Could not run test cases.");const current=currentRun.current;if(current.id!==snapshot.id||current.language!==snapshot.language||current.code!==snapshot.code)return;const nextResults=d.results||[];setResults(nextResults);setLastDiagnostic(nextResults.find(r=>r.compileOutput)?.compileOutput||"");setRuntime(d.runtime||"");const runnerAvailable=nextResults.some(item=>!item.runnerUnavailable);setRunnerReady(runnerAvailable);setRunnerMessage(runnerAvailable?"":"Compiler is temporarily unavailable. You can retry tests.");if(d.accepted&&d.passedCount===3){const next={...getProgress(language,accountId),[question.id]:true};setProgress(next);localStorage.setItem(`${TRACK_KEY}:${accountKey(accountId)}:${language}`,JSON.stringify(next));localStorage.setItem(acceptedCodeKey(language,question.id,accountId),code);localStorage.setItem(acceptedResultsKey(language,question.id,accountId),JSON.stringify(nextResults));if(QUESTIONS.every(item=>next[item.id])){const certificateKey=`dsaCertificateDate:${accountKey(accountId)}:${language}`;if(!localStorage.getItem(certificateKey))localStorage.setItem(certificateKey,new Date().toISOString());}} }catch(e){setError(e.message||"Could not reach compiler.");setRunnerMessage(e.message||"Compiler is temporarily unavailable. You can retry tests.");}finally{setRunning(false);}};
  if(access===null)return <main className="dsa-page"><section className="dsa-gate"><h1>Checking DSA Sheet access…</h1></section></main>;
+ if(access.error)return <main className="dsa-page"><section className="dsa-gate"><h1>Could not load your DSA access</h1><p>Check your connection and try again.</p><button type="button" onClick={()=>{setAccess(null);loadDsaWorkspace().then(data=>{setAccess(data);setLanguage(data.studyPlanLanguage||"");setAccountId(data.accountId||"");setStudentName(data.studentName||"");setProgress(getProgress(data.studyPlanLanguage,data.accountId));setLanguageReady(true);}).catch(()=>setAccess({error:true}));}}>Retry →</button></section></main>;
  if(!access.isActive&&!access.isPaymentAdmin)return <main className="dsa-page"><section className="dsa-gate dsa-gate-premium"><span className="dsa-gate-mark" aria-hidden="true">⌘</span><p className="dsa-eyebrow">ACEVIA · CODING LIBRARY</p><h1>Unlock the DSA practice sheet</h1><p>Explore topic-wise problems, a coding workspace and language notes with Study Plan Plus.</p>
    <div className="dsa-gate-features"><span>✓ DSA problems</span><span>✓ Code & tests</span><span>✓ Language notes</span></div>
    <button onClick={()=>onNavigate?.("study-plan")}>Explore Study Plan →</button></section></main>;

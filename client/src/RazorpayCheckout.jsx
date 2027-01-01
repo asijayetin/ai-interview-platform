@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getToken } from "./authStorage";
+import { invalidateDsaWorkspace } from "./dsaWorkspaceData";
 
 const api=(import.meta.env.VITE_API_URL||(import.meta.env.DEV?"http://localhost:5000":"")).replace(/\/+$/,"").replace(/\/api$/i,"");
 const headers=()=>({"Content-Type":"application/json",Authorization:"Bearer "+getToken()});
@@ -41,6 +42,7 @@ export default function RazorpayCheckout({onComplete,onStatus,children,className
             }
             const data=await r.json();
             if(!r.ok)throw Error(data.message||"Verification failed.");
+            invalidateDsaWorkspace();
             onStatus?.("Test payment verified.");onComplete?.();
             window.dispatchEvent(new Event("acevia-plan-updated"));
           }catch(e){onStatus?.(e.message+" Check billing history before retrying.");}

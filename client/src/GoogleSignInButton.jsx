@@ -39,31 +39,37 @@ export default function GoogleSignInButton({ onCredential, disabled = false }) {
 
     if (!clientId) return () => { active = false; };
 
+    const render = () => {
+      if (!active || !buttonRef.current || !window.google?.accounts?.id) return;
+      buttonRef.current.replaceChildren();
+      window.google.accounts.id.renderButton(buttonRef.current, {
+        theme: document.documentElement.dataset.theme === "light" ? "outline" : "filled_black",
+        size: "large",
+        text: "continue_with",
+        shape: "pill",
+        width: Math.min(buttonRef.current.clientWidth || 360, 360),
+        logo_alignment: "left",
+      });
+    };
+    const observer = new MutationObserver(render);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     loadGoogleIdentityScript()
       .then(() => {
         if (!active || !buttonRef.current || !window.google?.accounts?.id) return;
 
-        buttonRef.current.replaceChildren();
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: (response) => {
             if (response?.credential) credentialHandlerRef.current(response.credential);
           },
         });
-        window.google.accounts.id.renderButton(buttonRef.current, {
-          theme: "filled_white",
-          size: "large",
-          text: "continue_with",
-          shape: "pill",
-          width: Math.min(buttonRef.current.clientWidth || 360, 360),
-          logo_alignment: "left",
-        });
+        render();
       })
       .catch((error) => {
         if (active) setLoadError(error.message || "Google sign-in could not load.");
       });
 
-    return () => { active = false; };
+    return () => { active = false; observer.disconnect(); };
   }, [clientId]);
 
   if (!clientId) {

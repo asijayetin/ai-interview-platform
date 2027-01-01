@@ -1,4 +1,6 @@
+import CheckoutTestGuide from "./CheckoutTestGuide";
 import { getToken } from "./authStorage";
+import { invalidateDsaWorkspace, watchDsaWorkspace } from "./dsaWorkspaceData";
 import { useEffect, useState } from "react";
 import RazorpayCheckout from "./RazorpayCheckout";
 import { openPaidStudyPlan, PAID_STUDY_INTENT } from "./paidStudyFlow";
@@ -185,6 +187,15 @@ function StudyPlan({ onNavigate }) {
     }
   };
 
+  useEffect(() => watchDsaWorkspace(data => {
+    setAccess(data);
+    setAccountName(data.studentName || "");
+    setAccountId(data.accountId || "");
+    setSelectedLanguage(data.studyPlanLanguage || "");
+    setLanguageLocked(Boolean(data.studyPlanLanguage));
+    setLanguageLoading(false);
+  }), []);
+
   const chooseLanguage = async (language) => {
     if (languageLocked || languageSaving) return;
     setError("");
@@ -197,6 +208,7 @@ function StudyPlan({ onNavigate }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Could not save your language choice.");
+      invalidateDsaWorkspace();
       const savedLanguage = data.language || language;
       setSelectedLanguage(savedLanguage);
       setLanguageLocked(true);
@@ -353,6 +365,7 @@ function StudyPlan({ onNavigate }) {
           )}
 
           {!access.isActive && checkout?.enabled && <>
+            <CheckoutTestGuide/>
             <div className="study-plan-pay-button"><RazorpayCheckout onStatus={setCheckoutNotice} onComplete={()=>openPaidStudyPlan(onNavigate)}>Pay ₹259 →</RazorpayCheckout></div>
             {checkoutNotice && <p role="status">{checkoutNotice}</p>}
           </>}

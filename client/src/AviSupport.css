@@ -86,3 +86,15 @@
   .avi-mobile-avatar .avi-robot{width:90px;height:78px}
   .avi-mobile-avatar strong{color:var(--av-accent)}
 }
+
+.avi-composer { position: relative; }
+.avi-mic { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; color: var(--av-muted); background: transparent; border: 1px solid var(--av-border); border-radius: 10px; cursor: pointer; }
+.avi-mic:hover:not(:disabled), .avi-mic.is-listening { color: var(--av-accent); border-color: var(--av-accent); background: var(--av-soft); }
+.avi-mic:focus-visible { outline: 2px solid var(--av-accent); outline-offset: 2px; }
+.avi-mic:disabled { opacity: .4; cursor: not-allowed; }
+.avi-chat .avi-composer { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.avi-chat .avi-composer .avi-mic { display: flex; align-items: center; justify-content: center; gap: 5px; flex: 0 0 auto; width: auto; min-width: 54px; height: 36px; padding: 0 8px; color: var(--av-accent); background: var(--av-soft); border: 1px solid var(--av-border); border-radius: 10px; }
+.avi-chat .avi-composer .avi-mic span { font-size: 11px; font-weight: 650; }
+.avi-chat .avi-composer .avi-mic.is-listening { border-color: var(--av-accent); }
+.avi-chat .avi-composer .avi-send { flex: 0 0 34px; }
+.avi-voice-notice { position: absolute; bottom: calc(100% + 5px); right: 0; left: 0; padding: 8px 12px; border: 1px solid var(--av-border); border-radius: 9px; background: var(--av-bg); color: var(--av-text); font-size: 12px; box-shadow: 0 4px 14px #0003; }

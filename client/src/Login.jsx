@@ -38,7 +38,7 @@ function Login({ onSignupClick, onLoginSuccess, onForgotPassword, resetSuccess }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ credential }),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setError(data.message || "Google sign-in failed. Please try again.");
         return;
@@ -81,19 +81,24 @@ function Login({ onSignupClick, onLoginSuccess, onForgotPassword, resetSuccess }
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         setError(
-          data.message || "Login failed. Please try again."
+          data.message && response.status < 500 ? data.message : "Sign-in service is temporarily unavailable. Please try again."
         );
+        return;
+      }
+
+      if (!data.token || !data.user) {
+        setError("Sign-in service returned an invalid response. Please try again.");
         return;
       }
 
       finishLogin(data);
 
     } catch {
-      setError("Server error. Please try again.");
+      setError("Could not connect to the sign-in service. Check your connection and try again.");
     } finally { setLoading(false); }
   };
 

@@ -43,7 +43,7 @@ export default function VoiceInterviewFlow({ onNavigate, configured = false, ini
         setId(active);setQuestion(d.question);setType(d.interviewType);setRole(d.role);
         setTurns(d.turns || []);setSetup(d.setup);setChecked(true);
         if(d.startedAt && d.duration)setDeadline(new Date(d.startedAt).getTime()+d.duration*60000);
-        if(d.pending){lastRequest.current=d.pending;setError("Your last response is ready to retry.");}
+        if(d.pending){lastRequest.current=d.pending;setError(d.evaluationStatus==="Evaluating" ? "Your report may still be processing. Retry submission to check its status." : "Your last response is saved. Retry submission to finish processing.");}
         else queueSpeech(d.question);
       }).catch(e=>{if(!controller.signal.aborted){setError(e.message);sessionStorage.removeItem("acevia-active-voice");started.current=false;}})
       .finally(()=>{if(!controller.signal.aborted)setRestoring(false);});
@@ -86,7 +86,12 @@ export default function VoiceInterviewFlow({ onNavigate, configured = false, ini
     try{
       const r=await fetch(API_URL+"/api/ai/voice-interview/"+encodeURIComponent(id)+"/answer",{
         method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+getToken()},body:JSON.stringify(request)});
-      const d=await r.json();if(!r.ok)throw Error(d.message || "Could not process your response.");
+      const d=await r.json();
+      if(r.status===409){
+        await reconcileSession(request);
+        return;
+      }
+      if(!r.ok)throw Error(d.message || "Could not process your response.");
       if(d.savedTurn)setTurns(t=>[...t,{...d.savedTurn,feedback:d.feedback}]);
       voice.clearTranscript();lastRequest.current=null;
       if(d.complete){
@@ -100,6 +105,35 @@ export default function VoiceInterviewFlow({ onNavigate, configured = false, ini
         queueSpeech(d.spokenResponse || [d.feedback,d.question].filter(Boolean).join(" "),null,d.listenDelay || 300);
       }
     } catch(e){setError(e.message);} finally{busy.current=false;setEvaluating(false);}
+  }
+  async function reconcileSession(request){
+    // A previous request may have succeeded even if its response never reached us.
+    for(let attempt=0;attempt<8;attempt++){
+      const r=await fetch(API_URL+"/api/ai/voice-interview/"+encodeURIComponent(id),{
+        headers:{Authorization:"Bearer "+getToken()},cache:"no-store"
+      });
+      const d=await r.json();
+      if(!r.ok)throw Error(d.message || "Could not refresh your interview.");
+      if(d.complete){
+        lastRequest.current=null;voice.clearTranscript();
+        sessionStorage.removeItem("acevia-active-voice");
+        sessionStorage.setItem("reportSessionId",id);
+        onNavigate?.("interview-report");
+        return;
+      }
+      if(d.question && d.question!==request.question){
+        lastRequest.current=null;voice.clearTranscript();
+        setTurns(d.turns || []);setQuestion(d.question);setType(d.interviewType);
+        setRole(d.role);setSetup(d.setup);setError("");queueSpeech(d.question);
+        return;
+      }
+      if(d.evaluationStatus!=="Evaluating"){
+        setError("Your response is saved for retry. Please retry submission.");
+        return;
+      }
+      await new Promise(resolve=>setTimeout(resolve,1500));
+    }
+    setError("Your response is still being processed. Please retry to refresh its status.");
   }
   function retrySubmission(){
     const r=lastRequest.current;
@@ -159,6 +193,7 @@ export default function VoiceInterviewFlow({ onNavigate, configured = false, ini
           <button type="button" disabled={!voice.transcript.trim() || voice.paused} onClick={voice.finish}>Finish answer</button></div>
       </div>
       {!speechSupported && <p role="alert">Speech recognition is unavailable in this browser. Use a supported browser for voice interviews.</p>}
+      {error && lastRequest.current && <p className="voice-speech-status">Your saved response is available. Retry it to continue or finish your report.</p>}
       {error && <p className="voice-error" role="alert">{error} <button type="button" onClick={retrySubmission}>Retry submission</button></p>}
     </section>}
       {report && <section className="voice-report">

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import BrandMark from "./BrandMark";
+import AviVoiceInput from "./AviVoiceInput";
 import AviIcon from "./AviIcons";
 import { aviFetch, aviJson } from "./aviApi";
 import { getToken } from "./authStorage";
@@ -203,6 +204,7 @@ export default function AviSupport({page,disabled,restricted=false,navigationBlo
           <textarea ref={composer} placeholder="Ask Avi anything..." aria-label="Ask Avi anything" value={input} maxLength={3000} rows={1}
             onChange={e=>{setInput(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px";}}
             onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();ask();}}}/>
+          <AviVoiceInput disabled={disabled || busy || restricted || !open || Boolean(supportMode)} onTranscript={ask}/>
           {busy?<button type="button" className="avi-send" aria-label="Stop generating" title="Stop generating" onClick={()=>controller.current?.abort()}>■</button>:
             <button className="avi-send" aria-label="Send message" disabled={!input.trim()}><AviIcon name="send"/></button>}
         </form>}

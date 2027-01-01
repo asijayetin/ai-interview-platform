@@ -182,3 +182,26 @@ html[data-theme="light"] .workspace-layout .coding-workspace {
   .coding-workspace-right { height: 75dvh; min-height: 420px; }
   .coding-divider-x { display: none; }
 }
+
+/* Keep coding workspaces within the viewport. Each pane scrolls independently. */
+.app .workspace-layout:has(.coding-workspace) { height: 100dvh; min-height: 0; overflow: hidden; }
+.app .workspace-layout:has(.coding-workspace) > .workspace-main { overflow: hidden; }
+@media (max-width: 800px) {
+  .app .workspace-layout:has(.coding-workspace) .coding-workspace-main {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 35%) minmax(0, 1fr); overflow: hidden;
+  }
+  .app .workspace-layout:has(.coding-workspace) .coding-workspace-description {
+    max-height: none; overflow: auto; padding: 12px; border-bottom: 1px solid var(--cw-line);
+  }
+  .app .workspace-layout:has(.coding-workspace) .coding-workspace-right {
+    height: auto; min-height: 0; grid-template-rows: minmax(0, 60%) 8px minmax(0, 1fr);
+  }
+  .coding-workspace-toolbar { max-height: 22dvh; overflow: auto; }
+}
+.app .workspace-layout:has(.coding-setup-page:not(.assessment-page)) { height: 100dvh; min-height: 0; overflow: hidden; }
+.app .workspace-layout:has(.coding-setup-page:not(.assessment-page)) > .workspace-main { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.checkout-test-guide { color: var(--text-secondary, #a7b9b4); font-size: 14px; line-height: 1.55; margin: 12px 0; }
+.checkout-test-guide summary { cursor: pointer; color: var(--accent-secondary, #5eead4); font-weight: 600; }
+.checkout-test-guide code { color: inherit; background: #758c8926; border-radius: 4px; padding: 2px 4px; }
+.checkout-test-guide ol { padding-left: 22px; }

@@ -169,6 +169,7 @@ const prepareCodingTestCases = (item) => {
 
 const allowedWebOrigins = new Set([
   "https://ai-interview-platform-ten-alpha.vercel.app",
+  "https://ai-interview-platform-git-main-aiinterview2.vercel.app",
   ...(process.env.CLIENT_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean),
 ]);
 
@@ -458,7 +459,7 @@ if (missingAzureSettings().length) {
   );
 }
 
-const getAzureFoundryChatCompletion = async (prompt, { maxTokens = 700 } = {}) => {
+const getAzureFoundryChatCompletion = async (prompt, { maxTokens = 700, jsonMode = false } = {}) => {
   const endpoint = process.env.AZURE_FOUNDRY_ENDPOINT?.trim();
   const apiKey = process.env.AZURE_FOUNDRY_API_KEY?.trim();
   const deployment = process.env.AZURE_FOUNDRY_DEPLOYMENT?.trim();
@@ -503,6 +504,7 @@ const getAzureFoundryChatCompletion = async (prompt, { maxTokens = 700 } = {}) =
       messages,
       temperature: 0.2,
       max_tokens: maxTokens,
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
   });
 
@@ -517,7 +519,7 @@ const getAzureFoundryChatCompletion = async (prompt, { maxTokens = 700 } = {}) =
         "Content-Type": "application/json",
         "api-key": apiKey,
       },
-      body: JSON.stringify({ messages, temperature: 0.2, max_tokens: maxTokens }),
+      body: JSON.stringify({ messages, temperature: 0.2, max_tokens: maxTokens, ...(jsonMode ? { response_format: { type: "json_object" } } : {}) }),
     });
   }
 
@@ -2616,6 +2618,7 @@ app.post(
 // Conversational interview flow: greet the signed-in learner, establish round
 // and target role naturally, then store the adaptive interview in history.
 const { greetingFor, advanceVoiceDialogue } = require("./voiceDialogue");
+const { voiceJsonCompletion } = require("./voiceJson");
 
 app.post("/api/ai/voice-interview/start", authMiddleware, resumeUpload, async (req, res) => {
   let resumeParser;
@@ -2761,7 +2764,7 @@ const isManualPaymentAdmin = (req) => {
 app.get("/api/payments/subscription", authMiddleware, async (req, res) => {
   try {
     res.set("Cache-Control", "private, no-store");
-    const user = await User.findById(req.user.userId).select("studyPlanAccessUntil razorpayTestAccessUntil razorpayTestCredits");
+    const user = await User.findById(req.user.userId).select("studyPlanAccessUntil razorpayTestAccessUntil razorpayTestCredits studyPlanLanguage name");
     if (!user) return res.status(401).json({ message: "Please log in again." });
     const testUntil = process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") &&
       (process.env.NODE_ENV !== "production" || process.env.RAZORPAY_TEST_CHECKOUT_ENABLED === "true") ? user.razorpayTestAccessUntil : null;
@@ -2771,6 +2774,9 @@ app.get("/api/payments/subscription", authMiddleware, async (req, res) => {
       testCredits: testUntil && new Date(testUntil).getTime() > Date.now() ? user.razorpayTestCredits || 0 : 0,
       isActive: Boolean(accessUntil && new Date(accessUntil).getTime() > Date.now()),
       isPaymentAdmin: isManualPaymentAdmin(req),
+      studyPlanLanguage: user.studyPlanLanguage || "",
+      accountId: String(user._id),
+      studentName: user.name || "",
     });
   } catch (error) {
     console.error("Study plan access status error:", error);
@@ -2862,7 +2868,7 @@ app.get("/api/organizer/learners", authMiddleware, async (req, res) => {
   if (!isManualPaymentAdmin(req)) return res.status(403).json({ message: "Organizer access is not configured for this account." });
   try {
     const learners = await User.find({}).sort({ createdAt: -1 }).limit(250)
-      .select("name email createdAt studyPlanAccessUntil studyPlanLanguage emailVerified").lean();
+      .select("name email createdAt studyPlanAccessUntil razorpayTestAccessUntil studyPlanLanguage emailVerified").lean();
     const learnerIds = learners.map((learner) => learner._id);
     const interviewCounts = await Interview.aggregate([
       { $match: { userId: { $in: learnerIds } } },
@@ -2870,15 +2876,20 @@ app.get("/api/organizer/learners", authMiddleware, async (req, res) => {
     ]);
     const countByUser = new Map(interviewCounts.map((item) => [String(item._id), item.total]));
     const now = Date.now();
+    const testEnabled = process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") &&
+      (process.env.NODE_ENV !== "production" || process.env.RAZORPAY_TEST_CHECKOUT_ENABLED === "true");
+    res.set("Cache-Control", "private, no-store");
     return res.json({ learners: learners.map((learner) => ({
       id: String(learner._id),
       name: learner.name,
       email: learner.email,
       joinedAt: learner.createdAt,
       emailVerified: Boolean(learner.emailVerified),
-      accessUntil: learner.studyPlanAccessUntil || null,
+      accessUntil: [learner.studyPlanAccessUntil, testEnabled ? learner.razorpayTestAccessUntil : null]
+        .filter(Boolean).sort((a,b) => new Date(b)-new Date(a))[0] || null,
       studyPlanLanguage: learner.studyPlanLanguage || "",
-      planActive: Boolean(learner.studyPlanAccessUntil && new Date(learner.studyPlanAccessUntil).getTime() > now),
+      planActive: [learner.studyPlanAccessUntil, testEnabled ? learner.razorpayTestAccessUntil : null]
+        .some(date => date && new Date(date).getTime() > now),
       interviews: countByUser.get(String(learner._id)) || 0,
     })) });
   } catch (error) {
@@ -2897,6 +2908,8 @@ app.post("/api/organizer/learners/:id/access", authMiddleware, async (req, res) 
     if (!learner) return res.status(404).json({ message: "Learner account not found." });
     if (action === "revoke") {
       learner.studyPlanAccessUntil = null;
+      learner.razorpayTestAccessUntil = null;
+      learner.razorpayTestCredits = 0;
       learner.studyPlanLanguage = "";
       await learner.save();
       return res.json({ message: `Study Plan access revoked and language choice reset for ${learner.email}.` });
@@ -2937,6 +2950,17 @@ app.get("/api/ai/voice-interview/:id", authMiddleware, async (req, res) => {
   try {
     const session = await Interview.findOne({ _id: req.params.id, userId: req.user.userId, interviewMode: "Voice" });
     if (!session) return res.status(404).json({ message: "Voice interview not found." });
+    // An interrupted worker can leave a saved evaluation locked. Release only
+    // expired locks, preserving the response so the candidate can retry it.
+    if (session.evaluationStatus === "Evaluating" &&
+        new Date(session.voicePendingAnswer?.startedAt || 0).getTime() < Date.now() - 120000) {
+      const released = await Interview.findOneAndUpdate(
+        { _id: session._id, userId: req.user.userId, evaluationStatus: "Evaluating",
+          "voicePendingAnswer.startedAt": { $lt: new Date(Date.now() - 120000) } },
+        { $set: { evaluationStatus: "Failed" } }, { new: true }
+      );
+      if (released) session.evaluationStatus = "Failed";
+    }
     return res.json({ interviewId: session._id, question: session.voiceCurrentQuestion,
       interviewType: session.interviewType, role: session.role, setup: !session.voiceSetupComplete,
       startedAt: session.createdAt, duration: session.configuration?.duration || null,
@@ -3003,12 +3027,13 @@ app.post("/api/ai/voice-interview/:id/answer", authMiddleware, async (req, res) 
           'Available fields: {"question":"","feedback":"","score":0,"improvement":"","followUp":false,"ready":false,"role":"","interviewType":"Technical"}',
           JSON.stringify(data),
         ].join("\n");
-        return parseAIJsonObject(await getAzureFoundryChatCompletion(prompt, { maxTokens: 350 }));
+        return voiceJsonCompletion(getAzureFoundryChatCompletion, prompt, 350);
       };
       dialogue = await advanceVoiceDialogue(session, answer, askAI);
       if (!dialogue.finish) {
         const update = { $set: {
           voiceCurrentQuestion: dialogue.question, voiceDialogueState: dialogue.state,
+          voicePendingAnswer: null, evaluationStatus: "",
           voiceSetupComplete: Boolean(dialogue.state.configured),
           ...(dialogue.state.configured && dialogue.state.role ? {
             role: dialogue.state.role, interviewType: dialogue.state.interviewType,
@@ -3048,7 +3073,10 @@ app.post("/api/ai/voice-interview/:id/answer", authMiddleware, async (req, res) 
         { $set: { voicePendingAnswer: { answer, question, finishEarly, startedAt: new Date() }, evaluationStatus: "Evaluating" } },
         { new: true }
       );
-      if (!pending) return res.status(409).json({ message: "This interview has already advanced." });
+      if (!pending) return res.status(409).json({
+        message: "Your interview is being updated. Refresh its saved status before retrying.",
+        code: "VOICE_SESSION_CHANGED",
+      });
       try {
       const prompt = [
         ...commonRules,
@@ -3059,7 +3087,7 @@ app.post("/api/ai/voice-interview/:id/answer", authMiddleware, async (req, res) 
         "Include a warm spoken closing that says you think that's enough, thanks the candidate, and tells them their report is ready.",
         'Return only JSON: {"feedback":"","closingMessage":"I think that is enough for today. Thanks for your answers; your report is ready.","scores":{"overall":0,"roleKnowledge":0,"communication":0,"answerStructure":0,"problemSolving":0},"skillEvidence":{"roleKnowledge":"","communication":"","answerStructure":"","problemSolving":""},"strengths":[""],"improvements":[""],"nextSteps":[""],"answerFeedback":[{"questionIndex":0,"score":0,"strength":"","improvement":"","strongerApproach":""}]}',
       ].join("\n");
-      result = parseAIJsonObject(await getAzureFoundryChatCompletion(prompt, { maxTokens: 750 }));
+      result = await voiceJsonCompletion(getAzureFoundryChatCompletion, prompt, 1500);
       const clamp100 = (value) => value === null || value === undefined || value === "" ? null : Math.max(0, Math.min(100, Number(value) || 0));
       const hasEvidence = transcript.some(item => item.answer && !["No response provided.", "Skipped by candidate."].includes(item.answer));
       const score100 = hasEvidence ? clamp100(result.scores?.overall) : null;

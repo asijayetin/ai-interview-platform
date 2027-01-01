@@ -1,3 +1,4 @@
+import CheckoutTestGuide from "./CheckoutTestGuide";
 import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
 import RazorpayCheckout from "./RazorpayCheckout";
@@ -40,6 +41,7 @@ export default function UpgradePage({ onNavigate }) {
       <article className="plans-featured"><p className="plans-kicker">STUDY LIBRARY</p><h2>Study Plan Plus</h2><p className="plans-price">₹259 <small>/ 30 days</small></p>
         <p>30 days of access. No automatic renewal.</p>
         {checkout?.enabled && <p>Test interview credits remaining · {checkout.balance}</p>}
+        {checkout?.enabled && !access?.isActive && <CheckoutTestGuide/>}
         <ul><li>100+ topic-wise DSA questions</li><li>Language-specific coding workspace</li><li>Downloadable language notes</li><li>Certificate after completing the full sheet</li></ul>
         {access?.isActive ? <button type="button" className="plans-purchase" onClick={() => onNavigate("study-plan")}>Open active plan →</button>
           : checkout?.enabled

@@ -15,8 +15,17 @@ export default function InterviewHistory({onNavigate}){
  const scored=visible.filter(r=>r.score!=null&&Number.isFinite(Number(r.score))),avg=scored.length?scored.reduce((s,r)=>s+Number(r.score),0)/scored.length:null;
  const roles=[...new Set(scored.map(r=>r.role))].map(role=>{const a=scored.filter(r=>r.role===role);return [role,a.reduce((s,r)=>s+Number(r.score),0)/a.length,a.length];}).sort((a,b)=>b[2]-a[2]).slice(0,6);
  const report=r=>{sessionStorage.setItem("reportSessionId",r._id);onNavigate("interview-report");};
- const status=r=>r.score!=null?"Evaluated":r.evaluationStatus==="Failed"||r.voiceComplete?"Pending":"Incomplete";
- const distribution=["Evaluated","Pending","Incomplete"].map(label=>[label,visible.filter(r=>status(r)===label).length]);
+ const status=r=>r.score!=null || r.voiceComplete?"Evaluated":r.evaluationStatus==="Evaluating"?"Evaluating":r.evaluationStatus==="Failed"?"Evaluation failed":"Incomplete";
+ const resume=r=>{
+   if(r.voicePendingAnswer){
+     sessionStorage.setItem("reportSessionId",r._id);
+     onNavigate("interview-report");
+   } else {
+     sessionStorage.setItem("acevia-active-voice",r._id);
+     onNavigate("voice-interview");
+   }
+ };
+ const distribution=["Evaluated","Evaluating","Incomplete"].map(label=>[label,visible.filter(r=>(label==="Incomplete" ? ["Incomplete","Evaluation failed"].includes(status(r)) : status(r)===label)).length]);
  const weeks=Array.from({length:8},(_,i)=>{const end=now-(7-i)*7*86400000;return [new Date(end).toLocaleDateString(undefined,{month:"short",day:"numeric"}),visible.filter(r=>{const age=end-new Date(r.createdAt).getTime();return age>=0&&age<7*86400000;}).length];});
  const chronological=scored.slice().sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
  return <main className="coding-dashboard"><header className="dashboard-heading"><div><h1>Interview History</h1><p>Review sessions and understand your performance over time.</p></div><button onClick={()=>onNavigate("interview-setup")}>Start new interview →</button></header>
@@ -31,7 +40,7 @@ export default function InterviewHistory({onNavigate}){
  <div className="coding-columns"><section className="coding-panel"><h2>Interview status</h2><div className="status-chart"><div className="status-donut" style={{background:donut(distribution.map(x=>x[1]))}}><b>{visible.length}</b></div><div>{distribution.map(([label,n])=><p key={label}>{label} · {n}</p>)}</div></div></section>
  <section className="coding-panel"><h2>Weekly activity</h2><div className="activity-bars">{weeks.map(([label,n])=><div key={label} title={label+" · "+n+" sessions"}><i style={{height:Math.max(2,n/Math.max(1,...weeks.map(w=>w[1]))*90)+"px"}}/><small>{label}</small></div>)}</div></section></div>
  <section className="coding-panel"><h2>Session history</h2><div className="coding-actions"><input placeholder="Search role or type…" value={query} onChange={e=>setQuery(e.target.value)}/><SmartSelect value={sort} onChange={e=>setSort(e.target.value)}>{["Newest","Oldest","Highest score"].map(x=><option key={x}>{x}</option>)}</SmartSelect></div>
- <div className="table-scroll"><table><thead><tr>{["Role","Type","Date","Duration","Score","Status","Action"].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{visible.map(r=><tr key={r._id}><td>{r.role}</td><td>{r.interviewType}</td><td>{new Date(r.createdAt).toLocaleDateString()}</td><td>{r.configuration?.duration? r.configuration.duration+" min":"—"}</td><td>{r.score==null?"—":r.score+"/10"}</td><td>{status(r)}</td><td><button onClick={()=>report(r)}>View report</button> <button onClick={()=>onNavigate(r.interviewType==="Coding"?"coding-interview":"interview-setup")}>Practice again</button></td></tr>)}</tbody></table></div>{!visible.length&&<p>No matching sessions.</p>}</section></>}
+ <div className="table-scroll"><table><thead><tr>{["Role","Type","Date","Duration","Score","Status","Action"].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{visible.map(r=><tr key={r._id}><td>{r.role}</td><td>{r.interviewType}</td><td>{new Date(r.createdAt).toLocaleDateString()}</td><td>{r.configuration?.duration? r.configuration.duration+" min":"—"}</td><td>{r.score==null?"—":r.score+"/10"}</td><td>{status(r)}</td><td>{r.interviewMode==="Voice" && !r.voiceComplete && r.score==null ? <button onClick={()=>resume(r)}>Resume / finish report</button> : <button onClick={()=>report(r)}>View report</button>} <button onClick={()=>onNavigate(r.interviewType==="Coding"?"coding-interview":"interview-setup")}>Practice again</button></td></tr>)}</tbody></table></div>{!visible.length&&<p>No matching sessions.</p>}</section></>}
  </main>;
 }
 function donut(values){const total=values.reduce((a,b)=>a+b,0)||1;let start=0;return "conic-gradient("+values.map((v,i)=>{const end=start+100*v/total;const s=["#5eead4","#448b83","#344743"][i]+ " "+start+"% "+end+"%";start=end;return s;}).join(",")+")";}

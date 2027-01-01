@@ -24,7 +24,8 @@ import StudyPlan from "./StudyPlan";
 import Organizer from "./Organizer";
 const Interview = lazy(() => import("./Interview"));
 const CodingPractice = lazy(() => import("./CodingPractice"));
-const DSASheet = lazy(() => import("./DSASheet"));
+const loadDSASheet = () => import("./DSASheet");
+const DSASheet = lazy(loadDSASheet);
 import "./PlatformPolish.css";
 import "./AceviaStudio.css";
 import "./WorkspaceExperience.css";
@@ -40,6 +41,7 @@ import Onboarding from "./Onboarding";
 import InterviewSetup from "./InterviewSetup";
 import PracticeLibrary from "./PracticeLibrary";
 import { pageFor, pathFor, routeEntries } from "./workspaceRoutes";
+import { loadDsaWorkspace } from "./dsaWorkspaceData";
 import FeatureWorkspace from "./FeatureWorkspace";
 import AccountMenu from "./AccountMenu";
 import AviSupport from "./AviSupport";
@@ -72,6 +74,7 @@ const workspaceTitles = {
 
 const workspacePages = [...new Set([...routeEntries.map(e => e[0]), "onboarding", "practice-library", "interview-setup", "text-interview", "interview", "voice-interview", "tutor", "organizer", "edit-profile", "privacy"])];
 function App() {
+
 
   // ========================================
   // GET INITIAL PAGE
@@ -127,6 +130,19 @@ function App() {
 
   const [page, setPageState] =
     useState(getInitialPage);
+  useEffect(() => {
+    if (!getToken()) return;
+    const warm = () => {
+      void loadDSASheet().catch(() => {});
+      void loadDsaWorkspace().catch(() => {});
+    };
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 100);
+    return () => window.clearTimeout(id);
+  }, [page]);
 
   const [, setProfileMenuOpen] =
     useState(false);

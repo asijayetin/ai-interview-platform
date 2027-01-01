@@ -43,9 +43,12 @@ export default function SessionReports({ onStart, onResume }) {
     {(session.voiceReport?.nextSteps || []).length>0 && <article className="session-report-block session-next-steps"><h3>Next steps</h3>
       <ol>{session.voiceReport.nextSteps.map((s,i)=><li key={i}>{s}</li>)}</ol>
     </article>}
-    {session.evaluationStatus==="Failed" && session.voicePendingAnswer && <button className="av-button" onClick={()=>{
+    {session.interviewMode==="Voice" && !session.voiceComplete && <div className="session-report-block">
+      <p>{session.evaluationStatus==="Failed" ? "Evaluation failed. Your saved response can be retried." : "This interview has not finished yet."}</p>
+      <button className="av-button" onClick={()=>{
         sessionStorage.setItem("acevia-active-voice",session._id);onResume?.();
-    }}>Retry saved evaluation →</button>}
+      }}>{session.voicePendingAnswer ? "Resume saved evaluation →" : "Resume interview →"}</button>
+    </div>}
     <h3 id="session-transcript">Transcript and answer review</h3>
     {(session.answers || []).length ? session.answers.map((answer, index) => {
       const review = session.answerFeedback?.find(r => r.questionIndex === index);
