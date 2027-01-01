@@ -9,12 +9,20 @@ const languages=["Java","C++","Python","JavaScript","C#"];
 
 const {buildCatalog,catalog}=require("./codingCatalogPrograms");
 const catalogFingerprints=catalog.map(q=>fingerprint("leetcode:"+q.id));
+const CATALOG_VERSION=2;
+const canonicalByLanguage=new Map();
+function canonicalProblem(language,id){
+  if(!languages.includes(language))return null;
+  if(!canonicalByLanguage.has(language))canonicalByLanguage.set(language,
+    new Map(buildCatalog(language).map(p=>[p.leetcodeId,p])));
+  return canonicalByLanguage.get(language).get(id)||null;
+}
 async function seedBundled(language){
   const rows=buildCatalog(language).map(problem=>{
     const fp=fingerprint("leetcode:"+problem.leetcodeId);
-    return {language,fingerprint:fp,validatedAt:new Date(),problem:{...problem,id:fp,catalogVersion:1}};
+    return {language,fingerprint:fp,validatedAt:new Date(),problem:{...problem,id:fp,catalogVersion:CATALOG_VERSION}};
   });
-  const existing=new Set(await Pool.distinct("fingerprint",{language,"problem.catalogVersion":1}));
+  const existing=new Set(await Pool.distinct("fingerprint",{language,"problem.catalogVersion":CATALOG_VERSION}));
   const missing=rows.filter(row=>!existing.has(row.fingerprint));
   for(let i=0;i<missing.length;i+=100){
     await Pool.bulkWrite(missing.slice(i,i+100).map(row=>({updateOne:{
@@ -23,7 +31,7 @@ async function seedBundled(language){
   }
 }
 
-// Timed coding interviews retain their existing bundled question pool.
+// Legacy timed pool retained for compatibility with older maintenance scripts.
 async function seedTimed(language){
   const {tasks,program}=require("./codingSessions");
   const rows=tasks.map(t=>{
@@ -56,14 +64,14 @@ async function seedTimed(language){
 }
 // Exposure is recorded at assignment time, including abandoned sessions.
 // Unique indexes prevent two concurrent sessions from assigning the same task.
-async function reserveQuestions(userId,language,interviewId,previousTitles=[],timed=false){
+async function reserveQuestions(userId,language,interviewId,previousTitles=[]){
   const reserved=[];
   try{
     const priorNames=new Set(previousTitles.map(fingerprint));
     const seen=[...new Set([...(await Exposure.distinct("fingerprint",{userId})),...priorNames,
       ...catalog.filter(q=>priorNames.has(fingerprint(q.title))).map(q=>fingerprint("leetcode:"+q.id))])];
     for(const difficulty of ["Easy","Easy","Medium"]){
-      const candidates=await Pool.aggregate([{$match:{language,"problem.difficulty":difficulty,fingerprint:timed?{$nin:[...seen,...catalogFingerprints]}:{$in:catalogFingerprints,$nin:seen}}},{$sample:{size:12}}]);
+      const candidates=await Pool.aggregate([{$match:{language,"problem.difficulty":difficulty,"problem.leetcodeId":{$exists:true},fingerprint:{$in:catalogFingerprints,$nin:seen}}},{$sample:{size:12}}]);
       let found=false;
       for(const row of candidates){
         if(seen.includes(row.fingerprint))continue;
@@ -114,4 +122,4 @@ async function replenish(language,{generate,validate}){
     }
   }finally{clearInterval(heartbeat);await Lease.deleteOne({_id:language,owner});}
 }
-module.exports={fingerprint,seedBundled,seedTimed,reserveQuestions,replenish,languages,TARGET};
+module.exports={fingerprint,seedBundled,seedTimed,reserveQuestions,replenish,canonicalProblem,languages,TARGET};

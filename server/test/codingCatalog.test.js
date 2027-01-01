@@ -35,6 +35,34 @@ test("structured outputs compare semantically and support explicitly unordered r
   assert.ok(outputsMatch("[0.3333333333]","[0.333333]"));
   assert.equal(outputsMatch("[1,1]","[1,2]",true),false);
 });
+
+test("timed interviews and practice resolve only canonical catalog questions",async()=>{
+  const {reserveQuestions,canonicalProblem}=require("../codingQuestionPool");
+  const {Pool,Exposure}=require("../models/CodingQuestionPool");
+  const original={aggregate:Pool.aggregate,distinct:Exposure.distinct,create:Exposure.create,deleteMany:Exposure.deleteMany};
+  const seen=new Set();
+  const legacy={fingerprint:fingerprint("Count adjacent gaps · K=48"),problem:{title:"Count adjacent gaps · K=48",difficulty:"Easy"}};
+  const rows=catalog.map(q=>({fingerprint:fingerprint("leetcode:"+q.id),problem:{...q,leetcodeId:q.id}}));
+  try{
+    Exposure.distinct=async()=>[...seen];
+    Exposure.create=async({fingerprint:fp})=>{seen.add(fp);};
+    Exposure.deleteMany=async()=>{};
+    Pool.aggregate=async pipeline=>{
+      const m=pipeline[0].$match;
+      return [...rows,legacy].filter(r=>r.problem.difficulty===m["problem.difficulty"] &&
+        m.fingerprint.$in.includes(r.fingerprint) && !m.fingerprint.$nin.includes(r.fingerprint));
+    };
+    const timed=await reserveQuestions("user","Java","timed",[],true);
+    const practice=await reserveQuestions("user","Java","practice");
+    assert.ok([...timed,...practice].every(p=>p.leetcodeId && canonicalProblem("Java",p.leetcodeId)));
+    assert.equal(new Set([...timed,...practice].map(p=>p.id)).size,6);
+    assert.equal(canonicalProblem("Java",undefined),null);
+    assert.equal(canonicalProblem("Java",1).title,"Two Sum");
+  }finally{
+    Pool.aggregate=original.aggregate;Exposure.distinct=original.distinct;
+    Exposure.create=original.create;Exposure.deleteMany=original.deleteMany;
+  }
+});
 test("session reservation excludes previous assignments across languages",async()=>{
   const {Pool,Exposure}=require("../models/CodingQuestionPool");
   const {reserveQuestions}=require("../codingQuestionPool");

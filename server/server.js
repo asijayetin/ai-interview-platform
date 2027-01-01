@@ -2410,26 +2410,21 @@ app.post("/api/coding/session", authMiddleware, async (req,res)=>{
   try{
     const existing=await Interview.findOne(owner).select("+codingProblems").lean();
     if(!existing)return res.status(404).json({message:"Coding session not found."});
-    if(existing.codingProblems?.length && (existing.codingAssessmentUntil || existing.codingProblems.every(p=>p.leetcodeId)) &&
-      existing.codingProblems.every(p=>hasFunctionScaffold(p.starterCode,p.functionName))){
-      // Practice sessions can adopt corrected bundled cases. Keep timed
-      // assessments unchanged so an in-progress evaluation stays consistent.
-      const problems=existing.codingAssessmentUntil ? existing.codingProblems :
-        existing.codingProblems.map(p=>require("./codingPracticeBank").repairBankProblem(p,language));
-      if(problems.some((p,i)=>p!==existing.codingProblems[i]))
-        await Interview.updateOne(owner,{$set:{codingProblems:problems}});
+    if(existing.codingProblems?.length===3 && existing.codingProblems.every(p=>codingPool.canonicalProblem(language,p.leetcodeId))){
+      // Refresh saved catalog metadata and cases without changing assigned IDs or drafts.
+      const problems=existing.codingProblems.map(p=>({...codingPool.canonicalProblem(language,p.leetcodeId),id:p.id}));
+      await Interview.updateOne(owner,{$set:{codingProblems:problems}});
       return res.json({questions:publicProblems(problems)});
     }
     const lock=await Interview.findOneAndUpdate({...owner,$or:[{codingGeneration:{$ne:"generating"}},{updatedAt:{$lt:new Date(Date.now()-600000)}}]},{$set:{codingGeneration:"generating"}});
     if(!lock)return res.status(409).json({message:"This session is being prepared. Retry shortly."});
     claimed=true;
     await ensureCodingSeed(language);
-    if(existing.codingAssessmentUntil)await codingPool.seedTimed(language);
     const source="question-pool";
     const history=await Interview.find({userId:req.user.userId,interviewType:"Coding",_id:{$ne:id}})
       .select("+codingProblems generatedQuestions").lean();
     const previousTitles=history.flatMap(session=>session.codingProblems?.map(p=>p.title)||[]);
-    const problems=await codingPool.reserveQuestions(req.user.userId,language,id,previousTitles,Boolean(existing.codingAssessmentUntil));
+    const problems=await codingPool.reserveQuestions(req.user.userId,language,id,previousTitles);
     if(!validateProblems(problems))throw Error("Could not prepare valid coding problems.");
     await Interview.updateOne(owner,{$set:{codingProblems:problems,codingGeneration:"ready",codingTopics:problems.map(p=>p.category),generatedQuestions:problems.map(p=>p.question)}});
     return res.json({questions:publicProblems(problems),source});

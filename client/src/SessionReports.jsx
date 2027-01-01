@@ -2,10 +2,10 @@ import {SmartSelect} from "./SelectionControls";
 import {SearchField} from "./PerformanceSummary";
 import { getToken } from "./authStorage";
 import { useEffect, useState } from "react";
+import SessionReportCharts from "./SessionReportCharts";
 
 const api = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")).trim().replace(/\/+$/, "").replace(/\/api$/i, "");
 const date = value => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable";
-const dimensions = [["relevanceScore", "Relevance"], ["communicationScore", "Communication"], ["clarityScore", "Clarity"]];
 const completed = session => session.voiceComplete === true || (session.score != null && Number.isFinite(Number(session.score)));
 
 export default function SessionReports({ onStart, onResume }) {
@@ -32,22 +32,16 @@ export default function SessionReports({ onStart, onResume }) {
   if (session) return <section className="session-report-detail">
     <button className="report-back" onClick={() => setSelected(null)}>← All reports</button>
     <div className="session-report-heading"><div><p className="interview-report-section-kicker">SESSION REPORT</p><h2>{session.interviewType || "Interview"} interview</h2><p>{session.role} · {date(session.createdAt)}</p></div>
-      <div className="session-score"><strong>{session.score == null ? "—" : Math.round(session.score*10)}</strong><span>/ 100</span></div>
     </div>
-    <div className="session-dimensions">{dimensions.filter(([key]) => session[key] != null).map(([key,label]) => <article key={key}><strong>{label}</strong><span>{session[key]}/10</span><i><b style={{width: Math.max(0,Math.min(10, Number(session[key]))) * 10 + "%"}}/></i></article>)}</div>
+    <SessionReportCharts session={session}/>
     {session.feedback && <article className="session-report-block"><h3>Overall feedback</h3><p>{session.feedback}</p></article>}
     {session.improvements && <article className="session-report-block"><h3>What to improve</h3><p>{session.improvements}</p></article>}
     {session.interviewType === "Coding" && <article className="session-report-block"><h3>Assessment integrity</h3>
       <p>{session.integrityEvents?.length ? `${session.integrityEvents.length} recorded interruptions.` : "No interruptions recorded."} Browser events provide a limited record of activity.</p>
       {session.integrityEvents?.length > 0 && <ul>{[["tab-hidden","Tab switches"],["window-blur","Window focus losses"],["fullscreen-exit","Fullscreen exits"]].map(([kind,label])=><li key={kind}>{label} · {session.integrityEvents.filter(e=>e.kind===kind).length}</li>)}</ul>}
     </article>}
-    {session.voiceReport && <article className="session-report-block"><h3>Practice insights</h3>
-      {session.voiceReport.dimensions?.length ? session.voiceReport.dimensions.map(d=><div className="av-skill" key={d.name}>
-        <span>{d.name}</span><b>{d.score==null?"Not assessed":d.score+"/100"}</b><i><em style={{width:(d.score ?? 0)+"%"}}/></i><p>{d.evidence}</p></div>) :
-      Object.entries(session.voiceReport.scores || {}).filter(([key])=>key!=="overall").map(([key,score])=>
-        <div className="av-skill" key={key}><span>{key.replace(/([A-Z])/g," $1")}</span><b>{score==null?"Not enough evidence":score+"/100"}</b>
-          <i><em style={{width:(score ?? 0)+"%"}}/></i><p>{session.voiceReport.skillEvidence?.[key]}</p></div>)}
-      {(session.voiceReport.nextSteps || []).length>0 && <><h3>Next steps</h3><ol>{session.voiceReport.nextSteps.map((s,i)=><li key={i}>{s}</li>)}</ol></>}
+    {(session.voiceReport?.nextSteps || []).length>0 && <article className="session-report-block session-next-steps"><h3>Next steps</h3>
+      <ol>{session.voiceReport.nextSteps.map((s,i)=><li key={i}>{s}</li>)}</ol>
     </article>}
     {session.evaluationStatus==="Failed" && session.voicePendingAnswer && <button className="av-button" onClick={()=>{
         sessionStorage.setItem("acevia-active-voice",session._id);onResume?.();

@@ -132,7 +132,8 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
   // Old sessions may contain a driver-only or malformed starter. Preserve the
   // original draft separately and reload the server's corrected scaffold.
   const invalidSavedCoding = candidateSession?.showQuestions &&
-    (candidateSession.questions?.some(q => !hasFunctionScaffold(q?.starterCode, q?.functionName)) ||
+    (codingMode && (!candidateSession.questions?.length || candidateSession.questions.some(q => !q?.leetcodeId)) ||
+      candidateSession.questions?.some(q => !hasFunctionScaffold(q?.starterCode, q?.functionName)) ||
       (candidateSession.answer && !hasFunctionScaffold(candidateSession.answer,
         candidateSession.questions?.[candidateSession.currentQuestion || 0]?.functionName)));
   const savedSession = invalidSavedCoding
@@ -253,11 +254,11 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
   const [reviewQuestions, setReviewQuestions] = useState(savedSession?.reviewQuestions || []);
   const [attemptedQuestions, setAttemptedQuestions] = useState(savedSession?.attemptedQuestions || []);
   const [submitConfirm, setSubmitConfirm] = useState(false);
-  const refreshedPracticeSession = useRef(null);
+  const refreshedCodingSession = useRef(null);
   useEffect(() => {
-    if (!active || !practiceMode || !interviewId || !showQuestions ||
-        refreshedPracticeSession.current === interviewId) return;
-    refreshedPracticeSession.current = interviewId;
+    if (!active || !codingMode || !interviewId || !showQuestions ||
+        refreshedCodingSession.current === interviewId) return;
+    refreshedCodingSession.current = interviewId;
     let cancelled = false;
     fetch(`${API_URL}/api/coding/session`, {
       method: "POST",
@@ -267,14 +268,14 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
       if (!response.ok) return;
       const data = await response.json();
       if (cancelled || !Array.isArray(data.questions)) return;
-      setQuestions(previous => previous.map(question => {
-        const updated = data.questions.find(item => item.id === question.id);
-        return updated ? { ...question, testCases: updated.testCases,
-          exampleInput: updated.exampleInput, exampleOutput: updated.exampleOutput } : question;
-      }));
+      if (data.questions.length === 3 && data.questions.every(q => q.leetcodeId)) {
+        setQuestions(previous => previous.every(q => data.questions.some(item => item.id === q.id))
+          ? previous.map(q => ({ ...q, ...data.questions.find(item => item.id === q.id) }))
+          : previous);
+      }
     }).catch(() => {});
-    return () => { cancelled = true; refreshedPracticeSession.current = null; };
-  }, [active, practiceMode, interviewId, showQuestions, codingLanguage, role]);
+    return () => { cancelled = true; refreshedCodingSession.current = null; };
+  }, [active, codingMode, interviewId, showQuestions, codingLanguage, role]);
   const runLock = useRef(false);
   const revisions = useRef({});
 
@@ -2207,7 +2208,7 @@ function Interview({ onBackToDashboard, onReport, codingMode = false, practiceMo
                   </div>}
             results={<>
 <div className="coding-compiler-grid">
-                    <CustomTestPanel key={currentQuestion} cases={currentCodingTests} argumentTypes={practiceMode?questions[currentQuestion]?.argumentTypes:undefined} input={codingStdin} onInput={setCodingStdin} output={customCodingOutput} onRun={async()=>{
+                    <CustomTestPanel key={currentQuestion} cases={currentCodingTests} argumentTypes={questions[currentQuestion]?.argumentTypes} input={codingStdin} onInput={setCodingStdin} output={customCodingOutput} onRun={async()=>{
       try{
         const r=await fetch(`${API_URL}/api/code/run`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${getToken()}`},body:JSON.stringify({language:RUNNER_LANGUAGE_IDS[codingLanguage],code:answer,stdin:codingStdin})});
         const d=await r.json();if(!r.ok)throw Error(d.message||"Could not run code.");
