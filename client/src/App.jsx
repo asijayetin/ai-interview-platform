@@ -149,6 +149,7 @@ function App() {
     useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
   const [authIntent, setAuthIntent] = useState("");
+  const [aviLoginSignal, setAviLoginSignal] = useState(0);
   const [verifyUser, setVerifyUser] = useState(null);
   const [supportMode, setSupportMode] = useState("");
   const [assessmentActive, setAssessmentActive] = useState(false);
@@ -167,6 +168,7 @@ function App() {
   const isWorkspacePage = workspacePages.includes(page);
 
   const afterLogin = () => {
+    setAviLoginSignal(value => value + 1);
     const destination = sessionStorage.getItem("acevia-return-page");
     sessionStorage.removeItem("acevia-return-page");
     let user = {};
@@ -357,6 +359,8 @@ function App() {
   // ========================================
 
   const handleLogout = () => {
+
+    setAviLoginSignal(0);
 
     setProfileMenuOpen(false);
 
@@ -608,7 +612,7 @@ function App() {
           setVerifyUser(null);
           if (["email", "role", "interviewer"].includes(user.onboardingStage) && !user.candidateProfile) setPage("onboarding");
         }}/>}
-      <AviSupport key={getToken() || "guest"} page={page} navigationBlocked={Boolean(codingActive || assessmentActive)} restricted={Boolean(codingActive || assessmentActive)} disabled={Boolean(authIntent || ["interview","text-interview","voice-interview"].includes(page))}
+      <AviSupport key={getToken() || "guest"} page={page} loginSignal={aviLoginSignal} navigationBlocked={Boolean(codingActive || assessmentActive)} restricted={Boolean(codingActive || assessmentActive)} disabled={Boolean(!getToken() || authIntent || ["interview","text-interview","voice-interview"].includes(page))}
         onNavigate={setPage} supportMode={supportMode} setSupportMode={setSupportMode}/>
 
     </div>

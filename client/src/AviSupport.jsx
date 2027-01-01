@@ -13,7 +13,7 @@ const AviMarkdown=lazy(()=>import("./AviMarkdown"));
 const suggestions=["Help me prepare for my next interview.","Recommend coding questions for me.","How can I improve my resume?",
   "Create a preparation roadmap.","Explain my interview performance.","What can I do on Acevia?","Help me with aptitude.","How do I contact support?"];
 const allowed=new Set(routeEntries.map(([id])=>id));
-export default function AviSupport({page,disabled,restricted=false,navigationBlocked=false,onNavigate,supportMode,setSupportMode}) {
+export default function AviSupport({page,disabled,loginSignal=0,restricted=false,navigationBlocked=false,onNavigate,supportMode,setSupportMode}) {
   const [open,setOpen]=useState(false),[expanded,setExpanded]=useState(true),[history,setHistory]=useState(false);
   const [messages,setMessages]=useState([]),[id,setId]=useState(null),[input,setInput]=useState("");
   const [state,setState]=useState("idle"),[error,setError]=useState(""),[last,setLast]=useState(null);
@@ -22,15 +22,16 @@ export default function AviSupport({page,disabled,restricted=false,navigationBlo
   const [retryRegenerate,setRetryRegenerate]=useState(false);
   const [atBottom,setAtBottom]=useState(true),[prefill,setPrefill]=useState(null),[copied,setCopied]=useState(-1);
   const controller=useRef(null), scroll=useRef(null), composer=useRef(null), launcher=useRef(null), bottom=useRef(true);
+  const welcomedLogin=useRef(0);
   useEffect(()=>{
-    if (disabled || supportMode || !["home","dashboard"].includes(page) || sessionStorage.getItem("acevia-avi-welcomed")) return;
+    if (!loginSignal || welcomedLogin.current === loginSignal || !getToken() || disabled || supportMode) return;
     const timer=setTimeout(()=>{
-      sessionStorage.setItem("acevia-avi-welcomed","1");
+      welcomedLogin.current=loginSignal;
       setExpanded(true);
       setOpen(true);
     },0);
     return ()=>clearTimeout(timer);
-  },[page,disabled,supportMode]);
+  },[loginSignal,disabled,supportMode]);
   const close=()=>{controller.current?.abort();setOpen(false);setHistory(false);setState("idle");};
   useEffect(()=>{
     if(!disabled)return;
